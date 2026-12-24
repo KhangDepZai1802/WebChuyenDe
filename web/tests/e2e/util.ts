@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import type { Page } from '@playwright/test'
+import { expect, type Locator, type Page } from '@playwright/test'
 import { PASSWORD, person } from '../helpers'
 
 export const newStudent = (name = 'Minh An') => person('em' + randomUUID().slice(0, 8), name)
@@ -25,3 +25,8 @@ export async function swipe(page: Page, dir: 1 | -1) {
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
   await cdp.detach()
 }
+
+/** Trình duyệt thu hồi một cảnh 3D (hay gặp khi mở nhiều thẻ, máy thiếu bộ nhớ). */
+export const loseScene = (canvas: Locator) => canvas.evaluate(k => (k as HTMLCanvasElement).getContext('webgl2')!.getExtension('WEBGL_lose_context')!.loseContext())
+/** Cảnh 3D đang vẽ được, không phải khung trống. */
+export const sceneAlive = (canvas: Locator) => expect.poll(() => canvas.evaluate(k => !(k as HTMLCanvasElement).getContext('webgl2')!.isContextLost()).catch(() => false), { timeout: 15_000 }).toBe(true)

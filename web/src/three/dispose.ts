@@ -9,5 +9,5 @@ export function disposeAll(renderer: WebGLRenderer, ...roots: Object3D[]) {
     if (m.isInstancedMesh) m.dispose?.()
   })
   renderer.dispose()
-  renderer.forceContextLoss() // trình duyệt chỉ cho mở số lượng có hạn
+  if (!renderer.getContext().isContextLost()) renderer.forceContextLoss() // trình duyệt chỉ cho mở số lượng có hạn
 }

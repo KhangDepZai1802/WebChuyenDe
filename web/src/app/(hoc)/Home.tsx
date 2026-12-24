@@ -13,6 +13,7 @@ import type { Landing } from '@/three/landing'
 import { Bubbly } from '@/ui/Bubbly'
 import { SaveNotice } from '@/ui/SaveNotice'
 import { SignOutButton } from '@/ui/SignOutButton'
+import { useRevive } from '@/ui/useRevive'
 import { FairSection, type FairHandle } from './FairSection'
 import css from './home.module.css'
 
@@ -28,7 +29,7 @@ export function Home({ user, progress, justDone, toMap }: { user: User; progress
   useFreshProgress(user.id, progress.plays)
   const root = useRef<HTMLElement>(null), scene = useRef<HTMLDivElement>(null), veil = useRef<HTMLDivElement>(null), board = useRef<BoardHandle>(null), fair = useRef<FairHandle>(null), land = useRef<Landing | null>(null), at = useRef(toMap ? 2 : 0)
   const [look, setLook] = useState<'loading' | 'ready' | 'none'>('loading'), [mapSettled, setMapSettled] = useState(false)
-  const talk = useTalk(), { tell } = talk
+  const talk = useTalk(), { tell } = talk, { round, lost } = useRevive()
   const touch = useSyncExternalStore(watchTouch, () => matchMedia(TOUCH).matches, () => false)
 
   const onMove = useCallback((p: number) => {
@@ -53,6 +54,7 @@ export function Home({ user, progress, justDone, toMap }: { user: User; progress
       .then(m => (gone ? null : m.createLanding(scene.current!, {
         onBoard: (r, dx, dy) => board.current?.put(r, dx, dy),
         onPoke: name => { const text = poke(name); if (text) tell({ text, clip: 'Cheer' }) },
+        onLost: () => { setLook('none'); lost() }, // hiện chữ và nền thay thế trong lúc dựng lại
       })))
       .then(l => {
         if (!l) return
@@ -70,7 +72,7 @@ export function Home({ user, progress, justDone, toMap }: { user: User; progress
       land.current?.dispose()
       land.current = null
     }
-  }, [wantScene, tell])
+  }, [wantScene, tell, round, lost])
 
   // tới màn nào Tí Nghé nói câu của màn đó
   const who = { name: user.name, teacher, progress, touch }, line = hello(man, who)

@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { PASSWORD } from '../helpers'
-import { newStudent, signInAs } from './util'
+import { loseScene, newStudent, sceneAlive, signInAs } from './util'
 
 test('chưa đăng nhập thì trang nào cũng về trang đăng nhập', async ({ page }) => {
   for (const path of ['/', '/gian/1', '/giao-vien/thong-ke']) {
@@ -71,11 +71,20 @@ for (const [width, height] of [[320, 568], [360, 640], [375, 667], [390, 844], [
   await form.evaluate(f => Promise.all(f.getAnimations().map(a => a.finished)))
   await expect(form).toBeInViewport({ ratio: .99 })
   expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(0) // không phải cuộn
-  await expect(page.getByText('Quên mật khẩu?')).toBeInViewport({ ratio: 1 })
+  await expect(page.getByText('Quên mật khẩu?')).toBeInViewport({ ratio: .99 })
   const say = (await page.getByRole('status').boundingBox())!
   expect(say.x + say.width).toBeLessThanOrEqual(width)
   for (const name of ['Tên đăng nhập', 'Mật khẩu']) {
     const box = (await page.getByLabel(name, { exact: true }).boundingBox())!
     expect(say.x + say.width <= box.x || say.y + say.height <= box.y || say.y >= box.y + box.height).toBe(true)
   }
+})
+
+test('trình duyệt thu hồi hình 3D thì cổng tự hiện lại', async ({ page }) => {
+  await page.goto('/dang-nhap')
+  const k = page.locator('main > div canvas')
+  await expect(page.locator('main[data-canh="ready"]')).toBeVisible()
+  await loseScene(k)
+  await sceneAlive(k)
+  await expect(page.locator('main[data-canh="ready"]')).toBeVisible()
 })

@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { disposeAll } from './dispose'
 import { loadModel } from './loader'
+import { watchLost } from './lost'
 import { isPhone } from './quality'
 
 export type HeroClip = 'Idle' | 'Wave' | 'Walk' | 'Cheer'
@@ -11,7 +12,7 @@ export type HeroView = { play(c: HeroClip, once?: boolean): void; /** Quay mặt
 const HEADROOM = 1.35
 
 /** Tí Nghé đứng một mình trên nền trong suốt. */
-export async function createHero(canvas: HTMLCanvasElement): Promise<HeroView> {
+export async function createHero(canvas: HTMLCanvasElement, onLost: () => void): Promise<HeroView> {
   const gltf = await loadModel('hero')
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true })
   renderer.setPixelRatio(Math.min(devicePixelRatio, isPhone() ? 1.75 : 2))
@@ -62,7 +63,7 @@ export async function createHero(canvas: HTMLCanvasElement): Promise<HeroView> {
     camera.lookAt(0, 1.08, 0)
     camera.updateProjectionMatrix()
   }
-  const watch = new IntersectionObserver(e => { visible = e[0].isIntersecting })
+  const watch = new IntersectionObserver(e => { visible = e[e.length - 1].isIntersecting })
   watch.observe(canvas)
   const size = new ResizeObserver(resize)
   size.observe(canvas)
@@ -78,11 +79,15 @@ export async function createHero(canvas: HTMLCanvasElement): Promise<HeroView> {
     renderer.render(scene, camera)
   })
   play('Idle')
+  mixer.update(0)
+  renderer.render(scene, camera) // vẽ xong khung đầu rồi mới báo sẵn sàng, để ảnh thay thế không bị cất sớm
+  const unwatch = watchLost(canvas, onLost)
   return {
     play,
     look(x) { wantYaw = x * 0.6 },
     resize,
     dispose() {
+      unwatch()
       clearTimeout(back)
       watch.disconnect()
       size.disconnect()

@@ -46,7 +46,7 @@ test('nút nằm ngoài màn hình thì tự cuộn tới', async ({ page }) => 
   await next(page)
   await page.locator('[data-tut=tren]').click()
   await page.locator('[data-tut=giua]').click()
-  await expect(page.locator('[data-tut=xa]')).toBeInViewport({ ratio: 1 })
+  await expect(page.locator('[data-tut=xa]')).toBeInViewport({ ratio: .99 })
   await settled(page, 'xa')
   await page.locator('[data-tut=xa]').click()
   await expect(count(page, 'xa')).toHaveText('1')

@@ -5,6 +5,7 @@ import { disposeAll } from './dispose'
 import { ANIM, createStalls, tint } from './fairStalls'
 import { createLetters, hop, spring, wave, type Letter } from './letters'
 import { loadModel } from './loader'
+import { watchLost } from './lost'
 import { createBits } from './bits'
 import { createQuality, isCalm, isPhone } from './quality'
 import { skyLight } from './studio'
@@ -20,6 +21,8 @@ type Opts = {
   onBoard(rest: Rect, dx: number, dy: number): void
   /** Bấm trúng một món đồ. */
   onPoke(name: string): void
+  /** Trình duyệt thu hồi cảnh này, phải dựng lại. */
+  onLost(): void
 }
 /** Chỗ đứng trên màn hình: u, v từ -1 đến 1 tính từ tâm; bỏ trống v là đứng trên mặt đất. z là gần xa, s là cỡ. */
 type Spot = { m: string; u: number; v?: number; z: number; s: number; r?: number }
@@ -79,6 +82,7 @@ export async function createLanding(host: HTMLElement, opts: Opts): Promise<Land
   canvas.setAttribute('aria-hidden', 'true')
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true })
   host.prepend(canvas)
+  const unwatch = watchLost(canvas, opts.onLost)
   const quality = createQuality(renderer, () => renderer.setSize(host.clientWidth, host.clientHeight, false))
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = THREE.PCFSoftShadowMap
@@ -442,6 +446,7 @@ export async function createLanding(host: HTMLElement, opts: Opts): Promise<Land
     dispose() {
       if (gone) return
       gone = true
+      unwatch()
       sizer.disconnect()
       renderer.setAnimationLoop(null)
       removeEventListener('pointermove', onMove)

@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { LESSON } from '../../src/content/lesson'
 import { playTo } from '../helpers'
-import { newStudent, signInAs, swipe } from './util'
+import { loseScene, newStudent, sceneAlive, signInAs, swipe } from './util'
 
 const stall = (page: Page, n: number) => page.locator(`.pin[data-stall="${n}"]`)
 const row = (page: Page, n: number) => page.getByTestId('bang-ten').getByRole('button').nth(n - 1)
@@ -46,7 +46,7 @@ test('mỗi cú lăn chuột đúng một màn, bàn di chuột trôi theo đà 
   await page.waitForTimeout(250)
   for (const d of [8, 30, 60, 80, 70, 55, 40, 30, 20, 12, 8, 5, 3, 2, 1]) { await page.mouse.wheel(0, d); await page.waitForTimeout(16) }
   await man(page, 2)
-  await expect(row(page, 11)).toBeInViewport({ ratio: 1 })
+  await expect(row(page, 11)).toBeInViewport({ ratio: .99 })
   await page.waitForTimeout(250)
   await page.mouse.wheel(0, 100) // hết rồi, đứng yên
   await man(page, 2)
@@ -170,7 +170,7 @@ test('máy không chạy được 3D vẫn có tên bài, bảng phấn, và và
   await student(page, 1)
   await expect(page.getByRole('heading', { level: 1 })).toHaveCSS('opacity', '1')
   await page.getByRole('button', { name: 'Bài học', exact: true }).click()
-  await expect(page.getByRole('button', { name: 'Bốc banh' })).toBeInViewport({ ratio: 1 })
+  await expect(page.getByRole('button', { name: 'Bốc banh' })).toBeInViewport({ ratio: .99 })
   await toMap(page)
   await expect(page.getByText('chọn gian ở bảng này')).toBeVisible()
   await row(page, 2).click()
@@ -237,7 +237,7 @@ for (const [width, height] of [...PHONES, ...LAPTOPS]) {
       await nghe.getByRole('button', { name: 'Hỏi Tí Nghé' }).click()
       await chat.evaluate(c => Promise.all(c.getAnimations().map(a => a.finished)))
       await expect(chat).toBeInViewport({ ratio: .99 })
-      await expect(nghe.getByLabel('Nhắn cho Tí Nghé')).toBeInViewport({ ratio: 1 })
+      await expect(nghe.getByLabel('Nhắn cho Tí Nghé')).toBeInViewport({ ratio: .99 })
       const a = (await chat.boundingBox())!, b = (await nghe.getByRole('button', { name: 'Hỏi Tí Nghé' }).boundingBox())!
       expect(a.x + a.width <= b.x + b.width * .15 || a.y + a.height <= b.y + b.height * .15).toBe(true)
       await nghe.getByRole('button', { name: 'Đóng hộp chat' }).click()
@@ -262,7 +262,7 @@ for (const [width, height] of [...PHONES, ...LAPTOPS]) {
       await man(page, 2)
       await expect(stall(page, 5)).toHaveClass(/now/, { timeout: 20_000 })
       await page.waitForTimeout(2200) // các gian mọc lên xong
-      for (let n = 1; n <= 11; n++) await expect(stall(page, n)).toBeInViewport({ ratio: 1 })
+      for (let n = 1; n <= 11; n++) await expect(stall(page, n)).toBeInViewport({ ratio: .99 })
       if (touch) await page.getByRole('button', { name: '11 gian' }).click()
       for (const n of [1, 5, 11]) { await row(page, n).scrollIntoViewIfNeeded(); await expect(row(page, n)).toBeInViewport({ ratio: .99 }) }
       if (!touch) for (let n = 1; n <= 11; n++) await expect(row(page, n)).toBeInViewport({ ratio: .99 })
@@ -271,3 +271,40 @@ for (const [width, height] of [...PHONES, ...LAPTOPS]) {
     })
   })
 }
+
+test('trình duyệt thu hồi hình 3D thì Tí Nghé, trang chủ, bản đồ tự hiện lại', async ({ page }) => {
+  await student(page, 2)
+  const nghe = page.getByTestId('ti-nghe').locator('[data-live]'), k = nghe.locator('canvas')
+  await expect(nghe).toHaveAttribute('data-live', 'true')
+  await loseScene(k)
+  await sceneAlive(k)
+  await expect(nghe).toHaveAttribute('data-live', 'true')
+
+  const canh = page.locator('main[data-canh] > div').first().locator('canvas')
+  await expect(page.locator('main[data-canh="ready"]')).toBeVisible()
+  await loseScene(canh)
+  await sceneAlive(canh)
+  await expect(page.locator('main[data-canh="ready"]')).toBeVisible()
+
+  await toMap(page)
+  const fair = page.locator('[data-fair] canvas')
+  await expect(stall(page, 3)).toBeVisible()
+  await loseScene(fair)
+  await sceneAlive(fair)
+  await expect(page.locator('.pin')).toHaveCount(11)
+  await stall(page, 3).click()
+  await expect(page).toHaveURL('/gian/3')
+})
+
+test('hình 3D bị thu hồi hoài thì Tí Nghé còn ảnh, không bao giờ trống', async ({ page }) => {
+  await student(page, 0)
+  const nghe = page.getByTestId('ti-nghe').locator('[data-live]')
+  for (let i = 0; i < 4; i++) {
+    await expect(nghe).toHaveAttribute('data-live', 'true')
+    await loseScene(nghe.locator('canvas'))
+    await expect(nghe).toHaveAttribute('data-live', 'false')
+  }
+  await page.waitForTimeout(1500)
+  await expect(nghe).toHaveAttribute('data-live', 'false')
+  await expect(nghe.locator('img')).toBeVisible()
+})

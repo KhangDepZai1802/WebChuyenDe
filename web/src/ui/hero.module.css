@@ -2,4 +2,4 @@
 .slot img, .slot canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain }
 .slot canvas { top: auto; bottom: 0; height: 135%; pointer-events: none; opacity: 0; transition: opacity .25s }
 .slot[data-live='true'] canvas { opacity: 1 }
-.slot[data-live='true'] img { visibility: hidden }
+.slot[data-live='true'] img { visibility: hidden; transition: visibility 0s .25s }

@@ -7,6 +7,7 @@ import { ANIM, createStalls, tint } from './fairStalls'
 import { stallState, stallText, type FairMap, type Insets, type MapState } from './fairTypes'
 import type { HeroClip } from './hero'
 import { loadModel } from './loader'
+import { watchLost } from './lost'
 import { createQuality, isCalm, isPhone } from './quality'
 import { skyLight } from './studio'
 
@@ -21,7 +22,7 @@ const medalRow = (n: number) => `<span class="m">${[1, 2, 3].map(i => `<svg view
 type DecorMesh = THREE.InstancedMesh & { userData: { list: DecorItem[]; rel: THREE.Matrix4 } }
 
 /** Bản đồ hội chợ 3D. `host` cần có kích thước sẵn; mọi thứ tạo ra đều nằm trong `host` và mất khi dispose. */
-export async function createFairMap(host: HTMLElement, opts: { state: MapState; onPick(game: number): void; hideHero?: boolean; insets?(): Insets }): Promise<FairMap> {
+export async function createFairMap(host: HTMLElement, opts: { state: MapState; onPick(game: number): void; hideHero?: boolean; insets?(): Insets; onLost?(): void }): Promise<FairMap> {
   const [mapG, heroG] = await Promise.all([loadModel('fair'), loadModel('hero')])
   const phone = isPhone(), calm = isCalm()
   const canvas = document.createElement('canvas')
@@ -395,13 +396,14 @@ export async function createFairMap(host: HTMLElement, opts: { state: MapState; 
   resize()
   stalls.forEach(s => { s.u.uMute.value = s.mute = s.state === 'lock' ? 1 : 0 })
   play('Wave', true)
-  const watch = new IntersectionObserver(e => { inView = e[0].isIntersecting })
+  const watch = new IntersectionObserver(e => { inView = e[e.length - 1].isIntersecting })
   watch.observe(host)
   const sizer = new ResizeObserver(resize)
   sizer.observe(host)
   renderer.setAnimationLoop(tick)
 
   const sleep = (ms: number) => new Promise(r => setTimeout(r, ms))
+  const unwatch = watchLost(canvas, () => opts.onLost?.())
   const map: FairMap = {
     setState(s) {
       state = s
@@ -443,6 +445,7 @@ export async function createFairMap(host: HTMLElement, opts: { state: MapState; 
       play('Wave', true)
     },
     dispose() {
+      unwatch()
       gone = true
       clearTimeout(calmT)
       watch.disconnect()

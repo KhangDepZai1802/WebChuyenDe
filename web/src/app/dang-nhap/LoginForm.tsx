@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { GateView } from '@/three/gate'
 import { Bubbly } from '@/ui/Bubbly'
+import { useRevive } from '@/ui/useRevive'
 import { signIn, type SignInResult } from './signIn'
 import css from './login.module.css'
 
@@ -18,7 +19,7 @@ const POKE = { nghe: 'Hihi, nhột quá!', cua: 'Cốc cốc! Có vé mới vào
 export function LoginForm() {
   const [say, setSay] = useState(HELLO), [sending, setSending] = useState(false), [show, setShow] = useState(false)
   const [look, setLook] = useState<'loading' | 'ready' | 'none'>('loading'), [step, setStep] = useState<'ask' | 'wrong' | 'in'>('ask')
-  const page = useRef<HTMLElement>(null), scene = useRef<HTMLDivElement>(null), stage = useRef<HTMLDivElement>(null), gate = useRef<GateView | null>(null)
+  const page = useRef<HTMLElement>(null), scene = useRef<HTMLDivElement>(null), stage = useRef<HTMLDivElement>(null), gate = useRef<GateView | null>(null), { round, lost } = useRevive()
 
   // tải sẵn phần đăng nhập để lúc bấm nút khỏi phải chờ
   useEffect(() => { import('@/lib/supabase/browser').catch(() => {}) }, [])
@@ -34,6 +35,7 @@ export function LoginForm() {
           s.setProperty('--hw', `${Math.round(right - x - 12)}px`) // lời nói không lấn sang tấm vé
         },
         onPoke: name => setSay(POKE[name]),
+        onLost: () => { setLook('none'); lost() },
       })))
       .then(g => {
         if (!g) return
@@ -50,7 +52,7 @@ export function LoginForm() {
       gate.current?.dispose()
       gate.current = null
     }
-  }, [])
+  }, [round, lost])
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()

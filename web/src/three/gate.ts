@@ -6,6 +6,7 @@ import { tint } from './fairStalls'
 import type { HeroClip } from './hero'
 import { createLetters, hop, spring, wave } from './letters'
 import { loadModel } from './loader'
+import { watchLost } from './lost'
 import { createQuality, isCalm, isPhone } from './quality'
 import { skyLight } from './studio'
 
@@ -27,6 +28,8 @@ type Opts = {
   /** Đầu Tí Nghé đang ở đâu trên màn hình, để đặt lời nói. */
   onHead(x: number, y: number): void
   onPoke(name: 'nghe' | 'cua' | 'vong' | 'bong'): void
+  /** Trình duyệt thu hồi cảnh này, phải dựng lại. */
+  onLost(): void
 }
 const FOV = 30, TAN = Math.tan(Math.PI * FOV / 360), EYE = 2.7, NGHE = new THREE.Vector3(-2.5, 0, 3.1)
 /** Cổng rộng, cao bao nhiêu và tâm ở độ cao nào. */
@@ -43,6 +46,7 @@ export async function createGate(host: HTMLElement, opts: Opts): Promise<GateVie
   canvas.setAttribute('aria-hidden', 'true')
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true })
   host.prepend(canvas)
+  const unwatch = watchLost(canvas, opts.onLost)
   const quality = createQuality(renderer, () => renderer.setSize(host.clientWidth, host.clientHeight, false))
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = THREE.PCFSoftShadowMap
@@ -460,6 +464,7 @@ export async function createGate(host: HTMLElement, opts: Opts): Promise<GateVie
     dispose() {
       if (gone) return
       gone = true
+      unwatch()
       clearTimeout(rest)
       sizer.disconnect()
       renderer.setAnimationLoop(null)

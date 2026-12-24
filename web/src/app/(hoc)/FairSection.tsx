@@ -18,7 +18,7 @@ const insets = (): Insets => matchMedia(ROOMY).matches ? { l: 346, r: 30, t: 70,
 export type FairHandle = { /** Bản đồ hiện ra hay bị che. */ show(on: boolean): void }
 
 export function FairSection({ ref, load, progress, teacher, justDone, onSay, onSettled }: { ref: Ref<FairHandle>; load: boolean; progress: Progress; teacher: boolean; justDone: number | null; onSay(s: Say): void; onSettled(): void }) {
-  const router = useRouter(), map = useRef<FairMap | null>(null), shown = useRef(false), sheet = useRef<HTMLDialogElement>(null)
+  const router = useRouter(), map = useRef<FairMap | null>(null), shown = useRef(false), walked = useRef(false), sheet = useRef<HTMLDialogElement>(null)
   const [status, setStatus] = useState<'loading' | 'ready' | 'none'>('loading')
   const roomy = useSyncExternalStore(watchRoomy, () => matchMedia(ROOMY).matches, () => false)
   const state = useMemo(() => mapState(progress, teacher), [progress, teacher])
@@ -46,8 +46,10 @@ export function FairSection({ ref, load, progress, teacher, justDone, onSay, onS
     onSettled()
     if (!m) return
     m.setActive(shown.current)
-    if (justDone !== null) void m.advance(justDone, progress.current ?? justDone)
+    // bản đồ dựng lại giữa chừng thì không diễn cảnh đi lần nữa
+    if (justDone !== null && !walked.current) void m.advance(justDone, progress.current ?? justDone)
     else if (shown.current) m.enter()
+    walked.current = true
   }
   const list = <StallList state={state} onPick={pick} onPoint={no => map.current?.nudge(no)} />
   const inline = roomy || status === 'none'

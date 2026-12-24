@@ -2,6 +2,7 @@
 import { useEffect, useRef } from 'react'
 import type { FairMap, Insets, MapState } from '@/three/fairTypes'
 import './fair.css'
+import { useRevive } from './useRevive'
 
 type Props = {
   state: MapState
@@ -17,12 +18,12 @@ type Props = {
 
 /** Khung chứa bản đồ hội chợ 3D. */
 export function FairMapView({ state, onPick, onReady, className = '', hideHero, insets }: Props) {
-  const host = useRef<HTMLDivElement>(null), map = useRef<FairMap | null>(null), latest = useRef({ state, onPick, onReady, hideHero, insets })
+  const host = useRef<HTMLDivElement>(null), map = useRef<FairMap | null>(null), latest = useRef({ state, onPick, onReady, hideHero, insets }), { round, lost } = useRevive()
   useEffect(() => { latest.current = { state, onPick, onReady, hideHero, insets } })
   useEffect(() => {
     let gone = false
     import('@/three/fairMap')
-      .then(m => (gone || !host.current ? null : m.createFairMap(host.current, { state: latest.current.state, onPick: n => latest.current.onPick(n), hideHero: latest.current.hideHero, insets: latest.current.insets })))
+      .then(m => (gone || !host.current ? null : m.createFairMap(host.current, { state: latest.current.state, onPick: n => latest.current.onPick(n), hideHero: latest.current.hideHero, insets: latest.current.insets, onLost: () => { if (!lost()) latest.current.onReady?.(null) } })))
       .then(m => {
         if (!m) return
         if (gone) return m.dispose()
@@ -39,7 +40,7 @@ export function FairMapView({ state, onPick, onReady, className = '', hideHero, 
       map.current?.dispose()
       map.current = null
     }
-  }, [])
+  }, [round, lost])
   useEffect(() => map.current?.setState(state), [state])
   return <div ref={host} className={`fair ${className}`} data-fair />
 }
