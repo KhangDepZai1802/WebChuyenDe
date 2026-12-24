@@ -1,0 +1,30 @@
+@import '@fontsource-variable/baloo-2';
+
+:root {
+  --ink: #2d3368;
+  --k1: #ff8f3c;
+  --k2: #2f9e57;
+  --k3: #2f86e0;
+  --gold: #ffc63a;
+  --gold-deep: #d3941a;
+  --red: #e3364a;
+  --sky: #eaf8ff;
+  --shade: #b9d6e6;
+}
+* { box-sizing: border-box; margin: 0 }
+html { -webkit-text-size-adjust: 100% }
+body { font-family: 'Baloo 2 Variable', 'Baloo 2', system-ui, sans-serif; font-size: 1.05rem; line-height: 1.35; color: var(--ink); background: var(--sky); min-height: 100svh }
+button, input, textarea { font: inherit; color: inherit }
+a { color: inherit }
+:focus-visible { outline: 3px solid var(--red); outline-offset: 2px }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 6px 22px; border: 0; border-radius: 24px; font-weight: 700; text-decoration: none; cursor: pointer; background: #fff; color: var(--ink); box-shadow: 0 4px 0 var(--shade) }
+.btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--shade) }
+.btn:disabled { opacity: .55; cursor: default }
+.btn.main { background: var(--gold); box-shadow: 0 4px 0 var(--gold-deep) }
+.btn.danger { background: var(--red); color: #fff; box-shadow: 0 4px 0 #a81f33 }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important }
+}
