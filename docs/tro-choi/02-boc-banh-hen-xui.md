@@ -1,6 +1,6 @@
 # Trò 2: Bốc Banh Hên Xui
 
-**Trạng thái: luật đã duyệt 25/12/2026, đã dựng vào web ở gian 2.** Mã: `web/src/games/boc-banh`. Bản nháp đầu tiên: `design/tro-02-boc-banh/xem-tro-2.html` (cảnh và bảng cũ, chỉ để xem lại).
+**Trạng thái: đã duyệt 25/12/2026, đang chạy trên web ở gian 2.** Mã: `web/src/games/boc-banh`. Bản nháp đầu tiên: `design/tro-02-boc-banh/xem-tro-2.html` (cảnh và bảng cũ, chỉ để xem lại).
 
 ## Em học được gì
 Kiểm đếm số lần mỗi màu ra, giống trò 1. Thêm một ý mới: trong hộp có nhiều banh màu nào hơn thì màu đó dễ ra hơn, nhưng không phải lúc nào cũng vậy.

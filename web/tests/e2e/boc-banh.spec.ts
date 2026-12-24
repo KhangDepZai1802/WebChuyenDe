@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { admin, playTo } from '../helpers'
-import { loseScene, newStudent, signInAs } from './util'
+import { expectChipsFit, loseScene, newStudent, signInAs } from './util'
 
 test.use({ contextOptions: { reducedMotion: 'reduce' } }) // hộp chỉ lắc nửa giây
 
@@ -147,7 +147,7 @@ test('đang hiện màu mà mất cảnh 3D: đổi sang hộp phẳng, ra đún
   await expect(page.getByText('Còn 9 lượt')).toBeVisible()
 })
 
-const SIZES = [[320, 568], [360, 640], [390, 780], [640, 360], [812, 375], [768, 1024], [1024, 500], [1280, 600], [1366, 768]]
+const SIZES = [[320, 568], [360, 640], [390, 780], [640, 360], [812, 375], [658, 925], [768, 1024], [700, 640], [1024, 500], [1280, 600], [1366, 768]]
 for (const [w, h] of SIZES) test(`không có gì che banh hay tràn ra ngoài ở ${w}×${h}`, async ({ page }) => {
   await page.setViewportSize({ width: w, height: h })
   await enter(page)
@@ -166,5 +166,6 @@ for (const [w, h] of SIZES) test(`không có gì che banh hay tràn ra ngoài �
   await check('[data-bubble]', '[data-mini]', 'main table')
   await draw(page, 0)
   await check('main table', '[data-mini]')
+  await expectChipsFit(page)
   for (const n of NAMES) expect((await button(page, n).boundingBox())!.height).toBeGreaterThanOrEqual(44)
 })

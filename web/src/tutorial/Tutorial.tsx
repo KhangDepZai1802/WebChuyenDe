@@ -194,12 +194,14 @@ function Coach({ stage, steps, engine, step, hero = true }: Props & { engine: En
     return () => clearTimeout(t)
   }, [listening, length, engine])
 
-  const up = !rect || rect.y + rect.h + HAND < innerHeight
+  // chỉ vào cả bảng thì tay nằm gọn trong bảng, khỏi che lời dặn ngay bên dưới
+  const within = !!rect && !!target && stage.elementOf(target)?.tagName === 'TABLE'
+  const up = !rect || within || rect.y + rect.h + HAND < innerHeight
   return (
     <div className={css.coach}>
       {hero && <div data-hero><HeroSlot clip="Idle" size={84} /></div>}
       {now && <ChatBubble key={now.say} text={now.say} art={now.art} tail={hero ? 'left' : 'none'} onTap={engine.next} />}
-      {rect && <Hand rect={rect} up={up} />}
+      {rect && <Hand rect={within ? { ...rect, h: rect.h - HAND } : rect} up={up} />}
     </div>
   )
 }
