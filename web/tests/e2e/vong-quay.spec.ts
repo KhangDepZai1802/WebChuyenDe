@@ -82,7 +82,11 @@ test('trúng cả 10 lần vẫn chỉ 3 huy chương; bấm đúp nút Quay ch�
   await expect(page.getByRole('img', { name: '3 trên 3 huy chương' })).toBeVisible()
   await fill(page, [0, 10, 0])
   await button(page, 'Kiểm tra').click()
-  await expect(page.getByRole('heading', { name: /3 huy chương/ })).toBeVisible({ timeout: 15_000 })
+  // bấm Thoát đúng lúc trò sắp tự qua màn kết quả: lời hỏi không được nằm lại trên kết quả
+  await button(page, 'Thoát').click()
+  await expect(page.getByRole('dialog')).toContainText('chơi lại gian này từ đầu')
+  await expect(page.getByRole('heading', { name: /3 huy chương/, includeHidden: true })).toBeVisible({ timeout: 15_000 })
+  await expect(page.getByText('chơi lại gian này từ đầu')).toHaveCount(0)
   await expect.poll(async () => (await saved(em.id))[0]?.medals).toBe(3)
 })
 
@@ -139,7 +143,7 @@ test('đang quay mà mất cảnh 3D: đổi sang vòng phẳng, dừng ra cùng
   await expect(page.getByText('Còn 9 lượt')).toBeVisible()
 })
 
-const SIZES = [[360, 640], [390, 780], [812, 375], [1366, 768]]
+const SIZES = [[360, 640], [390, 780], [640, 360], [812, 375], [768, 1024], [1280, 600], [1366, 768]]
 for (const [w, h] of SIZES) test(`không có gì che nhau hay tràn ra ngoài ở ${w}×${h}`, async ({ page }) => {
   await page.setViewportSize({ width: w, height: h })
   await enter(page)

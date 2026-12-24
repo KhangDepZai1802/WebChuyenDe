@@ -1,5 +1,5 @@
 .board { width: 100%; border-collapse: separate; border-spacing: 0; overflow: hidden; border-radius: 22px; background: #fff; box-shadow: 0 5px 0 #d9b777; text-align: center }
-.board th { padding: 5px 8px; background: #fff3d2; font-weight: 700; font-size: 1rem }
+.board th { padding: 5px 8px; background: #fff3d2; font-weight: 700; font-size: 1rem; white-space: nowrap }
 .board td { height: 58px; padding: 5px 8px; border-top: 2px solid #f3e6c4 }
 .board td:first-child { width: 118px }
 .board td:last-child, .board th:last-child { width: 78px }
@@ -34,6 +34,12 @@
   .board th { padding: 1px 8px }
   .board td { height: 50px; padding: 2px 8px }
   .chip span { min-height: 44px }
+}
+/* máy rất nhỏ: nhường chỗ cho cột vạch đếm */
+@media (max-width: 400px), (max-width: 700px) and (max-height: 480px) {
+  .board td, .board th { padding-inline: 5px }
+  .board td:first-child { width: 92px }
+  .board[data-mode='fill'] td:last-child, .board[data-mode='fill'] th:last-child, .board[data-mode='done'] td:last-child, .board[data-mode='done'] th:last-child { width: 132px }
 }
 @keyframes beat { 50% { transform: scale(1.06) } }
 @keyframes no { 25% { transform: translateX(-7px) } 75% { transform: translateX(7px) } }
