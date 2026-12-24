@@ -63,13 +63,14 @@ test('máy bật chế độ giảm chuyển động thì vào thẳng, không b
   await expect(page.getByText('Bình Yên', { exact: true })).toBeVisible()
 })
 
-for (const [width, height] of [[320, 568], [360, 640], [375, 667], [390, 844], [430, 932], [768, 1024], [640, 360], [844, 390], [932, 430], [1280, 577], [1366, 641], [1920, 950]] as const) test(`trang đăng nhập vừa màn ${width}x${height}, lời Tí Nghé không che ô nhập`, async ({ page }) => {
+for (const [width, height] of [[320, 568], [360, 640], [375, 667], [390, 844], [430, 932], [768, 1024], [852, 857], [700, 700], [640, 360], [844, 390], [932, 430], [1280, 577], [1366, 641], [1920, 950]] as const) test(`trang đăng nhập vừa màn ${width}x${height}, lời Tí Nghé không che ô nhập`, async ({ page }) => {
   await page.setViewportSize({ width, height })
   await page.goto('/dang-nhap')
   await expect(page.locator('main[data-canh="ready"]')).toBeVisible({ timeout: 20_000 })
   const form = page.locator('form')
   await form.evaluate(f => Promise.all(f.getAnimations().map(a => a.finished)))
   await expect(form).toBeInViewport({ ratio: .99 })
+  expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(0) // không phải cuộn
   await expect(page.getByText('Quên mật khẩu?')).toBeInViewport({ ratio: 1 })
   const say = (await page.getByRole('status').boundingBox())!
   expect(say.x + say.width).toBeLessThanOrEqual(width)
