@@ -2,6 +2,7 @@
   "name": "hoi-cho-toan-hoc",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -10,7 +11,8 @@
     "test": "vitest run --project unit",
     "test:db": "vitest run --project db",
     "e2e": "playwright test",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "tao-giao-vien": "tsx --conditions=react-server scripts/create-teacher.ts"
   },
   "dependencies": {
     "@fontsource-variable/baloo-2": "^5.3.1",

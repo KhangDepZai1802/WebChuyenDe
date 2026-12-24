@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { beforeEach, describe, expect, test } from 'vitest'
 import { toEmail } from '@/lib/account'
-import { admin, anon, finish, login, person, playTo, wipe, type Person } from './helpers'
+import { admin, anon, finish, login, person, playTo, wipe, type Person } from '../helpers'
 
 let A: Person, B: Person, T: Person
 beforeEach(async () => {
