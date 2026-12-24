@@ -1,0 +1,23 @@
+  /* ---------- riêng trò 3 ---------- */
+  .tab { grid-area: tab; padding: 0 10px 5px }
+  body.picking .board { display: none }
+  #pick { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding-bottom: 6px } #pick:empty { display: none }
+  #pick button { display: grid; align-content: center; gap: 2px; min-height: 96px; padding: 8px 8px 14px; border: 4px solid #fff; border-radius: 26px; background: linear-gradient(#fff4, #fff0 55%) var(--k); color: #fff; box-shadow: 0 6px 0 var(--d); font-size: 1rem; font-weight: 700; line-height: 1.15 }
+  #pick button:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--d) }
+  .bar h2 { text-wrap: balance }
+  #pick img { height: clamp(84px, 24vh, 190px); aspect-ratio: 1; justify-self: center; margin: 0 0 2px; border-radius: 24px; background: radial-gradient(#fffdf4 45%, #ffe9a8) } @media (max-aspect-ratio: 1/1) { #pick img { height: clamp(70px, 13vh, 130px) } }
+  #pick strong { font-size: 1.5rem; font-weight: 800; line-height: 1.1 }
+  #mine { font-size: 1rem; line-height: 1.2 } #mine b { display: inline-block; padding: 1px 10px 2px; border-radius: 12px; background: var(--k); color: #fff }
+  #sum { position: absolute; z-index: 2; translate: -50% 0; padding: 2px 18px 4px; border-radius: 20px; background: #fff; font-weight: 800; font-size: clamp(1.25rem, 2.4vw, 2rem); white-space: nowrap; box-shadow: 0 5px 0 #0d5a7a22; pointer-events: none } #sum[hidden] { display: none }
+  #sum b { color: var(--red) } #sum.ok b { color: #1c8e49 }
+  @media (max-aspect-ratio: 1/1) and (max-height: 600px) { #pick img { height: 60px } #pick button { min-height: 0; padding: 5px 4px 9px; font-size: .88rem; white-space: nowrap } #pick strong { font-size: 1.2rem } }
+  @media (max-height: 480px) and (min-aspect-ratio: 1/1) { #pick img { height: 84px } }
+  .no { display: inline-block; color: var(--red); animation: no .4s }
+  .board tr:last-child td { border-bottom: 0 }
+  #poster h1 { font-size: clamp(2.5rem, 5.4vw, 4.8rem) }
+  body[data-view=poster] #sum { display: none }
+  @media (max-aspect-ratio: 1/1) { #poster h1 { font-size: clamp(2.3rem, 11vw, 4.4rem) } #poster p { font-size: 1.08rem; line-height: 1.25 } }
+  @media (max-aspect-ratio: 1/1) and (max-height: 700px) { #poster h1 { font-size: 2.1rem } #poster .no { width: 46px; height: 46px; font-size: 1.5rem } #poster p { font-size: 1rem; padding: 7px 14px } #pick button { min-height: 80px } }
+  @media (max-height: 599px) and (min-aspect-ratio: 1/1) { #poster h1 { font-size: 2.1rem } #poster p { font-size: .95rem; line-height: 1.2 } #pick button { min-height: 74px; padding: 4px 6px 10px; font-size: .92rem } #pick strong { font-size: 1.25rem } }
+  @media (max-height: 420px) and (min-aspect-ratio: 1/1) { #demo { padding: 2px 10px } #demo button { min-height: 26px; padding: 0 12px } .bar { padding-top: 4px } .bar .btn { min-height: 38px; padding: 2px 16px } #pick img { height: 58px } #pick button { min-height: 0; padding: 3px 6px 8px } .board { --row: 46px } .left strong { font-size: 1.15rem; line-height: 1.15 } .dock { padding-bottom: 6px } }
+  @media (min-height: 421px) and (max-height: 599px) and (min-aspect-ratio: 1/1) { #pick img { height: 92px } }
