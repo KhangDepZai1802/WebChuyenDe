@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Duyệt trò 1: Vòng Quay May Mắn</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root { --ink: #2d3368; --gold: #ffc63a; --gold-deep: #d3941a; --red: #e3364a; --shade: #b9d6e6;
+          --do: #f23b4b; --vang: #ffc928; --xanh: #2fb563 }
+  * { box-sizing: border-box; margin: 0 }
+  html, body { height: 100% }
+  body { font-family: "Baloo 2", system-ui, sans-serif; font-size: 1.05rem; line-height: 1.3; color: var(--ink); background: #ffe7b4;
+         display: grid; grid-template-rows: auto 1fr; height: 100svh; overflow: hidden }
+  button { font: inherit; color: inherit; cursor: pointer; border: 0 }
+  :focus-visible { outline: 3px solid var(--red); outline-offset: 2px }
+  /* thanh của bản xem thử, không thuộc trò chơi */
+  #demo { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 6px 10px; background: var(--ink); color: #fff; font-size: .95rem }
+  #demo button { min-height: 36px; padding: 2px 14px; border-radius: 18px; background: #ffffff24; color: #fff; font-weight: 700 }
+  #demo button[aria-pressed=true] { background: var(--gold); color: var(--ink) }
+  #demo i { flex: 1 }
+  .btn { min-height: 48px; padding: 6px 22px; border-radius: 24px; font-weight: 700; background: #fff; box-shadow: 0 4px 0 var(--shade) }
+  .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--shade) }
+  .main { background: var(--gold); box-shadow: 0 4px 0 var(--gold-deep); font-size: 1.35rem; font-weight: 800; min-height: 56px; padding: 6px 44px; border-radius: 30px }
+  #app { position: relative; min-height: 0; overflow: hidden }
+  #view { position: absolute; inset: 0 }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block }
+  h1, .shout { font-weight: 800; line-height: .98; color: #fff; paint-order: stroke; -webkit-text-stroke: 10px var(--red); text-shadow: 0 7px 0 #a81f33; text-wrap: balance }
+
+  /* ---------- poster ---------- */
+  #poster { position: absolute; inset: 0; display: grid; pointer-events: none }
+  #poster button { pointer-events: auto }
+  #poster .txt { display: grid; justify-items: center; gap: 14px; text-align: center }
+  #poster .no { display: grid; place-items: center; width: 62px; height: 62px; margin-bottom: -6px; border-radius: 50%; background: #ff8f3c; color: #fff; border: 5px solid #fff; font-weight: 800; font-size: 2rem; line-height: 1 }
+  #poster h1 { font-size: clamp(2.7rem, 6.2vw, 5.4rem) }
+  #poster p { padding: 10px 20px; border-radius: 22px; background: #fff; font-weight: 700; font-size: 1.2rem; max-width: 24em }
+  body[data-view=play] #poster { display: none }
+  @media (min-aspect-ratio: 1/1) {
+    #poster { grid-template-columns: 42% 1fr }
+    #poster .txt { align-content: center; padding: 0 0 4vh 3vw }
+  }
+  @media (max-aspect-ratio: 1/1) {
+    #poster { grid-template-rows: 1fr auto; padding: 14px 14px 22px }
+    #poster .txt { display: contents }
+    #poster .top { display: grid; justify-items: center; align-content: start; gap: 6px; text-align: center }
+    #poster h1 { font-size: clamp(2.6rem, 13vw, 5rem) }
+    #poster .bot { display: grid; justify-items: center; gap: 12px; text-align: center }
+  }
+  #poster .top, #poster .bot { display: grid; justify-items: center; gap: 14px }
+
+  /* ---------- màn chơi ---------- */
+  #play { display: none }
+  body[data-view=play] #play { display: contents }
+  body[data-view=play] #app { display: grid; gap: 8px; background: linear-gradient(#ffe7b4, #fff4d6) }
+  .bar { grid-area: bar; display: flex; align-items: center; gap: 12px; padding: 8px 12px 0 }
+  .bar .btn { min-height: 44px; padding: 4px 18px }
+  .bar h2 { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: clamp(1.05rem, 2.4vw, 1.6rem); font-weight: 800; line-height: 1.1; padding-right: 60px }
+  .bar b { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #ff8f3c; color: #fff; border: 3px solid #fff; font-size: 1.1rem }
+  body[data-view=play] #view { grid-area: view; position: relative; inset: auto; min-height: 0; overflow: hidden; border-radius: 28px; margin: 0 10px }
+  .left { grid-area: left; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 14px; font-weight: 700 }
+  .left strong { font-size: 1.35rem; font-weight: 800; white-space: nowrap }
+  .dots { display: flex; gap: 4px }
+  .dots i { width: 13px; height: 13px; border-radius: 50%; background: var(--gold); box-shadow: inset 0 0 0 2px var(--gold-deep) }
+  .dots i.off { background: #0001; box-shadow: inset 0 0 0 2px #0002 }
+  .medals { display: flex; gap: 3px }
+  .medals svg { width: 30px; height: 36px }
+  .medals svg.off { filter: grayscale(1) brightness(1.5); opacity: .45 }
+  .medals svg.pop { animation: pop .6s cubic-bezier(.3, 1.7, .5, 1) }
+  @keyframes pop { from { transform: scale(2.4); opacity: 0 } }
+  .act { grid-area: act; display: grid; place-items: center; min-height: 64px; padding: 0 14px; text-align: center; font-weight: 700; font-size: 1.15rem }
+  .act .main { min-width: 210px }
+  .act .no { color: var(--red); animation: no .4s }
+  .act .main:disabled { opacity: .55 }
+  table { grid-area: tab; border-collapse: separate; border-spacing: 0; background: #fff; border-radius: 22px; overflow: hidden; margin: 0 10px; box-shadow: 0 5px 0 #d9b777; align-self: start; width: calc(100% - 20px) }
+  th { font-weight: 700; font-size: 1rem; padding: 5px 8px; background: #fff3d2; text-align: center }
+  td { border-top: 2px solid #f3e6c4; padding: 5px 8px; text-align: center; height: 58px }
+  td:first-child { width: 118px } td:last-child, th:last-child { width: 78px }
+  body.fill td:last-child, body.fill th:last-child { width: 142px }
+  .chip { width: 100%; min-height: 48px; border-radius: 16px; font-weight: 800; font-size: 1.1rem; line-height: 1.1; background: var(--k); color: var(--t, #fff); box-shadow: 0 4px 0 var(--d); padding: 2px 6px }
+  .chip:disabled { cursor: default }
+  body.mark .chip { animation: beat .9s infinite ease-in-out }
+  @keyframes beat { 50% { transform: scale(1.06) } }
+  .chip.no { animation: no .4s !important }
+  @keyframes no { 25% { transform: translateX(-7px) } 75% { transform: translateX(7px) } }
+  .tally { display: block; height: 40px; margin: 0 auto; max-width: 100% }
+  .tally path { stroke: var(--ink); stroke-width: 4.5; stroke-linecap: round; fill: none }
+  .tally path:last-child { animation: draw .3s }
+  .tally path { stroke-dasharray: 60 } @keyframes draw { from { stroke-dashoffset: 60 } }
+  .num { font-weight: 800; font-size: 1.7rem; line-height: 1 }
+  .step { display: flex; align-items: center; justify-content: center; gap: 6px }
+  .step button { width: 44px; height: 44px; border-radius: 50%; background: #e9f3fb; font-weight: 800; font-size: 1.5rem; line-height: 1 }
+  .step .num { min-width: 1.2em }
+  .bad .num { color: var(--red) } .good .num { color: #1c8e49 }
+  .dock { grid-area: dock; display: flex; justify-content: flex-end; padding: 0 10px 10px }
+  .dock img { width: 112px; height: 70px; border: 3px solid #fff; border-radius: 16px; box-shadow: 0 4px 0 #0d5a7a33 }
+  #say { position: absolute; z-index: 2; left: 50%; top: 10px; translate: -50%; width: max-content; max-width: calc(100% - 24px); padding: 8px 18px; border-radius: 22px; background: #fff; font-weight: 700; text-align: center; box-shadow: 0 5px 0 #0d5a7a1f; opacity: 0; transition: opacity .2s; pointer-events: none }
+  #say.on { opacity: 1 }
+  #shout { position: absolute; z-index: 3; left: 0; right: 0; bottom: 8%; text-align: center; font-size: clamp(1.7rem, 4.4vw, 3rem); opacity: 0; pointer-events: none }
+  #shout.on { animation: shout 2.6s both }
+  @keyframes shout { 0% { opacity: 0; transform: scale(.3) } 14% { opacity: 1; transform: scale(1.12) } 22%, 84% { opacity: 1; transform: none } 100% { opacity: 0 } }
+  body[data-view=poster] #say, body[data-view=poster] #shout { display: none }
+  body[data-view=play] #app { grid-template: "bar" auto "view" minmax(0, 1fr) "left" auto "tab" auto "act" auto / minmax(0, 1fr) }
+  /* điện thoại dọc: nút Quay nằm cạnh bản đồ nhỏ, vừa tầm ngón cái */
+  @media (max-aspect-ratio: 1/1) { body[data-view=play] #app { grid-template: "bar bar" auto "view view" minmax(0, 1fr) "left left" auto "tab tab" auto "act dock" auto / minmax(0, 1fr) auto } .act { min-height: 80px; padding: 0 0 8px 12px; font-size: 1.05rem; line-height: 1.2 } .act .main { min-width: 170px } }
+  @media (max-aspect-ratio: 1/1) and (max-height: 700px) { td { height: 52px; padding: 2px 8px } .chip { min-height: 44px } th { padding: 1px 8px } .dock { padding-bottom: 6px } .act { min-height: 72px } }
+  @media (max-width: 380px) { #demo button { padding: 2px 9px; font-size: .85rem } #demo { gap: 4px; padding: 6px } }
+  @media (min-aspect-ratio: 1/1) {
+    body[data-view=play] #app { grid-template: "bar bar" auto "view left" auto "view tab" auto "view act" 1fr "view dock" auto / minmax(0, 1.35fr) minmax(330px, 1fr) }
+    body[data-view=play] #view { margin: 0 0 12px 12px }
+    td { height: 76px } .chip { min-height: 60px; font-size: 1.25rem } .left { padding: 8px 14px } .act { align-content: center }
+  }
+  @media (max-height: 480px) and (min-aspect-ratio: 1/1) { body[data-view=play] #app { gap: 5px 8px; grid-template: "bar bar bar" auto "view left left" auto "view tab tab" auto "view act dock" 1fr / minmax(0, 1.1fr) minmax(0, 1fr) auto } .act { font-size: 1rem; line-height: 1.15; padding: 0 0 6px 10px } .act .main { min-width: 0; padding: 4px 30px } .dock { align-self: end } th { padding: 1px 8px } td { height: 50px; padding: 2px 8px } .chip { min-height: 44px } .act { min-height: 52px } .left { padding: 0 14px } .main { min-height: 48px; font-size: 1.15rem } .dock img { width: 80px; height: 50px } #poster h1 { font-size: 2.5rem } #poster .no { width: 44px; height: 44px; font-size: 1.4rem } #poster .top, #poster .bot { gap: 6px } #poster .txt { gap: 8px } #poster p { font-size: 1rem; padding: 6px 14px } }
+  #err { position: fixed; inset: 0; display: none; place-items: center; padding: 24px; text-align: center; font-size: 1.2rem; font-weight: 700; background: #ffe7b4 }
+  @media (prefers-reduced-motion: reduce) { .chip, .chip.no, .medals svg.pop, .tally path { animation: none !important } }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
+} }
+</script>
+</head>
+<body data-view="poster">
+<div id="demo">
+  <button data-go="poster" aria-pressed="true">Poster</button><button data-go="play" aria-pressed="false">Màn chơi</button><i></i>
+  <button id="luck">Cho trúng</button><button id="again">Làm lại</button>
+</div>
+<main id="app">
+  <div id="view"><canvas id="c" aria-label="Vòng quay 3D trong lớp học"></canvas><p id="say" role="status"></p><p id="shout" class="shout">Trúng huy chương!</p></div>
+  <section id="poster">
+    <div class="txt">
+      <div class="top"><span class="no">1</span><h1>Vòng Quay May Mắn</h1></div>
+      <div class="bot"><p>Quay 10 lượt. Kim chỉ vào cỏ bốn lá là em có huy chương!</p><button class="main" data-go="play">Vào chơi</button></div>
+    </div>
+  </section>
+  <section id="play">
+    <div class="bar"><button class="btn" data-go="poster">Thoát</button><h2><b>1</b>Vòng Quay May Mắn</h2></div>
+    <div class="left"><div><strong id="leftText"></strong><div class="dots" id="dots"></div></div><div class="medals" id="medals" role="img"></div></div>
+    <table><thead><tr><th>Màu</th><th>Vạch đếm</th><th>Số lần</th></tr></thead><tbody id="rows"></tbody></table>
+    <div class="act" id="act"></div>
+    <div class="dock"><img src="data:image/webp;base64,__MINI__" alt="Bản đồ nhỏ"></div>
+  </section>
+</main>
+<div id="err">Không tải được phần 3D. Bạn kiểm tra mạng rồi mở lại trang nhé.</div>
+<script>setTimeout(() => { if (!window.ready) document.getElementById('err').style.display = 'grid' }, 20000)</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+const $ = id => document.getElementById(id), D = Math.PI / 180;
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ================= cảnh 3D ================= */
+const canvas = $('c'), renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xffe7b4);
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), .04).texture;
+scene.environmentIntensity = .6;
+const sun = new THREE.DirectionalLight(0xfff1d8, 2.1);
+sun.position.set(-3.5, 7, 6.5);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.radius = 5;
+sun.shadow.normalBias = .03;
+Object.assign(sun.shadow.camera, { left: -5, right: 5, top: 6, bottom: -4 });
+scene.add(sun);
+const load = async b64 => (await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(Uint8Array.from(atob(b64), c => c.charCodeAt(0)).buffer, ''));
+const [set, heroFile] = await Promise.all([load('__GLB__'), load('__HERO__')]);
+const G = {};
+set.scene.traverse(o => { G[o.name] ??= o; if (o.isMesh) { o.castShadow = o.receiveShadow = true; if (o.material.metalness > .5) { o.material.metalness = .55; o.material.roughness = .32 } } });
+scene.add(set.scene);
+const bulbs = ['bulb_a', 'bulb_b'].map(n => { const m = new THREE.MeshStandardMaterial({ color: 0xfff0b8, emissive: 0xffb52e, roughness: .3 }); G[n].traverse(o => { if (o.isMesh) { o.material = m; o.castShadow = false } }); return m });
+const medal = G.medal; medal.visible = false; medal.traverse(o => { o.castShadow = false });
+
+const hero = heroFile.scene; hero.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true });
+scene.add(hero);
+const mixer = new THREE.AnimationMixer(hero), clips = Object.fromEntries(heroFile.animations.map(c => [c.name, mixer.clipAction(c)]));
+const pin = hero.getObjectByName('spin');
+let clip, backAt = 0, now = 0;
+function act(name, secs) {
+  if (clips[name] !== clip) { clips[name].reset().fadeIn(.25).play(); clip?.fadeOut(.25); clip = clips[name] }
+  backAt = secs ? now + secs : 0;
+}
+
+/* pháo giấy */
+const N = 220, paper = new THREE.InstancedMesh(new THREE.PlaneGeometry(.10, .065), new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: .7 }), N), bits = [], M = new THREE.Object3D();
+paper.frustumCulled = false; scene.add(paper);
+const HUES = [0xf0414f, 0xffcb2e, 0x36b96b, 0x3c9cf0, 0xff8db4, 0x9a66e0];
+for (let i = 0; i < N; i++) { paper.setColorAt(i, new THREE.Color(HUES[i % 6])); bits.push({ life: 0, p: new THREE.Vector3(), v: new THREE.Vector3(), r: new THREE.Vector3(), w: new THREE.Vector3() }) }
+let kick = 0;
+function boom() {
+  kick = 1;
+  bits.forEach((b, i) => {
+    const s = i % 2 ? 1 : -1, up = 5.4 + Math.random() * 3.2;
+    b.life = 2.6 + Math.random() * 1.4; b.p.set(s * 1.85, .65, 1.1);
+    b.v.set(-s * (.2 + Math.random() * 2.2) + s * .5, up, (Math.random() - .35) * 2);
+    b.r.set(Math.random() * 6, Math.random() * 6, 0); b.w.set(Math.random() * 9 - 4, Math.random() * 9 - 4, Math.random() * 9 - 4);
+  });
+}
+
+/* máy quay */
+const camera = new THREE.PerspectiveCamera(30, 1, .1, 60);
+function frame() {
+  const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return;
+  renderer.setSize(w, h, false); camera.aspect = w / h;
+  const wide = w >= h, play = document.body.dataset.view === 'play';
+  // vùng phải thấy: rộng x cao, tâm (x, y)
+  let W, H, x, y;
+  if (play) { [W, H, x, y] = wide ? [5.4, 4.5, .55, 2.0] : [4.1, 3.9, .15, 2.08]; if (w / h > 1.5) [W, H, x, y] = [5.6, 3.75, .5, 2.12] }
+  else [W, H, x, y] = wide ? [8.6, 4.9, 0, 2.2] : [4.2, 7.4, 0, 1.75];
+  const t = Math.tan(15 * D), d = Math.max(H / 2 / t, W / 2 / t / camera.aspect);
+  if (!play && wide) x = -d * t * camera.aspect * .24; // vòng quay nằm bên phải, chữ bên trái
+  camera.position.set(x + .25, y + d * .075, d + .3); camera.lookAt(x, y, .3); camera.updateProjectionMatrix();
+  if (play) { hero.position.set(wide ? 2.35 : 1.62, 0, 1.0); hero.scale.setScalar(wide ? .92 : .66); hero.rotation.y = -.42 }
+  else { hero.position.set(wide ? 2.2 : -1.12, 0, wide ? .9 : 2.1); hero.scale.setScalar(wide ? 1.0 : .82); hero.rotation.y = wide ? -.42 : .38 }
+}
+new ResizeObserver(frame).observe(canvas);
+
+/* mâm quay: số góc của mâm chính là chỗ kim đang chỉ, tính từ đỉnh theo chiều kim đồng hồ */
+const LUCKY = 1, HOW_LONG = calm ? 1 : 4.6;
+let angle = 30, from = 30, to = 30, t0 = -1, done, last = 30, tip = 0;
+const slotOf = a => Math.floor((((a % 360) + 360) % 360) / 60);
+function spinTo(slot, cb) {
+  const off = (Math.random() - .5) * 44; // không bao giờ dừng sát vạch
+  from = angle; to = slot * 60 + 30 + off; while (to > from - 360 * 5) to -= 360;
+  t0 = now; done = cb;
+}
+let showMedal = -1;
+const clock = new THREE.Clock();
+renderer.setAnimationLoop(() => {
+  const dt = Math.min(clock.getDelta(), .05); now += dt;
+  if (t0 >= 0) {
+    const k = Math.min(1, (now - t0) / HOW_LONG); angle = from + (to - from) * (1 - (1 - k) ** 3.6);
+    if (k === 1) { t0 = -1; const f = done; done = null; f?.() }
+  }
+  if (Math.floor(angle / 60) !== Math.floor(last / 60)) tip = Math.min(.5, .16 + Math.abs(angle - last) * .03);
+  last = angle; tip *= Math.exp(-dt * 9);
+  G.spin.rotation.z = angle * D; G.pointer.rotation.z = tip;
+  const spinning = t0 >= 0, beat = Math.floor(now * (spinning ? 7 : showMedal >= 0 ? 10 : 1.6)) % 2;
+  bulbs.forEach((m, i) => { m.emissiveIntensity = i === beat ? 1.9 : .15 });
+  kick *= Math.exp(-dt * 6);
+  G.cannon_l.scale.setScalar(1 + kick * .25); G.cannon_r.scale.setScalar(1 + kick * .25);
+  for (const [n, s] of [['plane_1', 1], ['plane_2', -1]]) { G[n].rotation.set(Math.sin(now * 1.1 + s) * .16 + .15, Math.sin(now * .5) * .3, Math.sin(now * .8 + s) * .12 + .12 * s); G[n].position.y = (n === 'plane_1' ? 3.7 : 4.1) + Math.sin(now * 1.3 + s) * .12 }
+  bits.forEach((b, i) => {
+    if (b.life > 0) {
+      b.life -= dt; b.v.y -= 6.2 * dt; b.v.multiplyScalar(1 - 1.1 * dt); if (b.v.y < -1.5) b.v.y = -1.5;
+      b.p.addScaledVector(b.v, dt); if (b.p.y < .03) { b.p.y = .03; b.v.set(0, 0, 0); b.w.set(0, 0, 0); b.r.x = Math.PI / 2 }
+      M.position.copy(b.p); M.rotation.set(b.r.x += b.w.x * dt, b.r.y += b.w.y * dt, b.r.z); M.scale.setScalar(Math.min(1, b.life * 2));
+    } else M.scale.setScalar(0);
+    M.updateMatrix(); paper.setMatrixAt(i, M.matrix);
+  });
+  paper.instanceMatrix.needsUpdate = true;
+  if (showMedal >= 0) {
+    const t = now - showMedal, up = Math.min(1, t / .6), e = 1 - (1 - up) ** 3, out = Math.max(0, t - 2.1) / .4;
+    medal.visible = out < 1; medal.position.set(0, 2.85 - e * .55, .4 + e * 1.35); medal.scale.setScalar(Math.max(.001, (.25 + e * .95) * (1 - out))); medal.rotation.y = (1 - e) * 9 + Math.sin(t * 2.4) * .35;
+    if (out >= 1) showMedal = -1;
+  }
+  if (backAt && now > backAt) act('Idle');
+  mixer.update(dt); if (pin) pin.rotation.z += dt * (clip === clips.Idle ? 3 : 8);
+  renderer.render(scene, camera);
+});
+function win() { boom(); showMedal = now; act('Cheer', 2.6) }
+
+/* ================= luật chơi ================= */
+const COLORS = [['Đỏ', '--k:var(--do);--d:#b51d33'], ['Vàng', '--k:var(--vang);--d:#d3941a;--t:#2d3368'], ['Xanh lá', '--k:var(--xanh);--d:#1c7d41']];
+const MEDAL = '__MEDAL__';
+let turn, tally, medals, phase, slot, guess, force = false, sayT;
+function say(text, ms = 0) { $('say').textContent = text; $('say').classList.add('on'); clearTimeout(sayT); if (ms) sayT = setTimeout(() => $('say').classList.remove('on'), ms) }
+function strokes(n) { // bốn vạch đứng, vạch thứ năm gạch chéo
+  let d = ''; for (let i = 0; i < n; i++) { const g = Math.floor(i / 5) * 58, j = i % 5; d += j < 4 ? `<path d="M${g + 9 + j * 11} 5V35"/>` : `<path d="M${g + 2} 31L${g + 50} 9"/>` }
+  return `<svg class="tally" viewBox="0 0 ${Math.max(1, Math.ceil(n / 5)) * 58} 40" role="img" aria-label="${n} vạch">${d}</svg>`;
+}
+function draw(pop) {
+  document.body.classList.toggle('mark', phase === 'mark'); document.body.classList.toggle('fill', phase === 'fill' || phase === 'end');
+  $('leftText').textContent = turn < 10 ? `Còn ${10 - turn} lượt` : 'Hết lượt';
+  $('dots').innerHTML = Array.from({ length: 10 }, (_, i) => `<i class="${i < 10 - turn ? '' : 'off'}"></i>`).join('');
+  $('medals').setAttribute('aria-label', `${medals} trên 3 huy chương`);
+  $('medals').innerHTML = [0, 1, 2].map(i => `<svg viewBox="0 0 40 48" class="${i < medals ? (pop && i === medals - 1 ? 'pop' : '') : 'off'}">${MEDAL}</svg>`).join('');
+  $('rows').innerHTML = COLORS.map(([name, css], i) => {
+    const num = phase === 'fill' ? `<div class="step"><button data-n="${i},-1" aria-label="${name} bớt 1">−</button><span class="num">${guess[i]}</span><button data-n="${i},1" aria-label="${name} thêm 1">+</button></div>` : `<span class="num">${phase === 'end' ? tally[i] : ''}</span>`;
+    return `<tr class="${phase === 'end' ? 'good' : ''}"><td><button class="chip" style="${css}" data-c="${i}" ${phase === 'mark' ? '' : 'disabled'}>${name}</button></td><td>${strokes(tally[i])}</td><td>${num}</td></tr>`;
+  }).join('');
+  $('act').innerHTML = phase === 'mark' ? 'Kim chỉ màu nào? Em chạm vào màu đó trong bảng.'
+    : phase === 'fill' ? '<button class="main" id="check">Kiểm tra</button>'
+    : phase === 'end' ? `Đỏ ${tally[0]} + vàng ${tally[1]} + xanh lá ${tally[2]} = 10 lần quay`
+    : `<button class="main" id="go" ${phase === 'spin' ? 'disabled' : ''}>Quay</button>`;
+}
+function reset() { turn = 0; tally = [0, 0, 0]; medals = 0; guess = [0, 0, 0]; phase = 'ready'; draw(); say('Em bấm Quay nhé!', 4000) }
+function go() {
+  if (phase !== 'ready') return;
+  phase = 'spin'; $('say').classList.remove('on'); draw(); act('Idle');
+  slot = force ? LUCKY : Math.floor(Math.random() * 6); force = false; $('luck').setAttribute('aria-pressed', false);
+  spinTo(slot, () => {
+    turn++; const lucky = slot === LUCKY && medals < 3;
+    if (!lucky) draw();
+    if (lucky) { medals++; draw(true); win(); $('shout').classList.remove('on'); void $('shout').offsetWidth; $('shout').classList.add('on') }
+    setTimeout(() => { phase = 'mark'; draw() }, lucky ? 2300 : 350);
+  });
+}
+$('play').addEventListener('click', e => {
+  const c = e.target.closest('[data-c]'), n = e.target.closest('[data-n]');
+  if (e.target.id === 'go') go();
+  if (c && phase === 'mark') {
+    if (+c.dataset.c !== slot % 3) { c.classList.remove('no'); void c.offsetWidth; c.classList.add('no'); $('act').innerHTML = '<span class="no" role="alert">Chưa đúng rồi. Em nhìn xem kim đang chỉ màu gì nhé!</span>'; return }
+    tally[slot % 3]++; phase = turn < 10 ? 'ready' : 'fill'; draw(); act('Wave', 1.4);
+    say(phase === 'fill' ? 'Đủ 10 lượt! Em đếm vạch rồi điền số lần nhé.' : ['Đúng rồi!', 'Giỏi quá!', 'Chuẩn luôn!'][turn % 3], phase === 'fill' ? 0 : 1500);
+  }
+  if (n) { const [i, d] = n.dataset.n.split(',').map(Number); guess[i] = Math.max(0, Math.min(10, guess[i] + d)); $('rows').children[i].querySelector('.num').textContent = guess[i]; $('rows').children[i].className = '' }
+  if (e.target.id === 'check') {
+    const bad = [0, 1, 2].filter(i => guess[i] !== tally[i]);
+    [...$('rows').children].forEach((r, i) => r.className = bad.includes(i) ? 'bad' : 'good');
+    if (bad.length) say(`Em đếm lại vạch của màu ${COLORS[bad[0]][0].toLowerCase()} nhé!`); else { phase = 'end'; draw(); boom(); act('Cheer', 3); say('Bảng đúng hết rồi, em giỏi lắm!') }
+  }
+});
+
+/* ================= thanh xem thử ================= */
+let show;
+function posterLoop() { clearTimeout(show); if (document.body.dataset.view !== 'poster') return; act('Wave', 3); spinTo(LUCKY, () => { if (document.body.dataset.view === 'poster') { win(); show = setTimeout(posterLoop, 5200) } }) }
+function view(v) {
+  document.body.dataset.view = v; t0 = -1; done = null; showMedal = -1; medal.visible = false; bits.forEach(b => b.life = 0); $('shout').classList.remove('on');
+  document.querySelectorAll('#demo [data-go]').forEach(b => b.setAttribute('aria-pressed', b.dataset.go === v));
+  $('luck').hidden = $('again').hidden = v !== 'play'; frame();
+  if (v === 'play') { clearTimeout(show); act('Wave', 2); reset() } else posterLoop();
+}
+document.addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (g) view(g.dataset.go) });
+$('luck').onclick = () => { force = true; $('luck').setAttribute('aria-pressed', true) };
+$('again').onclick = () => view('play');
+view('poster'); window.ready = true; window.dbg = { get stopped() { return t0 < 0 }, get s() { return { phase, slot, turn, tally, medals, at: slotOf(angle) } } };
+</script>
+</body>
+</html>
