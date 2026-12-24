@@ -9,16 +9,18 @@ type Props = {
   /** Bản đồ dựng xong, hoặc null khi máy không chạy được 3D. */
   onReady?(map: FairMap | null): void
   className?: string
+  /** Chỉ dùng khi chụp ảnh bản đồ nhỏ. */
+  hideHero?: boolean
 }
 
 /** Khung chứa bản đồ hội chợ 3D. */
-export function FairMapView({ state, onPick, onReady, className = '' }: Props) {
-  const host = useRef<HTMLDivElement>(null), map = useRef<FairMap | null>(null), latest = useRef({ state, onPick, onReady })
-  useEffect(() => { latest.current = { state, onPick, onReady } })
+export function FairMapView({ state, onPick, onReady, className = '', hideHero }: Props) {
+  const host = useRef<HTMLDivElement>(null), map = useRef<FairMap | null>(null), latest = useRef({ state, onPick, onReady, hideHero })
+  useEffect(() => { latest.current = { state, onPick, onReady, hideHero } })
   useEffect(() => {
     let gone = false
     import('@/three/fairMap')
-      .then(m => (gone || !host.current ? null : m.createFairMap(host.current, { state: latest.current.state, onPick: n => latest.current.onPick(n) })))
+      .then(m => (gone || !host.current ? null : m.createFairMap(host.current, { state: latest.current.state, onPick: n => latest.current.onPick(n), hideHero: latest.current.hideHero })))
       .then(m => {
         if (!m) return
         if (gone) return m.dispose()

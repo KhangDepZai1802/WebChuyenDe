@@ -20,7 +20,7 @@ const medalRow = (n: number) => `<span class="m">${[1, 2, 3].map(i => `<svg view
 type DecorMesh = THREE.InstancedMesh & { userData: { list: DecorItem[]; rel: THREE.Matrix4 } }
 
 /** Bản đồ hội chợ 3D. `host` cần có kích thước sẵn; mọi thứ tạo ra đều nằm trong `host` và mất khi dispose. */
-export async function createFairMap(host: HTMLElement, opts: { state: MapState; onPick(game: number): void }): Promise<FairMap> {
+export async function createFairMap(host: HTMLElement, opts: { state: MapState; onPick(game: number): void; hideHero?: boolean }): Promise<FairMap> {
   const [mapG, heroG] = await Promise.all([loadModel('fair'), loadModel('hero')])
   const phone = isPhone(), calm = isCalm()
   const canvas = document.createElement('canvas')
@@ -177,6 +177,7 @@ export async function createFairMap(host: HTMLElement, opts: { state: MapState; 
   const hero = new THREE.Group(), body = heroG.scene.clone(true)
   hero.add(body)
   hero.scale.setScalar(.92)
+  hero.visible = !opts.hideHero
   scene.add(hero)
   const heroMat = new Map<THREE.Material, THREE.Material>()
   body.traverse(o => {

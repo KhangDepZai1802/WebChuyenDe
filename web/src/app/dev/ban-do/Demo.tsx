@@ -6,8 +6,8 @@ import { FairMapView } from '@/ui/FairMapView'
 
 const make = (done: Medals[]): MapState => ({ medals: Array.from({ length: 11 }, (_, i) => done[i] ?? null), current: done.length < 11 ? done.length + 1 : null, openAll: false })
 
-export function Demo() {
-  const [state, setState] = useState(() => make([3, 2, 0]))
+export function Demo({ photo }: { photo: boolean }) {
+  const [state, setState] = useState(() => ({ ...make([3, 2, 0]), openAll: photo }))
   const [on, setOn] = useState(true), [ready, setReady] = useState(false), [picked, setPicked] = useState(0)
   const map = useRef<FairMap | null>(null)
   async function win() {
@@ -18,8 +18,8 @@ export function Demo() {
   }
   return (
     <main>
-      <div style={{ height: 'calc(100svh - 60px)' }}>
-        {on && <FairMapView className="full" state={state} onPick={setPicked} onReady={m => { map.current = m; setReady(true) }} />}
+      <div style={{ height: photo ? '100svh' : 'calc(100svh - 60px)' }}>
+        {on && <FairMapView className="full" hideHero={photo} state={state} onPick={setPicked} onReady={m => { map.current = m; setReady(true) }} />}
       </div>
       <style>{'.full { height: 100% }'}</style>
       <button className="btn" onClick={() => { setOn(!on); setReady(false) }}>{on ? 'Tắt' : 'Bật'}</button>

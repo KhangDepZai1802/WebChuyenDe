@@ -40,7 +40,7 @@ export function Home({ user, progress, justDone, children }: { user: User; progr
         <p>Chào <b>{user.name}</b></p>
         <nav>
           {teacher && <><Link className="btn" href="/giao-vien/thong-ke">Thống kê</Link><Link className="btn" href="/giao-vien/tai-khoan">Tài khoản</Link></>}
-          <SignOutButton />
+          <SignOutButton userId={user.id} />
         </nav>
       </header>
       <SaveNotice userId={user.id} />
