@@ -1,0 +1,47 @@
+.top { position: relative; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 12px 20px; font-size: 1.15rem; background: #79d3ec }
+.top b { font-weight: 800 }
+.top nav { display: flex; flex-wrap: wrap; gap: 8px }
+.top :global(.btn) { min-height: 44px; padding: 4px 16px }
+.intro { display: flex; align-items: center; justify-content: center; gap: 12px 56px; min-height: min(620px, calc(100svh - 120px)); padding: 10px 24px 70px; overflow: hidden;
+  background:
+    radial-gradient(90% 30% at 16% 106%, #86cf62 0 60%, transparent 60.4%),
+    radial-gradient(100% 26% at 84% 108%, #b4dc55 0 60%, transparent 60.4%),
+    linear-gradient(#79d3ec, #d8f4fb 78%) }
+.words { max-width: 520px; display: grid; justify-items: start; gap: 18px }
+.words h1 { font-weight: 800; line-height: 1.05; color: #fff; font-size: clamp(2.5rem, 6vw, 4.4rem); paint-order: stroke; -webkit-text-stroke: 11px var(--red); text-shadow: 0 6px 0 #a81f33; text-wrap: balance }
+.lead { font-size: clamp(1.15rem, 1.7vw, 1.4rem); font-weight: 600; text-wrap: pretty }
+.go { font-size: 1.3rem; min-height: 58px; padding: 8px 34px; border-radius: 30px }
+.lesson { max-width: 760px; margin: 0 auto; padding: 40px 20px; display: grid; gap: 28px }
+.fair { position: relative; background: #79d3ec }
+.fair h2 { position: absolute; z-index: 1; top: 10px; left: 0; right: 0; text-align: center; pointer-events: none; font-weight: 800; line-height: 1; color: #fff; font-size: clamp(1.45rem, 3.4vw, 2.7rem); paint-order: stroke; -webkit-text-stroke: 8px var(--red); text-shadow: 0 5px 0 #a81f33 }
+.map { position: relative; height: max(440px, min(86svh, 62vw)) }
+.fill { height: 100% }
+.loading { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 700; font-size: 1.2rem; pointer-events: none }
+.noMap { padding: 74px 20px 20px; text-align: center; font-weight: 700; font-size: 1.15rem }
+/* lời nhắc bám đáy màn hình để thấy được cả khi đang xem bản đồ lẫn bảng tên */
+.sayWrap { position: sticky; bottom: 0; z-index: 3; height: 0 }
+.say { position: absolute; bottom: 14px; left: 50%; translate: -50% 0; width: max-content; max-width: calc(100% - 24px); display: flex; align-items: center; gap: 10px; padding: 6px 48px 6px 10px; border-radius: 26px; background: #fff; font-weight: 700; font-size: 1.12rem; line-height: 1.25; box-shadow: 0 6px 0 #0d5a7a33, 0 0 0 3px var(--gold); animation: rise .25s cubic-bezier(.3, 1.5, .6, 1) }
+.say img { flex: none; margin: -26px 0 0 }
+.say p { display: grid; justify-items: start; gap: 2px }
+.say :global(.btn) { flex: none }
+.close { position: absolute; right: 2px; top: 2px; width: 44px; height: 44px; border: 0; background: none; font-size: 1.6rem; line-height: 1; cursor: pointer }
+.list { list-style: none; max-width: 1180px; margin: 0 auto; padding: 18px 16px 110px; display: grid; gap: 8px; grid-template-columns: repeat(4, 1fr) }
+.list button { width: 100%; height: 100%; text-align: left; display: flex; align-items: center; gap: 10px; min-height: 56px; border: 0; border-radius: 16px; background: #fff; padding: 6px 12px 6px 7px; cursor: pointer }
+.list b { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--c); color: #fff; font-weight: 800; font-size: 1.15rem; line-height: 1 }
+.list span { font-weight: 700; line-height: 1.15 }
+.list button > span:first-of-type { flex: 1 }
+.list small { display: block; font-weight: 500; font-size: .88rem }
+.list [data-state='lock'] button { background: #ffffffa6 }
+.list [data-state='lock'] b { background: #6d7995 }
+.list [data-state='now'] button { background: #fff3c9; box-shadow: inset 0 0 0 3px var(--gold) }
+@keyframes rise { from { opacity: 0; translate: 0 20px } }
+@media (max-width: 1000px) { .list { grid-template-columns: repeat(2, 1fr) } }
+@media (max-width: 640px) {
+  .intro { flex-direction: column; text-align: center; padding: 14px 20px 60px }
+  .words { justify-items: center; gap: 14px }
+  .words h1 { -webkit-text-stroke-width: 9px }
+  .fair h2 { -webkit-text-stroke-width: 6px }
+  .map { height: calc(100svh - 20px) }
+  .list { grid-template-columns: 1fr }
+}
+@media (max-height: 480px) and (orientation: landscape) { .map { height: 100svh } }

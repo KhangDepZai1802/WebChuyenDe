@@ -1,4 +1,5 @@
-import type { Medals } from '@/lib/progress'
+import { GAMES } from '@/lib/games'
+import type { Medals, Progress } from '@/lib/progress'
 
 export type MapState = {
   /** Huy chương gian 1 đến 11; null là chưa chơi. */
@@ -14,6 +15,8 @@ export type FairMap = {
   advance(from: number, to: number): Promise<void>
   dispose(): void
 }
+export const mapState = (p: Progress, openAll: boolean): MapState => ({ medals: GAMES.map(g => p.best[g.no] ?? null), current: p.current, openAll })
+
 export type StallState = 'done' | 'now' | 'lock' | 'open'
 
 export function stallState(s: MapState, no: number): StallState {
