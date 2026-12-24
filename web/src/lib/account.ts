@@ -38,3 +38,7 @@ export function parseNames(text: string): string[] {
       .find(Boolean) ?? '')
     .filter(Boolean)
 }
+
+/** Supabase bắt buộc có email. Đuôi `.invalid` không bao giờ là địa chỉ thật nên không gửi thư đi đâu được. */
+export const EMAIL_SUFFIX = '@tinghe.invalid'
+export const toEmail = (username: string) => normalizeUsername(username) + EMAIL_SUFFIX
