@@ -307,13 +307,18 @@ function frame() {
   let W, H, x, y; // vùng phải thấy: rộng x cao, tâm (x, y)
   if (play) { [W, H, x, y] = wide ? [5.2, 4.3, .5, 1.95] : [4.1, 4.0, .15, 1.98]; if (h < 330) [W, H, x, y] = [4.6, 3.55, .4, 1.8]; else if (w / h > 1.5) [W, H, x, y] = [5.6, 3.9, .5, 1.95] }
   else [W, H, x, y] = wide ? [8.6, 4.7, 0, 2.05] : [4.1, 7.6, 0, 1.6];
-  const t = Math.tan(15 * D), d = Math.max(H / 2 / t, W / 2 / t / camera.aspect);
+  const t = Math.tan(15 * D);
+  let d = Math.max(H / 2 / t, W / 2 / t / camera.aspect);
   if (!play && wide) x = -d * t * camera.aspect * .26;
-  camera.position.set(x + .2, y + d * .15, d + .3); camera.lookAt(x, y, .3); camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+  if (!play && !wide) { // màn dọc: máy và Tí Nghé nằm gọn giữa tên trò và khung chữ
+    const o = canvas.getBoundingClientRect().y, top = $('poster').querySelector('h1').getBoundingClientRect().bottom - o, bot = $('poster').querySelector('p').getBoundingClientRect().y - o, span = 4.1;
+    d = Math.max(span * h / (bot - top) / 2 / t, W / 2 / t / camera.aspect); y = 1.48 - (.5 - (top + bot) / 2 / h) * 2 * t * d;
+  }
+  camera.position.set(x + .2, y + d * (play || wide ? .15 : .12), d + .3); camera.lookAt(x, y, .3); camera.updateProjectionMatrix(); camera.updateMatrixWorld();
   if (play) { hero.position.set(wide ? 2.3 : 1.66, 0, 1.0); hero.scale.setScalar(wide ? .92 : .66); hero.rotation.y = -.42 }
   else { hero.position.set(wide ? 2.25 : -1.2, 0, wide ? .9 : 2.0); hero.scale.setScalar(wide ? 1 : .8); hero.rotation.y = wide ? -.42 : .38 }
 }
-new ResizeObserver(frame).observe(canvas);
+new ResizeObserver(frame).observe(canvas); document.fonts.ready.then(frame);
 
 /* chạm trúng quả nào */
 const ray = new THREE.Raycaster(), pt = new THREE.Vector2();
