@@ -291,6 +291,7 @@
   @media (min-aspect-ratio: 1/1) and (min-height: 481px) and (max-height: 640px) { body.khu2[data-view=play] #app { gap: 5px 8px; grid-template: "bar bar bar" auto "view left left" auto "view tab tab" auto "view act dock" 1fr / minmax(0, 1.2fr) minmax(0, 1fr) auto } .khu2 .dock { align-self: end } }
   /* điện thoại dọc rất thấp: bỏ hàng tiêu đề bảng, hàng thấp lại để cảnh còn chỗ */
   @media (max-aspect-ratio: 1/1) and (max-height: 600px) { .board { --row: 40px; --chip: 34px } .board thead { display: none } .khu2 .act { min-height: 58px; padding-bottom: 5px } .khu2 .opts button { min-height: 42px } .khu2 .bar { padding-top: 4px } .khu2 .bar .btn { min-height: 40px } #den { margin-bottom: 6px } #den > li > svg { max-width: 24px } .khu2 .left strong { line-height: 1.1 } .khu2 #app { gap: 5px !important } #say { font-size: .92rem; padding: 4px 12px; line-height: 1.2 } #mine { font-size: .92rem } }
+  .board .chip img { width: calc(var(--chip) - 6px); height: calc(var(--chip) - 6px); margin-left: -6px; border-radius: 50%; border: 2px solid #fff; flex: none } #den span img { display: block; width: clamp(18px, 2.2vw, 28px); border-radius: 50% }
 
   /* ---------- riêng trò 6 ---------- */
   .opts.big { margin: 0; flex-wrap: nowrap } .opts.big button { display: flex; align-items: center; gap: 8px; min-height: 56px; padding: 4px 22px 7px 12px; border-radius: 30px; font-size: 1.25rem; white-space: nowrap } .opts.big svg { width: 36px; height: 36px; flex: none }
@@ -511,13 +512,14 @@ $('luck').onclick = () => { force = !force; $('luck').setAttribute('aria-pressed
 $('again').onclick = () => view('play');
 function start() { new ResizeObserver(() => calls.frame()).observe(canvas); document.fonts.ready.then(() => calls.frame()); renderer.setAnimationLoop(loop); view('poster'); window.ready = true }
 const screenOf = (v, el = canvas) => { const p = v.clone().project(camera), r = el.getBoundingClientRect(); return [r.x + (p.x + 1) / 2 * r.width, r.y + (1 - p.y) / 2 * r.height] };
-/* ================= chung cho khu 2, hội làng: trời, đèn lồng, máy quay, dây đèn 10 lượt, bảng máy tự ghi ================= */
+/* ================= chung cho khu 2 và khu 3: trời, vật tự sáng, tia sao, máy quay tự canh khung, ảnh nhỏ, câu hỏi cuối ván ================= */
 { // nền trời chuyển màu
   const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = 4; c.height = 256; const g = x.createLinearGradient(0, 0, 0, 256);
   (window.TROI ?? [[0, '#5ec4f2'], [.55, '#bfe9f7'], [.8, '#fff0c9']]).forEach(([k, m]) => g.addColorStop(k, m)); x.fillStyle = g; x.fillRect(0, 0, 4, 256); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; scene.background = t;
 }
 const denSang = { value: .45 }; // đèn lồng tự sáng, đoán đúng thì bừng lên
 set.scene.traverse(o => { if (o.isMesh && o.material.name === 'Den') { const m = o.material; if (!m.den) { m.den = true; m.onBeforeCompile = s => { s.uniforms.denSang = denSang; s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform float denSang; void main() {').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * denSang;') }; m.customProgramCacheKey = () => 'den' } o.castShadow = false } });
+let glowTo = .45; function denTick(dt) { denSang.value += (glowTo - denSang.value) * (1 - Math.exp(-dt * 4)); glowTo += (.45 - glowTo) * (1 - Math.exp(-dt * .8)) }
 const UP = new V3(0, 1, 0), RX = new V3(1, 0, 0);
 function sparkle(p, n, c, v = 2.4) { for (let k = 0; k < (calm ? 0 : n); k++) { const a = Math.random() * 6.3; stars.add({ p, v: new V3(Math.cos(a) * v * (.4 + Math.random()), wild(2) * v * .6 + .8, Math.sin(a) * v * (.4 + Math.random())), g: 2.2, drag: 1.2, life: .7 + Math.random() * .5, s: .035 + Math.random() * .045, c: k % 3 ? c : '#fff6c8' }) } }
 
@@ -541,6 +543,19 @@ function posterInset() { // chừa chỗ cho tên trò và lời mời
 }
 const reframe = (cut = false) => { snap = cut; calls.shoot(); snap = false };
 
+/* chụp ảnh nhỏ từ mô hình: con là vật, nhin là điểm nhìn, cao là khung cao bao nhiêu */
+function chup(con, nhin, cao, nen = '#fff3cf', goc = .2) {
+  const s = new THREE.Scene(), l = new THREE.DirectionalLight(0xfff1d8, 2.4), c = new THREE.PerspectiveCamera(20, 1, .1, 40), cha = con.parent, cv = document.createElement('canvas'), old = renderer.getPixelRatio(); s.background = new THREE.Color(nen); s.environment = scene.environment; s.environmentIntensity = .75; l.position.set(-2, 3, 4); s.add(l, con);
+  const d = cao / 2 / Math.tan(10 * D); c.position.set(nhin.x + d * goc, nhin.y + d * .05, nhin.z + d * Math.sqrt(1 - goc * goc)); c.lookAt(nhin); renderer.setPixelRatio(1); renderer.setSize(144, 144, false); renderer.shadowMap.enabled = false; renderer.render(s, c);
+  cv.width = cv.height = 144; cv.getContext('2d').drawImage(canvas, 0, 0); cha?.add(con); renderer.setPixelRatio(old); renderer.shadowMap.enabled = true; return cv.toDataURL('image/webp', .9);
+}
+/* câu hỏi đọc bảng sau 10 lượt: kết quả nào ra nhiều hơn */
+function hoiCuoi(info, tally, cau, done) {
+  const top = Math.max(...tally), key = tally.filter(v => v === top).length > 1 ? -1 : tally.indexOf(top); document.body.classList.add('quiz');
+  $('act').innerHTML = `<strong>${cau}</strong><div class="opts">${info.map((r, i) => `<button data-hoi="${i}" style="${r.css}">${r.name}</button>`).join('')}<button data-hoi="-1" style="--k:#fff;--d:#d7c08c;--t:#5b3a1c">Bằng nhau</button></div>`;
+  $('act').onclick = e => { const b = e.target.closest('[data-hoi]'); if (!b) return; if (+b.dataset.hoi === key) { $('act').onclick = null; document.body.classList.remove('quiz'); done(key) } else { b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); say('Em nhìn cột Số lần trong bảng nhé!', 2600) } };
+}
+/* ================= riêng khu 2, hội làng: dây đèn lồng 10 lượt, bảng máy tự ghi, mặt nước ================= */
 /* ---------- luật chung khu 2: 10 lượt, đoán đúng 2, 4, 8 lần được huy chương ---------- */
 const TURNS = 10, MOC = [2, 4, 8]; let turn = 0, right = 0, hist = [];
 const denSvg = (cls, icon, i) => `<li class="${cls}" aria-label="Lượt ${i + 1}${cls === 'ok' ? ': đúng' : cls === 'no' ? ': chưa đúng' : ''}"><svg viewBox="0 0 40 56" aria-hidden="true"><path class="d" d="M20 0v8"/><rect class="v" x="12" y="7" width="16" height="5" rx="2"/><path class="t" d="M10 12h20c8 6 8 22 0 28H10c-8-6-8-22 0-28z"/><path class="g" d="M14 13c-5 8-5 18 0 26M26 13c5 8 5 18 0 26"/><rect class="v" x="12" y="40" width="16" height="5" rx="2"/><path class="d" d="M16 45v9M20 45v10M24 45v9"/></svg>${icon}</li>`;
@@ -556,13 +571,20 @@ function drawMoc(pop) {
 /* ghi một lượt, trả về true nếu vừa đạt mốc huy chương */
 function ghi(i, ok) { hist.push({ i, ok }); turn++; if (ok) right++; const k = ok ? MOC.indexOf(right) : -1; if (k >= 0) won = k + 1; return k >= 0 }
 const newGame = () => { turn = right = won = 0; hist = [] };
-let glowTo = .45; function denTick(dt) { denSang.value += (glowTo - denSang.value) * (1 - Math.exp(-dt * 4)); glowTo += (.45 - glowTo) * (1 - Math.exp(-dt * .8)) }
-/* câu hỏi đọc bảng sau 10 lượt: kết quả nào ra nhiều hơn */
-function hoiCuoi(info, tally, cau, done) {
-  const top = Math.max(...tally), key = tally.filter(v => v === top).length > 1 ? -1 : tally.indexOf(top); document.body.classList.add('quiz');
-  $('act').innerHTML = `<strong>${cau}</strong><div class="opts">${info.map((r, i) => `<button data-hoi="${i}" style="${r.css}">${r.name}</button>`).join('')}<button data-hoi="-1" style="--k:#fff;--d:#d7c08c;--t:#5b3a1c">Bằng nhau</button></div>`;
-  $('act').onclick = e => { const b = e.target.closest('[data-hoi]'); if (!b) return; if (+b.dataset.hoi === key) { $('act').onclick = null; document.body.classList.remove('quiz'); done(key) } else { b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); say('Em nhìn cột Số lần trong bảng nhé!', 2600) } };
+/* mặt nước hoạt hình: sóng lăn tăn và vệt sáng */
+const nuocT = { value: 0 };
+function matNuoc(w, h, x = 0, z = 0) {
+  const m = new THREE.MeshStandardMaterial({ color: 0x35b9cf, roughness: .22, metalness: .05 });
+  m.onBeforeCompile = s => {
+    s.uniforms.t = nuocT; s.vertexShader = s.vertexShader.replace('void main() {', 'uniform float t; varying vec3 vW; void main() {').replace('#include <begin_vertex>', '#include <begin_vertex>\n vec4 w_ = modelMatrix * vec4(position, 1.); vW = w_.xyz; transformed.z += .025 * sin(w_.x * 2.2 + t * 1.6) + .025 * sin(w_.z * 2.7 - t * 1.3);');
+    s.fragmentShader = s.fragmentShader.replace('void main() {', `uniform float t; varying vec3 vW;
+      float song(vec2 p) { p += .35 * vec2(sin(p.y * 1.7 + t * .7), cos(p.x * 1.5 - t * .6)); vec2 q = abs(fract(p) - .5); float a = max(q.x, q.y); p = mat2(.8, -.6, .6, .8) * p * 1.3 + 3.1; q = abs(fract(p + .15 * sin(p.yx * 2. + t)) - .5); return min(.5 - a, .5 - max(q.x, q.y)); }
+      void main() {`).replace('#include <color_fragment>', `#include <color_fragment>
+      float k_ = song(vW.xz * vec2(.55, .95)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.09, .44, .60), .55 * smoothstep(-1., 1., sin(vW.x * .5 + 1.) + sin(vW.z * .7))); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.62, .93, .95), .55 * smoothstep(.040, .012, k_));`);
+  };
+  const o = new THREE.Mesh(new THREE.PlaneGeometry(w, h, 90, 60), m); o.rotation.x = -Math.PI / 2; o.position.set(x, 0, z); o.receiveShadow = true; scene.add(o); return o;
 }
+function toe(p, n = 26, v = 3) { for (let k = 0; k < (calm ? 4 : n); k++) { const a = Math.random() * 6.3, r = .25 + Math.random() * .8; drops.add({ p: tmp.set(p.x + Math.cos(a) * .18, .05, p.z + Math.sin(a) * .18).clone(), v: new V3(Math.cos(a) * r, v * (.45 + Math.random() * .7), Math.sin(a) * r), g: 7, life: 1.1, s: .03 + Math.random() * .055, c: any(['#ffffff', '#c9f3fa', '#7fdcea']) }) } ringOut(low.set(p.x, .05, p.z), 1.3, 0xe6fbff) }
 /* ================= trò 6: hai trống hội, trống đồng, đồng xu sấp ngửa ================= */
 await document.fonts.load('800 80px "Baloo 2"', 'SấpNgửaHộilàng').catch(() => {});
 const ICON = [ // hoa sen và mặt cười, vẽ giống hai mặt đồng xu

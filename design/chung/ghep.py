@@ -17,7 +17,7 @@ def ghep(here, so, ten, luat, glb, cot="Màu", hang=6, khu=1):
     i, j = s.index("<style>"), s.index("</style>")
     css = re.sub(r"(?<![\w.#-])(table|thead|th|td)(?=[\s:{,])", r"x-\1", s[i:j])  # bỏ kiểu bảng cũ của trò 1
     css = re.sub(r"\.(chip|step)(?=[\s:.{,])", r".x-\1", css)
-    s = s[:i] + css + rd(WEB / "src/stall/tally.module.css") + rd(CHUNG / "khung.css") + (rd(CHUNG / "khu2.css") if khu == 2 else "") + rd(here / "them.css") + s[j:]
+    s = s[:i] + css + rd(WEB / "src/stall/tally.module.css") + rd(CHUNG / "khung.css") + (rd(CHUNG / f"khu{khu}.css") if khu > 1 else "") + rd(here / "them.css") + s[j:]
     sub("Duyệt trò 1: Vòng Quay May Mắn", f"Duyệt trò {so}: {ten}")
     sub("<h1>Vòng Quay May Mắn</h1>", f"<h1>{ten}</h1>")
     sub('<span class="no">1</span>', f'<span class="no">{so}</span>')
@@ -29,8 +29,8 @@ def ghep(here, so, ten, luat, glb, cot="Màu", hang=6, khu=1):
     sub('<section id="play">', '<div id="wipe"></div>\n  <section id="play">')
     sub('<div class="dots" id="dots"></div>', '<div id="mine"></div>')
     a, z = s.index("<table>"), s.index("</table>") + 8
-    s = s[:a] + f'<div class="tab"><div id="pick"></div>{"<ol id=den></ol>" if khu == 2 else ""}<table class="board" id="board" data-rows="{hang}"><thead><tr><th>{cot}</th><th>Vạch đếm</th><th>Số lần</th></tr></thead><tbody id="rows"></tbody></table></div>' + s[z:]
-    s = s[:s.index('<script type="module">')] + '<script type="module">\n' + rd(CHUNG / "khung.js") + (rd(CHUNG / "khu2.js") if khu == 2 else "") + rd(here / "canh.js") + "</script>\n</body>\n</html>\n"
+    s = s[:a] + f'<div class="tab"><div id="pick"></div>{"<ol id=den></ol>" if khu > 1 else ""}<table class="board" id="board" data-rows="{hang}"><thead><tr><th>{cot}</th><th>Vạch đếm</th><th>Số lần</th></tr></thead><tbody id="rows"></tbody></table></div>' + s[z:]
+    s = s[:s.index('<script type="module">')] + '<script type="module">\n' + rd(CHUNG / "khung.js") + (rd(CHUNG / "may_quay.js") + rd(CHUNG / f"khu{khu}.js") if khu > 1 else "") + rd(here / "canh.js") + "</script>\n</body>\n</html>\n"
     for a, c in {"__GLB__": b(here / glb), "__HERO__": b(WEB / "public/models/hero.glb"), "__MINI__": b(WEB / "public/images/mini-map-ngang.webp"), "__MEDAL__": svg}.items():
         s = s.replace(a, c)
     (here / f"xem-tro-{so}.html").write_text(s, encoding="utf-8", newline="\n")
