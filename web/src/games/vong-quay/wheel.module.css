@@ -1,0 +1,31 @@
+.host, .box { position: absolute; inset: 0 }
+.host { background: #ffe7b4 }
+.wait { position: absolute; inset: 0; display: grid; place-content: center; font-weight: 700 }
+.say { position: absolute; z-index: 2; left: 50%; top: 10px; translate: -50%; width: max-content; max-width: calc(100% - 24px); padding: 8px 18px; border-radius: 22px; background: #fff; font-weight: 700; line-height: 1.3; text-align: center; box-shadow: 0 5px 0 #0d5a7a1f; pointer-events: none; animation: say .2s }
+.say[data-brief] { animation: brief 2.2s both }
+.shout { position: absolute; z-index: 3; left: 0; right: 0; bottom: 20%; text-align: center; font-weight: 800; line-height: .98; font-size: clamp(1.7rem, 4.4vw, 3rem); color: #fff; paint-order: stroke; -webkit-text-stroke: 10px var(--red); text-shadow: 0 7px 0 #a81f33; pointer-events: none; animation: shout 2.6s both }
+.info { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-weight: 700 }
+.info strong { font-size: 1.35rem; font-weight: 800; white-space: nowrap }
+.dots { display: flex; gap: 4px }
+.dots i { width: 13px; height: 13px; border-radius: 50%; background: var(--gold); box-shadow: inset 0 0 0 2px var(--gold-deep) }
+.dots i[data-used] { background: #0001; box-shadow: inset 0 0 0 2px #0002 }
+.medals { display: flex; gap: 3px }
+.medals span { display: flex }
+.medals [data-pop] { animation: pop .6s cubic-bezier(.3, 1.7, .5, 1) }
+.no { color: #c4203a; animation: no .4s }
+.flat { position: absolute; inset: 0; display: grid; place-items: center; background: #ffe7b4 }
+.flat > svg { width: 92%; height: 92%; grid-area: 1 / 1 }
+.flat > img { position: absolute; right: 2%; bottom: 2%; width: 26%; max-width: 170px }
+.prize { position: absolute; inset: 0; display: grid; place-content: center; pointer-events: none; animation: prize 2.5s both }
+@keyframes say { from { opacity: 0 } }
+@keyframes brief { 0% { opacity: 0 } 10%, 85% { opacity: 1 } 100% { opacity: 0 } }
+@keyframes shout { 0% { opacity: 0; transform: scale(.3) } 14% { opacity: 1; transform: scale(1.12) } 22%, 84% { opacity: 1; transform: none } 100% { opacity: 0 } }
+@keyframes pop { from { transform: scale(2.4); opacity: 0 } }
+@keyframes no { 25% { transform: translateX(-7px) } 75% { transform: translateX(7px) } }
+@keyframes prize { 0% { opacity: 0; transform: scale(.2) } 20%, 85% { opacity: 1; transform: none } 100% { opacity: 0 } }
+/* giảm chuyển động: chữ hiện ngay và ở lại tới khi tới lượt em đánh dấu */
+@media (prefers-reduced-motion: reduce) {
+  .say, .say[data-brief], .shout, .prize { animation: none !important }
+  .shout[data-over], .prize { display: none }
+}
+@media (min-aspect-ratio: 1/1) { .flat[data-flat='poster'] { padding-left: 42% } }

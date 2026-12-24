@@ -19,3 +19,8 @@ test('Tí Nghé còn chong chóng và bốn cử động', () => {
   expect(g.nodes.map(n => n.name)).toContain('spin')
   expect(g.animations!.map(a => a.name).sort()).toEqual(['Cheer', 'Idle', 'Walk', 'Wave'])
 })
+test('vòng quay còn đủ các nút mà mã chuyển động gọi theo tên, dưới 1 MB', () => {
+  expect(statSync(file('wheel')).size).toBeLessThan(1_000_000)
+  const names = json('wheel').nodes.map(n => n.name)
+  for (const n of ['spin', 'pointer', 'bulb_a', 'bulb_b', 'medal', 'cannon_l', 'cannon_r', 'plane_1', 'plane_2']) expect(names).toContain(n)
+})

@@ -51,8 +51,8 @@ const UNCHECKED: Three<null> = [null, null, null]
 export const start: State = { phase: 'ready', turn: 0, slot: 0, medals: 0, won: false, colors: [], tally: [0, 0, 0], wrong: 0, missed: null, guess: [0, 0, 0], checked: UNCHECKED }
 
 const put = <T,>(list: Three<T>, i: Color, v: T) => list.map((x, j) => (j === i ? v : x)) as Three<T>
-/** Vòng đã dừng khi số lượt đã vượt số màu đã đánh dấu. */
-const stopped = (s: State) => s.turn > s.colors.length
+/** Vòng vừa dừng, em chưa được đánh dấu vì còn đang ngắm kết quả. */
+export const isStopped = (s: State) => s.phase === 'spin' && s.turn > s.colors.length
 
 /** Việc không hợp lúc thì trả lại nguyên trạng thái cũ. */
 export function step(s: State, a: Action): State {
@@ -60,12 +60,12 @@ export function step(s: State, a: Action): State {
     case 'spin':
       return s.phase === 'ready' ? { ...s, phase: 'spin', slot: a.slot, won: false } : s
     case 'stop': {
-      if (s.phase !== 'spin' || stopped(s)) return s
+      if (s.phase !== 'spin' || isStopped(s)) return s
       const won = isLucky(s.slot) && s.medals < 3
       return { ...s, turn: s.turn + 1, won, medals: (s.medals + Number(won)) as Medals }
     }
     case 'ask':
-      return s.phase === 'spin' && stopped(s) ? { ...s, phase: 'mark' } : s
+      return isStopped(s) ? { ...s, phase: 'mark' } : s
     case 'mark':
       if (s.phase !== 'mark') return s
       if (a.color !== colorOf(s.slot)) return { ...s, wrong: s.wrong + 1, missed: a.color }
