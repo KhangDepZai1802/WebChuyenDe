@@ -54,7 +54,7 @@ export function Home({ user, progress, justDone, children }: { user: User; progr
       </section>
       {children}
       <FairSection progress={progress} teacher={teacher} justDone={justDone} stage={stage} />
-      {!teacher && progress.plays === 0 && !seen && touring && <Tutorial stage={stage} steps={TOUR} mode="spotlight" onDone={endTour} />}
+      {!teacher && progress.plays === 0 && !seen && touring && <Tutorial stage={stage} steps={TOUR} mode="spotlight" exit={<SignOutButton userId={user.id} />} onDone={endTour} />}
     </main>
   )
 }

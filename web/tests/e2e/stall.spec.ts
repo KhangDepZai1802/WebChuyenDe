@@ -192,3 +192,11 @@ test('đã xong 11 gian: chơi lại không bắt xem hướng dẫn, có nút x
   await button(page, 'Tí Nghé nhắc').click()
   await expect(page.locator('[data-bubble]')).toBeVisible()
 })
+
+test('đang được hướng dẫn lần đầu vẫn thoát ra được', async ({ page }) => {
+  await student(page, 1)
+  await page.goto('/gian/2')
+  await button(page, 'Vào chơi').click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Thoát' }).click()
+  await expect(page).toHaveURL('/')
+})

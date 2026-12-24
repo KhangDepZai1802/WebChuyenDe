@@ -86,7 +86,7 @@ export function StallShell({ no, user, progress }: { no: number; user: User; pro
         {phase.name === 'result' && <Result no={no} result={phase.result} pending={phase.pending} stage={stage} guide={first && !teacher} />}
       </div>
       {phase.name !== 'result' && <footer className={css.dock}><MiniMap state={map} here={no} /></footer>}
-      {ready && phase.name === 'practice' && <Tutorial stage={stage} steps={ready.practiceSteps} mode="spotlight" canSkip={phase.canSkip} onDone={practiced} />}
+      {ready && phase.name === 'practice' && <Tutorial stage={stage} steps={ready.practiceSteps} mode="spotlight" canSkip={phase.canSkip} exit={<button className="btn" onClick={leave}>Thoát</button>} onDone={practiced} />}
       {asking && <Ask text="Em thoát bây giờ thì phải chơi lại gian này từ đầu nhé. Huy chương các gian khác vẫn còn nguyên." stay="Chơi tiếp" leave="Thoát ra" onStay={() => setAsking(false)} onLeave={leave} />}
     </main>
   )

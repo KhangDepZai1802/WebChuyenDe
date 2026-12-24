@@ -8,7 +8,7 @@ import type { Stage } from './stage'
 import type { TutorialStep } from './types'
 import css from './tutorial.module.css'
 
-type Props = { stage: Stage; steps: TutorialStep[]; mode: 'spotlight' | 'coach'; canSkip?: boolean; onDone?(): void }
+type Props = { stage: Stage; steps: TutorialStep[]; mode: 'spotlight' | 'coach'; canSkip?: boolean; /** Lối ra ở góc, vì các nút khác đang bị chặn. */ exit?: React.ReactNode; onDone?(): void }
 
 const PAD = 10, HAND = 62, IDLE_MS = 6000
 
@@ -61,7 +61,7 @@ function useViewport() {
 
 const inside = (b: Box, x: number, y: number) => x >= b.x - PAD && x <= b.x + b.w + PAD && y >= b.y - PAD && y <= b.y + b.h + PAD
 
-function Spotlight({ stage, steps, engine, step, canSkip }: Props & { engine: Engine; step: number }) {
+function Spotlight({ stage, steps, engine, step, canSkip, exit }: Props & { engine: Engine; step: number }) {
   const now = steps[step], waiting = now.wait !== 'next'
   const rect = useRect(stage, now.target, true), view = useViewport()
   const [shake, setShake] = useState(0)
@@ -136,6 +136,7 @@ function Spotlight({ stage, steps, engine, step, canSkip }: Props & { engine: En
           {!waiting && <button ref={nextButton} className={css.next} onClick={engine.next}>Tiếp</button>}
         </ChatBubble>
       </div>
+      {exit && <div className={css.exit}>{exit}</div>}
       {canSkip && <button className={`btn ${css.skip}`} onClick={engine.skip}>Bỏ qua</button>}
     </div>
   )
