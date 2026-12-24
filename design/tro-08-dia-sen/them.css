@@ -1,0 +1,6 @@
+
+  /* ---------- riêng trò 8 ---------- */
+  .opts button[data-chan] { display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 104px } .opts button[data-chan] svg { width: 34px; height: 34px; margin: 0 }
+  @media (max-width: 400px) { .khu2 .dock img { width: 84px; height: 54px } }
+  @media (max-width: 340px) { .khu2 .dock img { width: 62px; height: 44px } .opts button[data-chan] { min-width: 0; gap: 5px; padding: 3px 12px 5px 7px } .opts button[data-chan] svg { width: 28px; height: 28px } }
+  @media (max-height: 599px) and (min-aspect-ratio: 1/1) { .opts button[data-chan] { min-width: 0; gap: 6px } .opts button[data-chan] svg { width: 28px; height: 28px } }
