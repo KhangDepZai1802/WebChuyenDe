@@ -422,6 +422,7 @@ class Bits {
   add(o) { const i = this.at++ % this.n, b = this.l[i]; b.age = 0; b.life = o.life ?? 1; b.p.copy(o.p); b.v.copy(o.v ?? tmp.set(0, 0, 0)); b.s = o.s ?? .05; b.g = o.g ?? 0; b.r = wild(6); b.w = o.w ?? wild(8); b.drag = o.drag ?? 0; this.m.setColorAt(i, this.c.set(o.c ?? 0xffffff)); this.m.instanceColor.needsUpdate = true }
   clear() { this.l.forEach(b => { b.age = 9 }) }
   update(dt, cam) {
+    if (!(this.m.visible = this.l.some(b => b.age < b.life))) return; // không có hạt nào thì khỏi vẽ
     this.l.forEach((b, i) => {
       b.age += dt; const k = b.age / b.life;
       if (k < 1) { b.v.y -= b.g * dt; if (b.drag) b.v.multiplyScalar(Math.exp(-b.drag * dt)); b.p.addScaledVector(b.v, dt); M.position.copy(b.p); M.quaternion.copy(cam.quaternion); M.rotateZ(b.r += b.w * dt); M.scale.setScalar(b.s * Math.min(1, k * 8) * Math.min(1, (1 - k) * 3)) } else M.scale.setScalar(0);
@@ -482,8 +483,14 @@ const nope = html => { $('act').innerHTML = `<span class="no" role="alert">${htm
 
 /* ================= vòng lặp ================= */
 let speed = 1; const clock = new THREE.Clock(), calls = { frame() {}, tick() {}, poster() {}, reset() {}, clear() {} };
+/* máy yếu: hình giảm nét dần cho mượt; bóng đổ vẽ lại cách khung */
+let khungHinh = 0, tb = .016, net = Math.min(devicePixelRatio, 2); renderer.shadowMap.autoUpdate = false;
+function nhe(s) {
+  renderer.shadowMap.needsUpdate = khungHinh++ % (tb > .024 ? 3 : 2) === 0; if (s > .25) return; tb += (s - tb) * .04;
+  if (khungHinh > 90 && tb > .028 && net > 1) { net = Math.max(1, net - .35); renderer.setPixelRatio(net); calls.frame(); khungHinh = 0; tb = .016 }
+}
 function loop() {
-  const dt = Math.min(clock.getDelta(), .05) * speed; now += dt;
+  const s = clock.getDelta(), dt = Math.min(s, .05) * speed; now += dt; nhe(s);
   for (let i = later.length - 1; i >= 0; i--) if (now >= later[i][0]) later.splice(i, 1)[0][1]();
   const cam = calls.tick(dt) ?? camera; drops.update(dt, cam); stars.update(dt, cam);
   rings.forEach(m => { m.age += dt; const k = clamp(m.age / .55); m.visible = k < 1; m.scale.setScalar(.2 + m.size * out3(k)); m.material.opacity = .9 * (1 - k) });
@@ -498,7 +505,7 @@ function loop() {
     } else M.scale.setScalar(0);
     M.updateMatrix(); paper.setMatrixAt(i, M.matrix);
   });
-  paper.instanceMatrix.needsUpdate = true;
+  paper.instanceMatrix.needsUpdate = true; paper.visible = bits.some(b => b.life > 0);
   medals.forEach((m, i) => { // bật ra từ medalFrom, xoay chậm ở medalTo rồi thu nhỏ
     const t = now - medalAt - i * .18, e = out3(clamp(t / .6)), gone = clamp((t - 2.4) / .4);
     m.visible = medalAt >= 0 && i < medalN && t > 0 && gone < 1; if (!m.visible) return;
@@ -520,7 +527,7 @@ function view(v) {
 document.addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (g) view(g.dataset.go) });
 $('luck').onclick = () => { force = !force; $('luck').setAttribute('aria-pressed', force) };
 $('again').onclick = () => view('play');
-function start() { new ResizeObserver(() => calls.frame()).observe(canvas); document.fonts.ready.then(() => calls.frame()); renderer.setAnimationLoop(loop); view('poster'); window.ready = true }
+function start() { new ResizeObserver(() => calls.frame()).observe(canvas); document.fonts.ready.then(() => calls.frame()); renderer.setAnimationLoop(loop); view('poster'); window.canhVat = scene; window.ready = true }
 const screenOf = (v, el = canvas) => { const p = v.clone().project(camera), r = el.getBoundingClientRect(); return [r.x + (p.x + 1) / 2 * r.width, r.y + (1 - p.y) / 2 * r.height] };
 /* ================= chung cho khu 2 và khu 3: trời, vật tự sáng, tia sao, máy quay tự canh khung, ảnh nhỏ, câu hỏi cuối ván ================= */
 { // nền trời chuyển màu
@@ -573,10 +580,10 @@ let nguoi = [];
 function khanGia(cho, k = 1) {
   const mau = [0xf0535f, 0xffc62e, 0x3fbf75, 0x4aa3f2, 0xff93b8, 0xa578e6, 0xff9d4d, 0xfff3dc, 0x8fd3f7, 0xc98f5b], n = cho.length, mat = (o = {}) => new THREE.MeshStandardMaterial({ roughness: .75, ...o });
   const mk = (g, m) => { const o = new THREE.InstancedMesh(g, m, n); o.frustumCulled = false; scene.add(o); return o };
-  const than = mk(new THREE.CapsuleGeometry(.17, .16, 5, 14).translate(0, .22, 0), mat()), dau = mk(new THREE.SphereGeometry(.185, 18, 14).scale(1.06, .95, .98).translate(0, .56, 0), mat());
-  const tai = mk((() => { const a = new THREE.SphereGeometry(.068, 10, 8).translate(-.13, .72, 0), b = new THREE.SphereGeometry(.068, 10, 8).translate(.13, .72, 0), g = new THREE.BufferGeometry(), nn = a.attributes.position.count; for (const t of ['position', 'normal']) { const q = new Float32Array(nn * 6); q.set(a.attributes[t].array); q.set(b.attributes[t].array, nn * 3); g.setAttribute(t, new THREE.BufferAttribute(q, 3)) } g.setIndex([...a.index.array, ...[...b.index.array].map(v => v + nn)]); return g })(), mat());
+  const than = mk(new THREE.CapsuleGeometry(.17, .16, 3, 10).translate(0, .22, 0), mat()), dau = mk(new THREE.SphereGeometry(.185, 13, 9).scale(1.06, .95, .98).translate(0, .56, 0), mat());
+  const tai = mk((() => { const a = new THREE.SphereGeometry(.068, 7, 5).translate(-.13, .72, 0), b = new THREE.SphereGeometry(.068, 7, 5).translate(.13, .72, 0), g = new THREE.BufferGeometry(), nn = a.attributes.position.count; for (const t of ['position', 'normal']) { const q = new Float32Array(nn * 6); q.set(a.attributes[t].array); q.set(b.attributes[t].array, nn * 3); g.setAttribute(t, new THREE.BufferAttribute(q, 3)) } g.setIndex([...a.index.array, ...[...b.index.array].map(v => v + nn)]); return g })(), mat());
   const mt = plate('', 128, 128, x => { x.fillStyle = '#2a2140'; for (const s of [-1, 1]) { x.beginPath(); x.ellipse(64 + s * 25, 56, 9, 12, 0, 0, 7); x.fill() } x.fillStyle = '#fff'; for (const s of [-1, 1]) { x.beginPath(); x.arc(61 + s * 25, 51, 3.6, 0, 7); x.fill() } x.fillStyle = '#ff8fa3'; for (const s of [-1, 1]) { x.beginPath(); x.ellipse(64 + s * 43, 76, 9, 6, 0, 0, 7); x.fill() } x.fillStyle = '#8c2740'; x.beginPath(); x.arc(64, 74, 13, 0, Math.PI); x.fill() });
-  const matGeo = new THREE.SphereGeometry(.188, 14, 10, Math.PI * .5 - .72, 1.44, Math.PI / 2 - .62, 1.24).scale(1.06, .95, .98).rotateY(0).translate(0, .56, 0), mat3 = mk(matGeo, new THREE.MeshBasicMaterial({ map: mt, transparent: true }));
+  const matGeo = new THREE.SphereGeometry(.188, 8, 6, Math.PI * .5 - .72, 1.44, Math.PI / 2 - .62, 1.24).scale(1.06, .95, .98).rotateY(0).translate(0, .56, 0), mat3 = mk(matGeo, new THREE.MeshBasicMaterial({ map: mt, transparent: true }));
   const c = new THREE.Color(); nguoi = cho.map((p, i) => { than.setColorAt(i, c.set(mau[(i * 7 + 3) % 10])); const f = c.set([0xffe0bd, 0xfff1df, 0xd9a878, 0xffd1dc, 0xcfe6ff, 0xe9dcff, 0xd8f5cf][(i * 5 + (i >> 2)) % 7]); dau.setColorAt(i, f); tai.setColorAt(i, f); return { p, f: Math.random() * 6.3, v: 8 + Math.random() * 4, h: .16 + Math.random() * .16 } });
   than.castShadow = false; nguoi.ds = [than, dau, tai, mat3]; nguoi.k = k; nguoi.moi = true;
 }

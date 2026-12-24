@@ -77,6 +77,7 @@ class Bits {
   add(o) { const i = this.at++ % this.n, b = this.l[i]; b.age = 0; b.life = o.life ?? 1; b.p.copy(o.p); b.v.copy(o.v ?? tmp.set(0, 0, 0)); b.s = o.s ?? .05; b.g = o.g ?? 0; b.r = wild(6); b.w = o.w ?? wild(8); b.drag = o.drag ?? 0; this.m.setColorAt(i, this.c.set(o.c ?? 0xffffff)); this.m.instanceColor.needsUpdate = true }
   clear() { this.l.forEach(b => { b.age = 9 }) }
   update(dt, cam) {
+    if (!(this.m.visible = this.l.some(b => b.age < b.life))) return; // không có hạt nào thì khỏi vẽ
     this.l.forEach((b, i) => {
       b.age += dt; const k = b.age / b.life;
       if (k < 1) { b.v.y -= b.g * dt; if (b.drag) b.v.multiplyScalar(Math.exp(-b.drag * dt)); b.p.addScaledVector(b.v, dt); M.position.copy(b.p); M.quaternion.copy(cam.quaternion); M.rotateZ(b.r += b.w * dt); M.scale.setScalar(b.s * Math.min(1, k * 8) * Math.min(1, (1 - k) * 3)) } else M.scale.setScalar(0);
@@ -137,8 +138,14 @@ const nope = html => { $('act').innerHTML = `<span class="no" role="alert">${htm
 
 /* ================= vòng lặp ================= */
 let speed = 1; const clock = new THREE.Clock(), calls = { frame() {}, tick() {}, poster() {}, reset() {}, clear() {} };
+/* máy yếu: hình giảm nét dần cho mượt; bóng đổ vẽ lại cách khung */
+let khungHinh = 0, tb = .016, net = Math.min(devicePixelRatio, 2); renderer.shadowMap.autoUpdate = false;
+function nhe(s) {
+  renderer.shadowMap.needsUpdate = khungHinh++ % (tb > .024 ? 3 : 2) === 0; if (s > .25) return; tb += (s - tb) * .04;
+  if (khungHinh > 90 && tb > .028 && net > 1) { net = Math.max(1, net - .35); renderer.setPixelRatio(net); calls.frame(); khungHinh = 0; tb = .016 }
+}
 function loop() {
-  const dt = Math.min(clock.getDelta(), .05) * speed; now += dt;
+  const s = clock.getDelta(), dt = Math.min(s, .05) * speed; now += dt; nhe(s);
   for (let i = later.length - 1; i >= 0; i--) if (now >= later[i][0]) later.splice(i, 1)[0][1]();
   const cam = calls.tick(dt) ?? camera; drops.update(dt, cam); stars.update(dt, cam);
   rings.forEach(m => { m.age += dt; const k = clamp(m.age / .55); m.visible = k < 1; m.scale.setScalar(.2 + m.size * out3(k)); m.material.opacity = .9 * (1 - k) });
@@ -153,7 +160,7 @@ function loop() {
     } else M.scale.setScalar(0);
     M.updateMatrix(); paper.setMatrixAt(i, M.matrix);
   });
-  paper.instanceMatrix.needsUpdate = true;
+  paper.instanceMatrix.needsUpdate = true; paper.visible = bits.some(b => b.life > 0);
   medals.forEach((m, i) => { // bật ra từ medalFrom, xoay chậm ở medalTo rồi thu nhỏ
     const t = now - medalAt - i * .18, e = out3(clamp(t / .6)), gone = clamp((t - 2.4) / .4);
     m.visible = medalAt >= 0 && i < medalN && t > 0 && gone < 1; if (!m.visible) return;
@@ -175,5 +182,5 @@ function view(v) {
 document.addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (g) view(g.dataset.go) });
 $('luck').onclick = () => { force = !force; $('luck').setAttribute('aria-pressed', force) };
 $('again').onclick = () => view('play');
-function start() { new ResizeObserver(() => calls.frame()).observe(canvas); document.fonts.ready.then(() => calls.frame()); renderer.setAnimationLoop(loop); view('poster'); window.ready = true }
+function start() { new ResizeObserver(() => calls.frame()).observe(canvas); document.fonts.ready.then(() => calls.frame()); renderer.setAnimationLoop(loop); view('poster'); window.canhVat = scene; window.ready = true }
 const screenOf = (v, el = canvas) => { const p = v.clone().project(camera), r = el.getBoundingClientRect(); return [r.x + (p.x + 1) / 2 * r.width, r.y + (1 - p.y) / 2 * r.height] };
