@@ -62,32 +62,31 @@ export function StallShell({ no, user, progress }: { no: number; user: User; pro
       <Link className="btn main" href="/">Về bản đồ</Link>
     </main>
   )
-  const ready = typeof mod === 'object' ? mod : null
+  const ready = typeof mod === 'object' ? mod : null, poster = ready && phase.name === 'poster'
+  const mini = <MiniMap state={map} here={no} />
   return (
-    <main className={css.shell} style={{ '--c': `var(--k${game.zone})` } as React.CSSProperties}>
+    <main className={css.shell} data-zone={game.zone} data-poster={poster ? true : undefined} style={{ '--c': `var(--k${game.zone})` } as React.CSSProperties}>
       <header className={css.bar}>
         <button className="btn" onClick={() => (phase.name === 'real' ? setAsking(true) : leave())}>Thoát</button>
-        <h1><b>{no}</b>{game.name}</h1>
+        {!poster && <h1><b>{no}</b>{game.name}</h1>}
         {phase.name === 'real' && !coach && <button className={css.help} aria-label="Tí Nghé nhắc" onClick={() => setCoach(true)}>?</button>}
       </header>
-      {ready && phase.name === 'real' && coach && <div className={css.coach}><Tutorial key={phase.playId} stage={stage} steps={ready.coachSteps} mode="coach" /></div>}
       <div className={css.stage}>
         {mod === 'loading' && <p className={css.wait}>Đang mở gian…</p>}
         {mod === 'failed' && <div className={css.wait}><p>Chưa mở được gian này. Em kiểm tra mạng rồi thử lại nhé.</p><button className="btn main" onClick={() => { setMod('loading'); setAttempt(attempt + 1) }}>Thử lại</button></div>}
         {ready && phase.name === 'poster' && (
-          <div className={css.poster}>
-            <div><ready.Poster /></div>
-            <p>
-              <button className="btn main" onClick={first ? practice : real}>Vào chơi</button>
-              {!first && <button className="btn" onClick={practice}>Xem hướng dẫn</button>}
-            </p>
-          </div>
+          <ready.Poster actions={<>
+            <button className="btn main" onClick={first ? practice : real}>Vào chơi</button>
+            {!first && <button className="btn" onClick={practice}>Xem hướng dẫn</button>}
+          </>} />
         )}
-        {ready && phase.name === 'practice' && <ready.Game key="thu" mode="practice" script={ready.practiceScript} tutorial={stage.api} onFinish={() => {}} />}
-        {ready && phase.name === 'real' && <ready.Game key={phase.playId} mode="real" tutorial={stage.api} onFinish={r => finish(phase.playId, r)} />}
+        {ready && phase.name === 'practice' && <ready.Game key="thu" mode="practice" script={ready.practiceScript} tutorial={stage.api} map={mini} coach={null} onFinish={() => {}} />}
+        {ready && phase.name === 'real' && (
+          <ready.Game key={phase.playId} mode="real" tutorial={stage.api} map={mini} onFinish={r => finish(phase.playId, r)}
+            coach={coach && <Tutorial key={phase.playId} stage={stage} steps={ready.coachSteps} mode="coach" hero={false} />} />
+        )}
         {phase.name === 'result' && <Result no={no} result={phase.result} pending={phase.pending} stage={stage} guide={first && !teacher} plays={progress.plays} />}
       </div>
-      {phase.name !== 'result' && <footer className={css.dock}><MiniMap state={map} here={no} /></footer>}
       {ready && phase.name === 'practice' && <Tutorial stage={stage} steps={ready.practiceSteps} mode="spotlight" canSkip={phase.canSkip} exit={<button className="btn" onClick={leave}>Thoát</button>} onDone={practiced} />}
       {asking && <Ask text="Em thoát bây giờ thì phải chơi lại gian này từ đầu nhé. Huy chương các gian khác vẫn còn nguyên." stay="Chơi tiếp" leave="Thoát ra" onStay={() => setAsking(false)} onLeave={leave} />}
     </main>

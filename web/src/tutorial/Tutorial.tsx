@@ -8,7 +8,7 @@ import type { Stage } from './stage'
 import type { TutorialStep } from './types'
 import css from './tutorial.module.css'
 
-type Props = { stage: Stage; steps: TutorialStep[]; mode: 'spotlight' | 'coach'; canSkip?: boolean; /** Lối ra ở góc, vì các nút khác đang bị chặn. */ exit?: React.ReactNode; onDone?(): void }
+type Props = { stage: Stage; steps: TutorialStep[]; mode: 'spotlight' | 'coach'; canSkip?: boolean; /** Lối ra ở góc, vì các nút khác đang bị chặn. */ exit?: React.ReactNode; /** false khi trong cảnh của trò đã có Tí Nghé. */ hero?: boolean; onDone?(): void }
 
 const PAD = 10, HAND = 62, IDLE_MS = 6000, LOST_MS = 4000
 
@@ -62,7 +62,7 @@ function useViewport() {
 const inside = (b: Box, x: number, y: number) => x >= b.x - PAD && x <= b.x + b.w + PAD && y >= b.y - PAD && y <= b.y + b.h + PAD
 
 function Spotlight({ stage, steps, engine, step, canSkip, exit }: Props & { engine: Engine; step: number }) {
-  const now = steps[step], waiting = now.wait !== 'next'
+  const now = steps[step], waiting = now.wait !== 'next', watching = now.wait !== 'next' && !!now.wait.watch
   const rect = useRect(stage, now.target, true), view = useViewport()
   const [shake, setShake] = useState(0)
   const [spot, setSpot] = useState<Spot | null>(null)
@@ -79,7 +79,7 @@ function Spotlight({ stage, steps, engine, step, canSkip, exit }: Props & { engi
 
   // Tay chỉ từ dưới lên; sát đáy màn hình thì chỉ từ trên xuống.
   const handUp = !rect || rect.y + rect.h + HAND < view.h
-  const showHand = waiting && !!rect
+  const showHand = waiting && !watching && !!rect
   const avoid: Box | null = rect && {
     x: rect.x - PAD, w: rect.w + PAD * 2,
     y: rect.y - PAD - (showHand && !handUp ? HAND : 0), h: rect.h + PAD * 2 + (showHand ? HAND : 0),
@@ -116,27 +116,27 @@ function Spotlight({ stage, steps, engine, step, canSkip, exit }: Props & { engi
       if (root.current?.contains(el) && !el.hasAttribute('data-dim')) return
       const target = now.target ? stage.elementOf(now.target) : null
       const byKeyboard = e.detail === 0
-      if (waiting && (target?.contains(el) || (!byKeyboard && rect && inside(rect, e.clientX, e.clientY)))) return
+      if (waiting && !watching && (target?.contains(el) || (!byKeyboard && rect && inside(rect, e.clientX, e.clientY)))) return
       e.preventDefault()
       e.stopPropagation()
-      if (waiting) { setShake(n => n + 1); focusTarget() }
+      if (waiting && !watching) { setShake(n => n + 1); focusTarget() }
     }
     const onPointer = (e: PointerEvent) => {
       const el = e.target as Element
-      if (root.current?.contains(el) || (waiting && rect && inside(rect, e.clientX, e.clientY))) return
+      if (root.current?.contains(el) || (waiting && !watching && rect && inside(rect, e.clientX, e.clientY))) return
       e.stopPropagation()
     }
     addEventListener('click', onClick, true)
     addEventListener('pointerdown', onPointer, true)
     return () => { removeEventListener('click', onClick, true); removeEventListener('pointerdown', onPointer, true) }
-  }, [now.target, waiting, rect, stage, focusTarget])
+  }, [now.target, waiting, watching, rect, stage, focusTarget])
 
   const clip = rect ? hole(view.w, view.h, rect) : undefined
   const clipShow: HeroClip = now.art === 'medal' ? 'Cheer' : step === 0 ? 'Wave' : 'Idle'
   return (
     <div ref={root} className={css.root} role="dialog" aria-label="Tí Nghé hướng dẫn">
       <div data-dim className={css.dim} style={{ clipPath: clip, WebkitClipPath: clip }} />
-      {rect && !waiting && <div data-dim className={css.shield} style={{ left: rect.x - PAD, top: rect.y - PAD, width: rect.w + PAD * 2, height: rect.h + PAD * 2 }} />}
+      {rect && (!waiting || watching) && <div data-dim className={css.shield} style={{ left: rect.x - PAD, top: rect.y - PAD, width: rect.w + PAD * 2, height: rect.h + PAD * 2 }} />}
       {rect && <div key={shake} data-ring data-shake={shake > 0} className={css.ring} style={{ left: rect.x - PAD, top: rect.y - PAD, width: rect.w + PAD * 2, height: rect.h + PAD * 2 }} />}
       {showHand && <Hand rect={rect} up={handUp} />}
       <div ref={block} className={css.block} data-side={spot?.side} style={{ left: spot?.x, top: spot?.y, visibility: spot ? 'visible' : 'hidden' }}>
@@ -169,7 +169,7 @@ function Hand({ rect, up }: { rect: Box; up: boolean }) {
 }
 
 /** Đi cùng lúc chơi thật: nằm trong dòng chảy của trang nên không che trò chơi. */
-function Coach({ stage, steps, engine, step }: Props & { engine: Engine; step: number }) {
+function Coach({ stage, steps, engine, step, hero = true }: Props & { engine: Engine; step: number }) {
   const [idle, setIdle] = useState(false)
   // hết lời dặn thì vẫn ở lại, nhớ chỗ cần bấm gần nhất để chỉ khi em ngồi yên
   const lastTarget = [...steps].reverse().find(s => s.target && s.wait !== 'next')
@@ -197,8 +197,8 @@ function Coach({ stage, steps, engine, step }: Props & { engine: Engine; step: n
   const up = !rect || rect.y + rect.h + HAND < innerHeight
   return (
     <div className={css.coach}>
-      <div data-hero><HeroSlot clip="Idle" size={84} /></div>
-      {now && <ChatBubble key={now.say} text={now.say} art={now.art} tail="left" onTap={engine.next} />}
+      {hero && <div data-hero><HeroSlot clip="Idle" size={84} /></div>}
+      {now && <ChatBubble key={now.say} text={now.say} art={now.art} tail={hero ? 'left' : 'none'} onTap={engine.next} />}
       {rect && <Hand rect={rect} up={up} />}
     </div>
   )

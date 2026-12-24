@@ -31,23 +31,23 @@ async function play(page: Page, medals: number) {
 }
 
 test('lần đầu: poster, chơi thử có hướng dẫn, chơi thật có nhắc, kết quả, về bản đồ', async ({ page }) => {
-  const em = await student(page)
-  await page.goto('/gian/1')
-  await expect(page.getByRole('heading', { name: 'Vòng Quay May Mắn' })).toBeVisible()
+  const em = await student(page, 1)
+  await page.goto('/gian/2')
+  await expect(page.getByRole('heading', { name: 'Bốc Banh Hên Xui' })).toBeVisible()
   await button(page, 'Vào chơi').click()
   await expect(page.locator('[data-dim]').first()).toBeVisible()
   await expect(button(page, 'Bỏ qua')).toHaveCount(0)
   await practice(page)
   await expect(page.locator('[data-dim]')).toHaveCount(0)
   await expect(page.locator('[data-bubble]')).toBeVisible()
-  expect(await plays(em.id)).toEqual([]) // chơi thử không lưu
+  expect(await plays(em.id)).toHaveLength(1) // chơi thử không lưu, chỉ có gian 1 chơi từ trước
   await play(page, 2)
   await expect(page.getByRole('heading', { name: /2 huy chương/ })).toBeVisible()
   await expect(page.getByText('Đã lưu')).toBeVisible()
   await button(page, 'Tiếp').click()
   await page.getByRole('link', { name: 'Về bản đồ' }).click()
-  await expect(page.locator('.pin[data-stall="2"]')).toHaveClass(/now/, { timeout: 25_000 })
-  expect(await plays(em.id)).toEqual([{ game: 1, medals: 2, stats: { luot: 3 } }])
+  await expect(page.locator('.pin[data-stall="3"]')).toHaveClass(/now/, { timeout: 25_000 })
+  expect((await plays(em.id))[1]).toEqual({ game: 2, medals: 2, stats: { luot: 3 } })
 })
 
 test('đang dở gian 2 mà tải lại trang: gian 1 còn nguyên, gian 2 chơi lại từ đầu, lần này được bỏ qua hướng dẫn', async ({ page }) => {
@@ -77,30 +77,30 @@ test('bấm Thoát lúc đang chơi thì được hỏi lại', async ({ page })
 })
 
 test('bấm đúp nút Kết thúc chỉ lưu một lần', async ({ page }) => {
-  const em = await student(page)
-  await enter(page, 1, em.id)
+  const em = await student(page, 1)
+  await enter(page, 2, em.id)
   for (let i = 0; i < 3; i++) await button(page, 'Quay').click()
   await button(page, 'Kết thúc').evaluate((b: HTMLElement) => { b.click(); b.click() })
   await expect(page.getByText('Đã lưu')).toBeVisible()
-  expect(await plays(em.id)).toHaveLength(1)
+  expect(await plays(em.id)).toHaveLength(2)
 })
 
 test('mất mạng lúc kết thúc: báo đang thử lại, có mạng thì lưu xong', async ({ page, context }) => {
-  const em = await student(page)
-  await enter(page, 1, em.id)
+  const em = await student(page, 1)
+  await enter(page, 2, em.id)
   await context.setOffline(true)
   await play(page, 3)
   await expect(page.getByText('Chưa lưu được, mình đang thử lại')).toBeVisible()
-  expect(await plays(em.id)).toHaveLength(0)
+  expect(await plays(em.id)).toHaveLength(1)
   await context.setOffline(false)
   await expect(page.getByText('Đã lưu')).toBeVisible({ timeout: 15_000 })
-  expect(await plays(em.id)).toMatchObject([{ game: 1, medals: 3 }])
+  expect(await plays(em.id)).toMatchObject([{ game: 1 }, { game: 2, medals: 3 }])
 })
 
 test('còn kết quả chưa gửi: nhắc trước khi đổi bạn, bạn sau không gửi nhầm', async ({ page }) => {
-  const a = await student(page), b = await newStudent('Bảo Ngọc')
+  const a = await student(page, 1), b = await newStudent('Bảo Ngọc')
   await page.route('**/rest/v1/rpc/finish_game', r => r.abort())
-  await enter(page, 1, a.id)
+  await enter(page, 2, a.id)
   await play(page, 3)
   await expect(page.getByText('Chưa lưu được')).toBeVisible()
   await page.goto('/')
@@ -112,11 +112,11 @@ test('còn kết quả chưa gửi: nhắc trước khi đổi bạn, bạn sau 
   await signInAs(page, b.username)
   await page.waitForTimeout(1500)
   expect(await plays(b.id)).toHaveLength(0)
-  expect(await plays(a.id)).toHaveLength(0)
+  expect(await plays(a.id)).toHaveLength(1)
   // em A quay lại máy này thì kết quả tự gửi nốt
   await page.context().clearCookies()
   await signInAs(page, a.username)
-  await expect.poll(async () => (await plays(a.id)).length).toBe(1)
+  await expect.poll(async () => (await plays(a.id)).length).toBe(2)
 })
 
 test('địa chỉ gian không hợp lệ', async ({ page }) => {
@@ -160,8 +160,8 @@ test('bản đồ nhỏ: phóng to, thu nhỏ, đúng huy chương', async ({ pa
 
 for (const [w, h] of [[375, 667], [812, 375]]) test(`bản đồ nhỏ và lời nhắc không che nút của trò ở ${w}×${h}`, async ({ page }) => {
   await page.setViewportSize({ width: w, height: h })
-  const em = await student(page)
-  await enter(page, 1, em.id)
+  const em = await student(page, 1)
+  await enter(page, 2, em.id)
   await expect(page.locator('[data-bubble]')).toBeVisible()
   const spin = (await button(page, 'Quay').boundingBox())!
   expect(spin.y + spin.height).toBeLessThanOrEqual(h)
@@ -172,14 +172,14 @@ for (const [w, h] of [[375, 667], [812, 375]]) test(`bản đồ nhỏ và lời
 })
 
 test('0 huy chương: có lời động viên và vẫn mở gian kế; lần sau có nút xem lại hướng dẫn', async ({ page }) => {
-  const em = await student(page)
-  await enter(page, 1, em.id)
+  const em = await student(page, 1)
+  await enter(page, 2, em.id)
   await play(page, 0)
   await expect(page.getByRole('heading', { name: /Cố lên/ })).toBeVisible()
   await expect(page.getByText('Đã lưu')).toBeVisible()
   await button(page, 'Tiếp').click()
   await page.getByRole('link', { name: 'Về bản đồ' }).click()
-  await expect(page.locator('.pin[data-stall="2"]')).toHaveClass(/now/, { timeout: 25_000 })
+  await expect(page.locator('.pin[data-stall="3"]')).toHaveClass(/now/, { timeout: 25_000 })
 })
 
 test('đã xong 11 gian: chơi lại không bắt xem hướng dẫn, có nút xem lại', async ({ page }) => {

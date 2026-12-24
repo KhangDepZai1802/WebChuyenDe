@@ -3,8 +3,8 @@ export type TutorialStep = {
   say: string
   /** Chỗ được làm sáng: `data-tut` của nút HTML, hoặc tên đã đăng ký bằng `registerTarget`. */
   target?: string
-  /** 'next': em chạm để qua. { event }: chờ em làm xong việc đó. */
-  wait: 'next' | { event: string }
+  /** 'next': em chạm để qua. { event }: chờ em làm xong việc đó. Thêm `watch` khi em chỉ cần ngồi xem: không có tay chỉ. */
+  wait: 'next' | { event: string; watch?: boolean }
   /** Hình kèm trong bong bóng. */
   art?: 'medal'
 }

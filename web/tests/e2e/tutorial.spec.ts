@@ -100,3 +100,12 @@ test('chỗ cần bấm mãi không hiện ra thì em vẫn có đường đi ti
   await page.getByRole('button', { name: 'Bỏ qua' }).click({ timeout: 8000 })
   await expect(page.locator('[data-dim]')).toHaveCount(0)
 })
+
+test('bước chỉ để xem: chỗ đó sáng nhưng không có tay chỉ, bấm vào không tính và không rung', async ({ page }) => {
+  await open(page, SIZES[0], '/dev/huong-dan?che-do=ngoi-xem')
+  await settled(page, 'giua')
+  await expect(page.locator('[data-hand]')).toHaveCount(0)
+  await page.locator('[data-tut=giua]').click({ force: true })
+  await expect(count(page, 'giua')).toHaveText('0')
+  await expect(page.locator('[data-ring][data-shake=true]')).toHaveCount(0)
+})
