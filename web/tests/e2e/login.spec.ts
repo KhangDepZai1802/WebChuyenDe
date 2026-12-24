@@ -48,3 +48,10 @@ test('đăng nhập được dù phần 3D không tải được', async ({ page
   await page.getByRole('button', { name: 'Vào hội chợ' }).click()
   await expect(page.getByText('Không Ba Đê')).toBeVisible()
 })
+
+test('cả khung đăng nhập vừa màn hình điện thoại nhỏ', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 667 })
+  await page.goto('/dang-nhap')
+  const help = (await page.getByText('Quên mật khẩu?').boundingBox())!
+  expect(help.y + help.height).toBeLessThan(667)
+})

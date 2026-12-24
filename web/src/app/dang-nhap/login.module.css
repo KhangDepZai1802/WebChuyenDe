@@ -1,4 +1,4 @@
-.page { min-height: 100svh; display: grid; justify-items: center; align-content: center; gap: 4px; padding: 16px 16px 40px; overflow: hidden;
+.page { min-height: 100svh; display: grid; justify-items: center; align-content: center; gap: 4px; padding: 14px 16px 24px; overflow: hidden;
   background:
     radial-gradient(120% 46% at 18% 108%, #86cf62 0 60%, transparent 60.4%),
     radial-gradient(130% 40% at 88% 108%, #b4dc55 0 60%, transparent 60.4%),

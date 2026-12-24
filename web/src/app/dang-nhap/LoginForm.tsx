@@ -34,7 +34,7 @@ export function LoginForm() {
       <h1 className={css.title}>Hội Chợ Toán Học</h1>
       <div className={css.hero}>
         <p className="bubble" role="status">{say}</p>
-        <HeroSlot clip="Wave" />
+        <HeroSlot clip="Wave" size="clamp(130px, 25svh, 230px)" />
       </div>
       {/* method=post: lỡ bấm trước khi trang chạy xong thì mật khẩu cũng không lọt lên thanh địa chỉ */}
       <form className={css.card} onSubmit={submit} method="post">

@@ -1,0 +1,20 @@
+/* Nhãn số trên bản đồ do fairMap.ts tạo, nên tên lớp để toàn cục. */
+.fair { position: relative; overflow: hidden; background: #6fd0ea }
+.fair canvas { display: block; width: 100%; height: 100%; touch-action: pan-y }
+.fair .pin { position: absolute; left: 0; top: 0; will-change: transform; border: 0; background: none; padding: 0; cursor: pointer; display: grid; justify-items: center; color: #fff; line-height: 1.35 }
+.fair .pin b { position: relative; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; font-size: 1.15rem; font-weight: 800; line-height: 1; border: 3px solid #fff; background: var(--c); box-shadow: 0 3px 0 #0003 }
+.fair .pin b::after { content: ''; position: absolute; inset: -9px } /* chỗ chạm rộng hơn hình */
+.fair .pin .m { display: flex; margin-top: -5px }
+.fair .pin .m svg { width: 19px; height: 23px; margin: 0 -1px }
+.fair .pin .off { filter: grayscale(1) brightness(1.25); opacity: .65 }
+.fair .pin.lock b { background: #8f9bb5 }
+.fair .pin.now b { width: 46px; height: 46px; font-size: 1.6rem; animation: hop 1s infinite cubic-bezier(.3, 0, .6, 1) }
+.fair .pin.now::before { content: 'Tới lượt!'; font-weight: 800; font-size: .85rem; background: #fff; color: var(--c); padding: 1px 9px; border-radius: 12px; margin-bottom: 3px; white-space: nowrap }
+.fair .pin:focus-visible { outline: 0 }
+.fair .pin:focus-visible b { outline: 4px solid #fff; outline-offset: 2px }
+@keyframes hop { 50% { transform: translateY(-7px) } }
+@media (max-width: 640px) {
+  .fair .pin b { width: 28px; height: 28px; font-size: 1rem; border-width: 2px }
+  .fair .pin .m svg { width: 14px; height: 17px }
+  .fair .pin.now b { width: 38px; height: 38px; font-size: 1.3rem }
+}

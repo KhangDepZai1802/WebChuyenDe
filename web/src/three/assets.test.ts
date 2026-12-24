@@ -1,0 +1,21 @@
+import { readFileSync, statSync } from 'node:fs'
+import { expect, test } from 'vitest'
+
+const file = (n: string) => `public/models/${n}.glb`
+/** Đọc phần mô tả JSON ở đầu file .glb. */
+function json(name: string) {
+  const b = readFileSync(file(name))
+  return JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString()) as { nodes: { name?: string }[]; animations?: { name: string }[] }
+}
+test('hai model cộng lại dưới 2,5 MB', () => {
+  expect(statSync(file('hero')).size + statSync(file('fair')).size).toBeLessThan(2_500_000)
+})
+test('bản đồ còn đủ các nút mà mã chuyển động gọi theo tên', () => {
+  const names = json('fair').nodes.map(n => n.name)
+  for (const n of [...Array.from({ length: 11 }, (_, i) => `S${i + 1}`), 'S1_spin', 'S2_ball7', 'S5_lion', 'S11_ring', 'D_tree', 'D_lotus']) expect(names).toContain(n)
+})
+test('Tí Nghé còn chong chóng và bốn cử động', () => {
+  const g = json('hero')
+  expect(g.nodes.map(n => n.name)).toContain('spin')
+  expect(g.animations!.map(a => a.name).sort()).toEqual(['Cheer', 'Idle', 'Walk', 'Wave'])
+})
