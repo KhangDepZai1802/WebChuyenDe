@@ -1,6 +1,8 @@
 # Chạy thử trên máy
 
-Mọi thứ dưới đây chỉ chạy trên máy của bạn, chưa có gì trên mạng.
+Web và dữ liệu chỉ chạy trên máy, chưa ai mở được từ mạng. Mã nguồn lưu ở https://github.com/KhangDepZai1802/WebChuyenDe
+
+Claude tự bật mọi thứ và mở sẵn trang để bạn chơi thử. Các bước dưới đây chỉ dùng khi muốn tự mở.
 
 ## Mở web
 
