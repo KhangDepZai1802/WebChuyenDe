@@ -28,22 +28,27 @@ def puff(dd, y, R):
     return np.sqrt(y * y + m * m) - R
 
 
-k = 0
-for w, word in enumerate(["Xác", "suất", "thống", "kê"]):
-    for i in range(len(word)):
-        d, (x0, adv) = Z[f"d_{w}{i}"], Z[f"m_{w}{i}"]
-        n = f"L{w}{i}"
-        node(n)
-        g = glyph(d)
-        c, e = CANDY[k % 7], DEEP[k % 7]
-        ys, xs = np.nonzero(d > 0)
-        lo = (xs.min() / PX - .8, -.42, 2.5 - ys.max() / PX)
-        hi = (xs.max() / PX - .4, .42, 2.9 - ys.min() / PX)
-        sculpt(lambda p: puff(g(p), p[:, 1], .27), lo, hi, .034, 3000, lambda p: mix(e, c, ss(-.3, 1.0, p[:, 2])), "Shiny")
-        sculpt(lambda p: puff(g(p) + .12, p[:, 1] - .17, .10), lo, hi, .04, 1300, WHT)
-        o = NODES[n][0]
-        o["x"], o["adv"] = float(x0), float(adv)
-        k += 1
+def letters(words):
+    k = 0
+    for w, word in enumerate(words):
+        for i in range(len(word)):
+            d, (x0, adv) = Z[f"d_{w}{i}"], Z[f"m_{w}{i}"]
+            n = f"L{w}{i}"
+            node(n)
+            g = glyph(d)
+            c, e = CANDY[k % 7], DEEP[k % 7]
+            ys, xs = np.nonzero(d > 0)
+            lo = (xs.min() / PX - .8, -.42, 2.5 - ys.max() / PX)
+            hi = (xs.max() / PX - .4, .42, 2.9 - ys.min() / PX)
+            sculpt(lambda p: puff(g(p), p[:, 1], .27), lo, hi, .034, 3000, lambda p: mix(e, c, ss(-.3, 1.0, p[:, 2])), "Shiny")
+            sculpt(lambda p: puff(g(p) + .12, p[:, 1] - .17, .10), lo, hi, .04, 1300, WHT)
+            o = NODES[n][0]
+            o["x"], o["adv"] = float(x0), float(adv)
+            k += 1
+
+
+# ================= hết phần chữ
+letters(["Xác", "suất", "thống", "kê"])
 
 # ================= đu quay =================
 node("SFerris")
@@ -219,9 +224,6 @@ for r in range(4):
     tube([(-.95, 0, z), (.95, 0, z)], .022, WHT, m=6, sub=1)
     for b in range(6):
         ball((-.80 + b * .185 + (.5 if b >= 5 - r else 0), 0, z), (.085, .14, .14), CANDY[(r * 2) % 7], "Shiny", 9)
-node("KPlane")
-v = [(0, -1.0, 0), (.72, .62, .16), (.10, .62, .10), (0, .62, -.26), (-.10, .62, .10), (-.72, .62, .16)]
-mesh(v, [(0, 1, 2), (0, 2, 3), (0, 3, 4), (0, 4, 5)], lambda p: np.array([WHT, WHT, C("CFE6FA"), C("B9D7F2"), C("CFE6FA"), WHT]), closed=False, smooth=False, ao=False)
 node("KRuler")
 box((0, 0, 1.1), (.20, .045, 1.1), YEL, bev=.03)
 for i in range(11):

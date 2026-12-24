@@ -3,7 +3,9 @@ import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { disposeAll } from './dispose'
 import { ANIM, createStalls, tint } from './fairStalls'
+import { createLetters, hop, spring, wave, type Letter } from './letters'
 import { loadModel } from './loader'
+import { createBits } from './bits'
 import { createQuality, isCalm, isPhone } from './quality'
 import { skyLight } from './studio'
 
@@ -24,7 +26,7 @@ type Spot = { m: string; u: number; v?: number; z: number; s: number; r?: number
 type Shape = 'wide' | 'tall'
 
 const DIST = 16, FOV = 30, HALF = DIST * Math.tan(Math.PI * FOV / 360), DROP = 24
-const LINES = [[0, 1], [2, 3]], LINE_H = 2.1, GAP = .55
+const LINES = [[0, 1], [2, 3]], LINE_H = 2.1
 
 const SKY: Record<Shape, Spot[]> = {
   wide: [
@@ -58,19 +60,18 @@ const CLASS: Record<Shape, Spot[]> = {
   wide: [
     { m: 'KDesk', u: -.93, z: .8, s: 1.05, r: .3 }, { m: 'KGlobe', u: -.86, v: -.54, z: .7, s: .9 }, { m: 'KBooks', u: -.68, z: 2.4, s: .85, r: .3 }, { m: 'KRuler', u: -.80, z: -1.6, s: 1.7, r: .15 },
     { m: 'KAbacus', u: .92, z: -.2, s: 1.15, r: -.3 }, { m: 'KClock', u: .84, v: .30, z: -.6, s: .9, r: -.25 },
-    { m: 'KCup', u: .56, z: 2.2, s: .9 }, { m: 'KBag', u: -.42, z: 2.5, s: .72, r: .2 }, { m: 'KPlane', u: -.80, v: .72, z: 1, s: 1 },
+    { m: 'KCup', u: .56, z: 2.2, s: .9 }, { m: 'KBag', u: -.42, z: 2.5, s: .72, r: .2 },
     { m: 'D_tree', u: -.80, z: -9, s: 2.0 }, { m: 'D_apple', u: -1.02, z: -6, s: 1.9 }, { m: 'D_dao', u: .78, z: -9, s: 2.0 }, { m: 'D_tree', u: 1.0, z: -6, s: 1.9 },
     { m: 'D_balloon', u: -.90, v: .52, z: -12, s: 1.5 }, { m: 'D_cloud', u: .86, v: .74, z: -12, s: 2 }, { m: 'D_cloud', u: -.62, v: .82, z: -14, s: 1.8 },
   ],
   tall: [
     { m: 'KGlobe', u: -.74, z: 1.6, s: .56 }, { m: 'KBooks', u: -.24, z: 2.2, s: .60, r: .3 }, { m: 'KClock', u: .20, z: 2.7, s: .42, r: -.15 }, { m: 'KCup', u: .54, z: 2.1, s: .46 },
-    { m: 'KPlane', u: -.5, v: .9, z: 1, s: .55 }, { m: 'D_tree', u: -1.04, z: -5, s: 1.2 }, { m: 'D_dao', u: 1.02, z: -5, s: 1.2 }, { m: 'D_apple', u: -.5, z: -11, s: 1.6 }, { m: 'D_tree', u: .5, z: -11, s: 1.6 },
+    { m: 'D_tree', u: -1.04, z: -5, s: 1.2 }, { m: 'D_dao', u: 1.02, z: -5, s: 1.2 }, { m: 'D_apple', u: -.5, z: -11, s: 1.6 }, { m: 'D_tree', u: .5, z: -11, s: 1.6 },
     { m: 'D_cloud', u: -.5, v: .9, z: -12, s: 1.1 }, { m: 'D_cloud', u: .7, v: .86, z: -13, s: 1.2 },
   ],
 }
 
 type Item = { name: string; g: THREE.Group; home: THREE.Vector3; s: number; r: number; box: THREE.Box3; parts: Record<string, THREE.Object3D>; kick: number; hot: number; push: THREE.Vector2; turn: number; tick?: (t: number, dt: number) => void; spin: THREE.Quaternion; want: THREE.Quaternion; n: number }
-type Letter = { g: THREE.Group; x: number; y: number; box: THREE.Box3; hot: number; o: number; vo: number; a: number; va: number; q: number; vq: number; n: number }
 
 export async function createLanding(host: HTMLElement, opts: Opts): Promise<Landing> {
   const [home, fair] = await Promise.all([loadModel('home'), loadModel('fair')])
@@ -117,30 +118,8 @@ export async function createLanding(host: HTMLElement, opts: Opts): Promise<Land
   scene.add(top, low)
 
   // ---------- chữ ----------
-  const letters: Letter[] = [], title = new THREE.Group()
+  const title = new THREE.Group(), letters = createLetters(title, store, LINES, LINE_H)
   top.add(title)
-  LINES.forEach((words, line) => {
-    const list: { o: THREE.Object3D; x: number; adv: number }[] = []
-    let x = 0
-    for (const w of words) {
-      let end = 0
-      for (let i = 0; store.has(`L${w}${i}`); i++) {
-        const o = store.get(`L${w}${i}`)!, u = o.userData as { x: number; adv: number }
-        list.push({ o, x: x + u.x, adv: u.adv })
-        end = u.x + u.adv
-      }
-      x += end + GAP
-    }
-    const width = x - GAP
-    for (const { o, x, adv } of list) {
-      // tâm xoay nằm giữa chữ
-      const g = new THREE.Group()
-      o.position.set(-adv / 2, -.62, 0)
-      g.add(o)
-      title.add(g)
-      letters.push({ g, x: x + adv / 2 - width / 2, y: (line ? -.5 : .5) * LINE_H, box: new THREE.Box3(), hot: 0, o: 0, vo: 0, a: 0, va: 0, q: 0, vq: 0, n: letters.length })
-    }
-  })
 
   // ---------- đất ----------
   const G1 = new THREE.Color('#a5de57'), G2 = new THREE.Color('#8fd04b'), EARTH = new THREE.Color('#c98d55'), EARTH2 = new THREE.Color('#a86d3f'), c = new THREE.Color()
@@ -219,7 +198,7 @@ export async function createLanding(host: HTMLElement, opts: Opts): Promise<Land
   }
 
   // ---------- xếp cảnh ----------
-  let shape: Shape | undefined, items: Item[] = [], P = 0, rest: Rect = { x: 0, y: 0, w: 0, h: 0 }, unit = 1, plane: Item | undefined
+  let shape: Shape | undefined, items: Item[] = [], P = 0, rest: Rect = { x: 0, y: 0, w: 0, h: 0 }, unit = 1
   const camX = 0, halfH = (z: number) => (DIST - z) * HALF / DIST, halfW = (z: number) => halfH(z) * camera.aspect
   const ray = new THREE.Raycaster(), DOWN = new THREE.Vector3(0, -1, 0)
   function groundY(x: number, z: number, group: THREE.Group) {
@@ -312,7 +291,6 @@ export async function createLanding(host: HTMLElement, opts: Opts): Promise<Land
     place(CLASS[shape!].filter(k => !squat || !/^K(Cup|Bag|Clock|Books)/.test(k.m)), low)
     sprinkle(low, 'DFlower', bed(low, wide ? 26 : 14, .8, 4), wide ? .8 : .5)
     sprinkle(low, 'DGrass', bed(low, wide ? 36 : 20, -1, 4), wide ? .9 : .55)
-    plane = items.find(i => i.name === 'KPlane')
     const px = HALF * 2 / host.clientHeight // một điểm ảnh dài bao nhiêu trong cảnh
     const roomTop = (squat ? 8 : 62) * px, bw = Math.min(halfW(0) * 2 * (squat ? .84 : wide ? .70 : .92), 13.5), bh = squat ? HALF * 2 * .90 - roomTop : HALF * 2 * (wide ? .80 : .755) - roomTop * .6, t = buildBoard(bw - .5, bh - .5)
     board.position.set(0, HALF - roomTop - t - (bh - .5) / 2, 0)
@@ -336,22 +314,7 @@ export async function createLanding(host: HTMLElement, opts: Opts): Promise<Land
     opts.onBoard(rest, (corner.x + 1) / 2 * host.clientWidth - rest.x, (1 - corner.y) / 2 * host.clientHeight - rest.y)
   }
 
-  // ---------- hạt sao, pháo giấy ----------
-  const N = phone ? 120 : 220, starShape = new THREE.Shape()
-  for (let i = 0; i <= 10; i++) { const r = i % 2 ? .07 : .15, a = i * Math.PI / 5; if (i) starShape.lineTo(Math.sin(a) * r, Math.cos(a) * r); else starShape.moveTo(0, r) }
-  const bitsMesh = new THREE.InstancedMesh(new THREE.ShapeGeometry(starShape), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, toneMapped: false }), N)
-  bitsMesh.frustumCulled = false
-  const bits = Array.from({ length: N }, () => ({ life: 0, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, r: 0, s: 1 })), PAPER = ['#ff5a68', '#ffd23f', '#39c97f', '#4aa8ff', '#ff8dc0', '#ffffff'].map(x => new THREE.Color(x))
-  for (let i = 0; i < N; i++) bitsMesh.setColorAt(i, PAPER[i % 6])
-  scene.add(bitsMesh)
-  let nextBit = 0
-  function spray(p: THREE.Vector3, n: number, power: number) {
-    if (calm) return
-    for (let i = 0; i < n; i++) {
-      const a = Math.random() * 6.28, v = power * (.4 + Math.random())
-      Object.assign(bits[nextBit++ % N], { life: .7 + Math.random() * .6, x: p.x, y: p.y, z: p.z + .5, vx: Math.cos(a) * v, vy: Math.sin(a) * v + power * .6, vz: Math.random() * power * .5, r: Math.random() * 6, s: .6 + Math.random() * .9 })
-    }
-  }
+  const { spray, fly } = createBits(scene, phone ? 120 : 220)
 
   // ---------- chuột ----------
   const mouse = new THREE.Vector2(), soft = new THREE.Vector2(), v = new THREE.Vector3(), hitAt = new THREE.Vector3(), beam = new THREE.Raycaster()
@@ -367,7 +330,6 @@ export async function createLanding(host: HTMLElement, opts: Opts): Promise<Land
     items.forEach(it => { if ((it.g.parent === top) === (P < .5) && !/^D_(tree|dao|apple)/.test(it.name) || best === Infinity) look(it.box, { it }) })
     return out
   }
-  const hop = (l: Letter, k: number) => { l.vo += 5 * k; l.va += (Math.random() - .5) * 9 * k; l.vq -= 5 * k }
   const free = (e: Event) => !(e.target as Element).closest?.('button, a, input, dialog, [data-giu]')
   function onMove(e: PointerEvent) {
     if (e.pointerType !== 'mouse' || P > 1.2) return
@@ -386,7 +348,7 @@ export async function createLanding(host: HTMLElement, opts: Opts): Promise<Land
     const h = pick(e)
     if (!h) return spray(beam.ray.at(DIST - 3, v), 8, 1.6)
     spray(hitAt, 26, 3)
-    if ('l' in h) { letters.forEach(l => setTimeout(() => hop(l, 1.4 - Math.min(1, Math.abs(l.n - h.l.n) * .22)), Math.abs(l.n - h.l.n) * 45)); opts.onPoke('chu') } else {
+    if ('l' in h) { wave(letters, h.l); opts.onPoke('chu') } else {
       h.it.kick = 1
       if (h.it.name.startsWith('DDie')) roll(h.it)
       opts.onPoke(h.it.name)
@@ -398,7 +360,7 @@ export async function createLanding(host: HTMLElement, opts: Opts): Promise<Land
 
   // ---------- vòng lặp ----------
   const clock = new THREE.Clock(), look = new THREE.Vector3()
-  let T = 0, frame = 0, gone = false, prevP = 0, planeYaw = 0
+  let T = 0, frame = 0, gone = false, prevP = 0
   const start = calm ? 0 : .25
   letters.forEach(l => { l.o = calm ? 0 : 9 })
   function tick() {
@@ -428,15 +390,10 @@ export async function createLanding(host: HTMLElement, opts: Opts): Promise<Land
     if (top.visible) for (const l of letters) {
       if (T < start + l.n * .07) { l.g.visible = calm; if (!calm) continue }
       l.g.visible = true
-      l.vo += (-90 * l.o - 7.5 * l.vo) * dt
-      l.va += (-80 * l.a - 6 * l.va) * dt
-      l.vq += (-160 * l.q - 9 * l.vq) * dt
-      l.o += l.vo * dt; l.a += l.va * dt; l.q += l.vq * dt
+      spring(l, dt)
       const out = Math.max(0, P) ** 1.5, side = l.n % 2 ? 1 : -1, idle = calm ? 0 : 1
       l.g.position.set(l.x * (1 + out * .8), l.y + l.o + Math.sin(T * 1.7 + l.n * .6) * .06 * idle + out * (3 + l.n % 3), out * (l.n % 4) * 2)
       l.g.rotation.set(-soft.y * .18, soft.x * .28 + Math.sin(T * 1.1 + l.n) * .07 * idle, l.a * .35 + Math.sin(T * 1.3 + l.n * .9) * .035 * idle + out * side * 1.6)
-      const k = THREE.MathUtils.clamp(l.q, -.35, .35)
-      l.g.scale.set(1 - k * .7, 1 + k, 1 - k * .7)
     }
     for (const it of items) {
       if (!it.g.parent!.visible) continue
@@ -450,20 +407,9 @@ export async function createLanding(host: HTMLElement, opts: Opts): Promise<Land
       }
       const w = Math.sin(it.kick * 22) * it.kick * .16
       it.g.scale.set(it.s * (1 - w), it.s * (1 + w), it.s * (1 - w))
-      if (it === plane) continue
       if (it.name.startsWith('DDie')) dice(it, T, dt)
       else if (it.tick) it.tick(T, calm ? dt * .2 : dt)
       else { it.g.rotation.z = Math.sin(T * 1.4 + it.n) * (it.name[1] === '_' ? .025 : 0) + Math.sin(it.kick * 26) * it.kick * .2; it.g.position.y = it.home.y + Math.abs(Math.sin(it.kick * 9)) * it.kick * .5 }
-    }
-    if (plane && low.visible) {
-      // máy bay giấy lượn theo chuột; không có chuột thì lượn vòng
-      const z = 1.6, free = !hasMouse || P < .9
-      const tx = free ? Math.cos(T * .5) * halfW(z) * .8 : mouse.x * halfW(z) + .5, ty = free ? halfH(z) * .74 + Math.sin(T) * .3 : mouse.y * halfH(z) + .55
-      const p = plane.g.position, k = 1 - Math.exp(-dt * 2.2), vx = (tx - p.x) * k, vy = (ty - p.y) * k
-      p.set(p.x + vx, p.y + vy + Math.sin(T * 3) * .004, z)
-      const go = Math.min(1, Math.hypot(vx, vy) / dt / 3), want = Math.atan2(vx, .35 + Math.abs(vy))
-      planeYaw += (want * go - planeYaw) * (1 - Math.exp(-dt * 4))
-      plane.g.rotation.set(-.5 - vy / dt * .05, Math.PI + planeYaw * 1.2, -planeYaw * .8 + plane.kick * 6)
     }
     clouds.forEach((k, i) => { k.o.position.x = k.x + Math.sin(T * k.v + i) * .8; k.o.visible = P > .02 && P < 1.4 })
     // bảng rơi xuống rồi đung đưa
@@ -471,19 +417,7 @@ export async function createLanding(host: HTMLElement, opts: Opts): Promise<Land
     board.position.y = boardHome.y + swing * swing * 7
     board.rotation.z = Math.sin(land * 9) * swing * .12
 
-    bits.forEach((b, i) => {
-      if (b.life > 0) {
-        b.life -= dt
-        b.vy -= 5 * dt
-        b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt; b.r += dt * 6
-        D.position.set(b.x, b.y, b.z)
-        D.rotation.set(b.r * .3, b.r * .6, b.r)
-        D.scale.setScalar(b.s * Math.min(1, b.life * 2.5))
-      } else D.scale.setScalar(0)
-      D.updateMatrix()
-      bitsMesh.setMatrixAt(i, D.matrix)
-    })
-    bitsMesh.instanceMatrix.needsUpdate = true
+    fly(dt)
     if (frame % (phone ? 4 : 2) === 1) renderer.shadowMap.needsUpdate = true
     renderer.render(scene, camera)
     if (low.visible) tellBoard()

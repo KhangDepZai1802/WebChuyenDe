@@ -14,14 +14,14 @@ test('sai mật khẩu thì Tí Nghé nhắc, không nói sai ô nào', async ({
   await page.getByLabel('Tên đăng nhập').fill(s.username)
   await page.getByLabel('Mật khẩu', { exact: true }).fill('sairoi')
   await page.keyboard.press('Enter')
-  await expect(page.getByText('Tên hoặc mật khẩu chưa đúng, em thử lại nhé.')).toBeVisible()
+  await expect(page.getByText('Tên hoặc mật khẩu chưa đúng, em thử lại nhé.', { exact: true })).toBeVisible()
 })
 test('vào được bằng tên gõ hoa có khoảng trắng, tải lại vẫn còn', async ({ page }) => {
   const s = await newStudent('Gia Huy')
-  await signInAs(page, ` ${s.username.toUpperCase()} `)
-  await expect(page.getByText('Gia Huy')).toBeVisible()
+  await signInAs(page, ` ${s.username.toUpperCase()} `, PASSWORD, true)
+  await expect(page.getByText('Gia Huy', { exact: true })).toBeVisible()
   await page.reload()
-  await expect(page.getByText('Gia Huy')).toBeVisible()
+  await expect(page.getByText('Gia Huy', { exact: true })).toBeVisible()
   await page.goto('/dang-nhap')
   await expect(page).toHaveURL('/')
 })
@@ -46,12 +46,35 @@ test('đăng nhập được dù phần 3D không tải được', async ({ page
   await page.getByRole('button', { name: 'Xem mật khẩu' }).click()
   await expect(page.getByLabel('Mật khẩu', { exact: true })).toHaveAttribute('type', 'text')
   await page.getByRole('button', { name: 'Vào hội chợ' }).click()
-  await expect(page.getByText('Không Ba Đê')).toBeVisible()
+  await expect(page.getByText('Không Ba Đê', { exact: true })).toBeVisible()
 })
 
-test('cả khung đăng nhập vừa màn hình điện thoại nhỏ', async ({ page }) => {
-  await page.setViewportSize({ width: 375, height: 667 })
+test('Tí Nghé quay lưng khi em gõ mật khẩu, bấm vào cổng thì được trả lời', async ({ page }) => {
+  await page.goto('/dang-nhap', { waitUntil: 'networkidle' })
+  await expect(page.locator('main[data-canh="ready"]')).toBeVisible({ timeout: 20_000 })
+  await page.getByLabel('Mật khẩu', { exact: true }).focus()
+  await expect(page.getByRole('status')).toContainText('Mình quay lưng rồi')
+  await page.getByLabel('Tên đăng nhập').focus()
+  await expect(page.getByRole('status')).toContainText('tên đăng nhập')
+})
+test('máy bật chế độ giảm chuyển động thì vào thẳng, không bay', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await signInAs(page, (await newStudent('Bình Yên')).username, PASSWORD, true)
+  await expect(page.getByText('Bình Yên', { exact: true })).toBeVisible()
+})
+
+for (const [width, height] of [[320, 568], [360, 640], [375, 667], [390, 844], [430, 932], [768, 1024], [640, 360], [844, 390], [932, 430], [1280, 577], [1366, 641], [1920, 950]] as const) test(`trang đăng nhập vừa màn ${width}x${height}, lời Tí Nghé không che ô nhập`, async ({ page }) => {
+  await page.setViewportSize({ width, height })
   await page.goto('/dang-nhap')
-  const help = (await page.getByText('Quên mật khẩu?').boundingBox())!
-  expect(help.y + help.height).toBeLessThan(667)
+  await expect(page.locator('main[data-canh="ready"]')).toBeVisible({ timeout: 20_000 })
+  const form = page.locator('form')
+  await form.evaluate(f => Promise.all(f.getAnimations().map(a => a.finished)))
+  await expect(form).toBeInViewport({ ratio: .99 })
+  await expect(page.getByText('Quên mật khẩu?')).toBeInViewport({ ratio: 1 })
+  const say = (await page.getByRole('status').boundingBox())!
+  expect(say.x + say.width).toBeLessThanOrEqual(width)
+  for (const name of ['Tên đăng nhập', 'Mật khẩu']) {
+    const box = (await page.getByLabel(name, { exact: true }).boundingBox())!
+    expect(say.x + say.width <= box.x || say.y + say.height <= box.y || say.y >= box.y + box.height).toBe(true)
+  }
 })

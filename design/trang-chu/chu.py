@@ -1,5 +1,5 @@
-# Đo khoảng cách tới viền của từng chữ trong tên chuyên đề, để build.py thổi thành chữ bong bóng.
-# Chạy: python chu.py <file .npz>
+# Đo khoảng cách tới viền của từng chữ, để build.py và ../cong/build.py thổi thành chữ bong bóng.
+# Chạy trong thư mục này: python chu.py <file .npz> [các tiếng]
 import io, sys
 import numpy as np
 from fontTools.ttLib import TTFont
@@ -14,7 +14,7 @@ for s in ("latin", "latin-ext", "vietnamese"):
     b = io.BytesIO(); f.save(b)
     fonts.append((f.getBestCmap(), f["hmtx"], f["head"].unitsPerEm, b.getvalue()))
 out = {}
-for w, word in enumerate(["Xác", "suất", "thống", "kê"]):
+for w, word in enumerate(sys.argv[2:] or ["Xác", "suất", "thống", "kê"]):
     x = 0
     for i, ch in enumerate(word):
         cmap, hmtx, upm, raw = next(f for f in fonts if ord(ch) in f[0])

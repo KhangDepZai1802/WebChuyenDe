@@ -26,7 +26,7 @@ Bước này làm xong **khung**: đăng nhập, trang chủ có bản đồ đ�
 
 | Trang | Ai vào được | Có gì |
 |---|---|---|
-| Đăng nhập | Mọi người | Tí Nghé vẫy tay, ô tên đăng nhập, ô mật khẩu |
+| Đăng nhập | Mọi người | Cổng hội chợ, Tí Nghé gác cổng, ô tên đăng nhập, ô mật khẩu (hình thức mới: xem bản 2026-12-25) |
 | Trang chủ | Học sinh, giáo viên | Giới thiệu, bài học, bản đồ hội chợ |
 | Gian 1 đến 11 | Học sinh, giáo viên | Vỏ chung của trò chơi |
 | Thống kê | Giáo viên | Bảng xếp hạng cả lớp |

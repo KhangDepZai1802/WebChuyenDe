@@ -46,14 +46,14 @@ export function usePager(root: RefObject<HTMLElement | null>, ids: readonly stri
 
   useEffect(() => {
     const el = root.current!, gate = createWheelGate(), c = s.current
-    const asking = () => !!document.querySelector('dialog[open]')
+    const asking = (e?: Event) => !!document.querySelector('dialog[open]') || !!(e?.target as Element | null)?.closest?.('[data-yen]') // đang ở trong hộp chat thì không lật màn
     /** Đang ở trong một khung cuộn riêng và khung đó còn cuộn được thì để yên. */
     const inner = (t: EventTarget | null, dir: number) => {
       const box = (t as Element | null)?.closest?.<HTMLElement>('[data-cuon]')
       return !!box && (dir > 0 ? box.scrollTop + box.clientHeight < box.scrollHeight - 2 : box.scrollTop > 2)
     }
     const wheel = (e: WheelEvent) => {
-      if (e.ctrlKey || asking() || inner(e.target, e.deltaY)) return
+      if (e.ctrlKey || asking(e) || inner(e.target, e.deltaY)) return
       e.preventDefault()
       const d = gate.feed(e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1), e.timeStamp, c.busy)
       if (d) go(c.index + d)
@@ -61,7 +61,7 @@ export function usePager(root: RefObject<HTMLElement | null>, ids: readonly stri
     let start: { x: number; y: number; t: number; free: boolean } | null = null
     const down = (e: TouchEvent) => {
       const t = e.touches[0]
-      start = e.touches.length > 1 || c.busy || asking() ? null : { x: t.clientX, y: t.clientY, t: e.timeStamp, free: false }
+      start = e.touches.length > 1 || c.busy || asking(e) ? null : { x: t.clientX, y: t.clientY, t: e.timeStamp, free: false }
     }
     const drag = (e: TouchEvent) => {
       if (!start) return

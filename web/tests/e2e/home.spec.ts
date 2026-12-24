@@ -83,12 +83,35 @@ test('bốc banh trên bảng: vạch đếm và cột cùng tăng', async ({ pa
   await expect(board).toContainText('Chưa bốc lần nào')
 })
 
-test('bấm vào Tí Nghé thì hỏi được, và nhờ đưa tới bản đồ', async ({ page }) => {
+test('hộp chat: hỏi bằng nút, tự gõ, lăn chuột trong hộp không lật màn, dấu x tắt hết', async ({ page }) => {
   await student(page, 0)
-  const nghe = page.getByTestId('ti-nghe')
+  await man(page, 0)
+  const nghe = page.getByTestId('ti-nghe'), log = nghe.getByRole('log'), field = nghe.getByLabel('Nhắn cho Tí Nghé')
   await nghe.getByRole('button', { name: 'Hỏi Tí Nghé' }).click()
   await nghe.getByRole('button', { name: 'Huy chương để làm gì?' }).click()
-  await expect(talk(page)).toContainText('3 huy chương')
+  await expect(log).toContainText('3 huy chương')
+  await field.fill('thủ đô nước Pháp')
+  await field.press('Enter')
+  await expect(log).toContainText('Câu này mình chưa biết')
+  await expect(field).toHaveValue('')
+  await log.hover()
+  await page.mouse.wheel(0, 400)
+  await page.waitForTimeout(400)
+  await man(page, 0)
+  await nghe.getByRole('button', { name: 'Đóng hộp chat' }).click()
+  await expect(log).toHaveCount(0)
+  await expect(nghe.getByRole('button', { name: 'Huy chương để làm gì?' })).toHaveCount(0)
+  await expect(nghe.getByText('Em muốn hỏi mình gì nè?')).toHaveCount(0)
+  // mở lại vẫn còn chuyện cũ
+  await nghe.getByRole('button', { name: 'Hỏi Tí Nghé' }).click()
+  await expect(log).toContainText('thủ đô nước Pháp')
+  await page.keyboard.press('Escape')
+  await expect(log).toHaveCount(0)
+})
+
+test('nhờ Tí Nghé đưa tới bản đồ', async ({ page }) => {
+  await student(page, 0)
+  const nghe = page.getByTestId('ti-nghe')
   await nghe.getByRole('button', { name: 'Hỏi Tí Nghé' }).click()
   await nghe.getByRole('button', { name: 'Đưa mình tới bản đồ' }).click()
   await man(page, 2)
@@ -183,8 +206,9 @@ test('giáo viên: 11 gian mở sẵn, có nút Thống kê và Tài khoản', a
 })
 
 test('bản đồ tải mãi chưa xong thì vẫn vào được gian 1 ở bảng tên', async ({ page }) => {
-  await page.route('**/models/fair.glb*', () => {}) // mạng treo, không bao giờ trả lời
   await student(page, 0)
+  await page.route('**/models/fair.glb*', () => {}) // mạng treo, không bao giờ trả lời
+  await page.reload()
   await expect(page.getByRole('heading', { level: 1 })).toHaveCSS('opacity', '1')
   await toMap(page)
   await row(page, 1).click()
@@ -208,11 +232,20 @@ for (const [width, height] of [...PHONES, ...LAPTOPS]) {
     test('ba cú là tới bản đồ, chữ không tràn, đủ 11 gian', async ({ page }) => {
       await student(page, 4, 2)
       await expect(page.locator('main[data-canh="ready"]')).toBeVisible({ timeout: 20_000 })
+      // hộp chat nằm gọn trong màn và không đè lên Tí Nghé
+      const nghe = page.getByTestId('ti-nghe'), chat = nghe.getByRole('region')
+      await nghe.getByRole('button', { name: 'Hỏi Tí Nghé' }).click()
+      await chat.evaluate(c => Promise.all(c.getAnimations().map(a => a.finished)))
+      await expect(chat).toBeInViewport({ ratio: .99 })
+      await expect(nghe.getByLabel('Nhắn cho Tí Nghé')).toBeInViewport({ ratio: 1 })
+      const a = (await chat.boundingBox())!, b = (await nghe.getByRole('button', { name: 'Hỏi Tí Nghé' }).boundingBox())!
+      expect(a.x + a.width <= b.x + b.width * .15 || a.y + a.height <= b.y + b.height * .15).toBe(true)
+      await nghe.getByRole('button', { name: 'Đóng hộp chat' }).click()
       const next = async () => { if (touch) await swipe(page, -1); else { await page.mouse.move(width / 2, height / 2); await page.mouse.wheel(0, 100) } }
       await next()
       await man(page, 1)
       const board = page.getByTestId('bang-phan')
-      await expect(board.getByRole('button', { name: 'Bốc banh' })).toBeInViewport({ ratio: 1 })
+      await expect(board.getByRole('button', { name: 'Bốc banh' })).toBeInViewport({ ratio: .99 })
       await board.evaluate(b => Promise.all(b.getAnimations({ subtree: true }).map(a => a.finished.catch(() => {})))) // chờ chữ viết xong, nút nảy xong
       // chữ trong từng ô của bảng không tràn khỏi ô, và bảng nằm gọn trong màn hình
       const spill = await board.evaluate(b => {

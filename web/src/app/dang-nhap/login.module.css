@@ -1,20 +1,66 @@
-.page { min-height: 100svh; display: grid; justify-items: center; align-content: center; gap: 4px; padding: 14px 16px 24px; overflow: hidden;
-  background:
-    radial-gradient(120% 46% at 18% 108%, #86cf62 0 60%, transparent 60.4%),
-    radial-gradient(130% 40% at 88% 108%, #b4dc55 0 60%, transparent 60.4%),
-    linear-gradient(#79d3ec, #d8f4fb 72%) }
-.title { text-align: center; font-weight: 800; line-height: 1; color: #fff; font-size: clamp(2rem, 6vw, 3.2rem); paint-order: stroke; -webkit-text-stroke: 9px var(--red); text-shadow: 0 5px 0 #a81f33 }
-.hero { display: grid; justify-items: center; width: min(100%, 420px); margin-top: 14px }
-.card { position: relative; width: min(100%, 420px); display: grid; gap: 12px; padding: 22px 20px 18px; border-radius: 28px; background: #fff; box-shadow: 0 8px 0 #0d5a7a1f; margin-top: -10px }
-.card label { display: grid; gap: 4px; font-weight: 700 }
-.card input { width: 100%; min-height: 52px; padding: 6px 16px; border: 3px solid #cfe6f2; border-radius: 18px; background: #f6fcff; font-size: 1.15rem; font-weight: 600 }
-.card input:focus { outline: 0; border-color: var(--k3); background: #fff }
+/* Trời hoàng hôn; cổng 3D vẽ trên nền trong suốt. Khoảng .stage là chỗ dành cho cái cổng. */
+.page { --hole: 13px; position: relative; min-height: 100svh; display: grid; grid-template: minmax(236px, 1fr) auto / minmax(0, 1fr); justify-items: center; gap: 6px; padding: 8px 14px 14px; overflow: hidden;
+  background: linear-gradient(#5b46cf, #9d5fdc 26%, #f27fb8 50%, #ffb27d 68%, #ffd98f 80%, #9fd866 80.2%) }
+.scene { position: absolute; inset: 0 }
+.scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; animation: show .5s }
+
+.stage { position: relative; align-self: stretch; justify-self: stretch; pointer-events: none; display: grid; justify-items: center; align-content: space-evenly }
+.stage h1 { font-size: clamp(2.3rem, min(11vw, 13svh), 5.4rem); font-weight: 400; text-align: center; max-width: 5.6em }
+.stage img { height: clamp(90px, 22svh, 220px) }
+.page[data-canh='ready'] .stage h1 { opacity: 0 }
+.page[data-canh='ready'] .stage img { visibility: hidden }
+
+/* lời Tí Nghé, nằm bên phải đầu Tí Nghé */
+.say { position: absolute; z-index: 2; left: 50%; top: clamp(120px, 22svh, 240px); translate: -50% 0; width: fit-content; max-width: min(270px, 74vw); padding: 9px 16px 10px; border-radius: 20px; background: #fff; font-weight: 700; line-height: 1.24; text-wrap: pretty; box-shadow: 0 5px 0 #4d2bb440; transform-origin: 0 80%; animation: pop .38s cubic-bezier(.3, 1.7, .5, 1); pointer-events: none }
+.page[data-canh='ready'] .say { left: calc(var(--hx) + 12px); top: var(--hy); translate: 0 -55%; max-width: min(250px, var(--hw)) }
+.page[data-canh='ready'] .say::after { content: ''; position: absolute; right: calc(100% - 3px); top: 58%; border: 9px solid transparent; border-right: 15px solid #fff; border-left: 0 }
+
+/* tấm vé: cuống vàng, đường xé có hai lỗ tròn, mép dưới răng cưa */
+.ticket { position: relative; z-index: 1; width: min(100%, 392px); align-self: end; filter: drop-shadow(0 8px 0 #3a1f8a38) drop-shadow(0 18px 22px #3a1f8a40); transform-origin: 50% -40px; animation: hang 1.5s .15s backwards cubic-bezier(.3, 1.3, .5, 1) }
+.ticket header, .body { background: radial-gradient(circle at 0 var(--y), transparent var(--hole), var(--paper) calc(var(--hole) + .6px)) 0 0 / 51% 100% no-repeat, radial-gradient(circle at 100% var(--y), transparent var(--hole), var(--paper) calc(var(--hole) + .6px)) 100% 0 / 51% 100% no-repeat }
+.ticket header { --y: 100%; --paper: #ff4f78; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 9px 20px 8px; color: #fff; border-radius: 22px 22px 0 0 }
+.ticket h2 { font-size: 1.65rem; font-weight: 800; line-height: 1.2 }
+.body { --y: 0; --paper: #fffdf6; position: relative; display: grid; gap: 11px; padding: 16px 22px 22px; -webkit-mask: conic-gradient(from -45deg at bottom, transparent, #000 1deg 89deg, transparent 90deg) 50% 100% / 18px 9px repeat-x, linear-gradient(#000 0 0) 0 0 / 100% calc(100% - 8.5px) no-repeat; mask: conic-gradient(from -45deg at bottom, transparent, #000 1deg 89deg, transparent 90deg) 50% 100% / 18px 9px repeat-x, linear-gradient(#000 0 0) 0 0 / 100% calc(100% - 8.5px) no-repeat }
+.body::before { content: ''; position: absolute; left: 22px; right: 22px; top: -2px; border-top: 4px dotted #ff4f7866 }
+.body label { display: grid; gap: 3px; font-weight: 700 }
+.body input { width: 100%; min-height: 50px; padding: 5px 16px; border: 3px solid #e3d6ff; border-radius: 17px; background: #f8f4ff; font-size: 1.15rem; font-weight: 600; transition: border-color .2s, scale .3s cubic-bezier(.3, 2, .5, 1) }
+.body input:focus { outline: 0; border-color: #7a4fe0; background: #fff; scale: 1.02 }
+.body :global(.btn) { min-height: 54px; border-radius: 27px; font-size: 1.4rem; font-weight: 800; margin-top: 2px; transition: scale .3s cubic-bezier(.3, 2.2, .5, 1) }
 .pass { position: relative; display: block }
 .pass input { padding-right: 58px }
-.pass button { position: absolute; right: 4px; top: 4px; width: 48px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 14px; background: none; cursor: pointer }
-.help { text-align: center; font-size: .95rem; opacity: .85 }
-@media (min-width: 760px) and (max-height: 720px), (orientation: landscape) and (max-height: 560px) {
-  .page { grid-template-columns: minmax(0, 380px) minmax(0, 400px); gap: 0 28px }
-  .title { grid-column: 1 / -1 }
-  .card { margin-top: 10px }
+.pass button { position: absolute; right: 4px; top: 3px; width: 48px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 14px; background: none; cursor: pointer }
+.help { text-align: center; font-size: .93rem; line-height: 1.25; color: #5a5590 }
+@media (hover: hover) { .body :global(.btn):hover:enabled { scale: 1.04 } }
+
+.page[data-buoc='wrong'] .ticket { animation: shake .5s }
+.page[data-buoc='in'] .ticket { animation: away .55s .42s forwards cubic-bezier(.6, -.4, .8, .6) }
+.page[data-canh='ready'][data-buoc='in'] .say { animation: pop .38s cubic-bezier(.3, 1.7, .5, 1), gone .3s .75s forwards }
+.stamp { position: absolute; left: 50%; top: 52%; padding: 8px 24px; border: 6px solid #e3364a; border-radius: 18px; color: #e3364a; background: #fffdf6e0; font-size: 2.3rem; font-weight: 800; line-height: 1.1; white-space: nowrap; translate: -50% -50%; rotate: -12deg; animation: stamp .26s backwards cubic-bezier(.5, 0, .6, 1.4) }
+/* ánh sáng trong cổng ùa ra, cùng màu trời của trang chủ */
+.flash { position: absolute; inset: 0; z-index: 3; background: linear-gradient(#38b3f0, #a8e6fb 58%, #fff3d0); opacity: 0; pointer-events: none }
+.page[data-canh='ready'][data-buoc='in'] .flash { animation: cover .4s 1.35s forwards }
+
+/* màn ngang: cổng bên trái, vé bên phải */
+@media (min-aspect-ratio: 21/20) {
+  .page { grid-template: minmax(0, 1fr) / minmax(0, 1fr) auto; align-items: center; gap: clamp(10px, 3vw, 60px); padding: 10px clamp(14px, 6vw, 130px) 10px clamp(8px, 2.5vw, 60px) }
+  .ticket { width: clamp(300px, 29vw, 420px); align-self: center; transform-origin: 50% -30vh }
+  .say { left: 24%; font-size: 1.12rem }
 }
+@media (min-aspect-ratio: 21/20) and (min-height: 700px) { .body { gap: 16px; padding: 22px 28px 30px } .body input { min-height: 56px } .ticket header { padding: 13px 20px 11px } }
+@media (min-width: 700px) and (min-height: 860px) { .ticket { zoom: 1.18 } .page .say { font-size: 1.3rem; max-width: min(330px, var(--hw)) } }
+/* điện thoại nằm ngang: thu gọn vé cho lọt màn hình */
+@media (max-height: 480px) {
+  .body { gap: 6px; padding: 9px 18px 15px } .body input { min-height: 42px } .pass button { height: 36px } .body :global(.btn) { min-height: 44px; font-size: 1.2rem } .ticket header { padding: 4px 20px 2px } .ticket h2 { font-size: 1.25rem } .help { font-size: .82rem } .say { font-size: .9rem; padding: 6px 11px 7px }
+}
+@media (max-width: 640px) and (max-height: 700px) and (max-aspect-ratio: 21/20) {
+  .body { gap: 7px; padding: 11px 18px 18px } .body input { min-height: 46px } .pass button { height: 40px } .body :global(.btn) { min-height: 48px } .ticket header { padding: 5px 20px 3px } .ticket h2 { font-size: 1.35rem } .help { font-size: .84rem } .say { font-size: .92rem; padding: 6px 12px 7px }
+  .page { grid-template-rows: minmax(200px, 1fr) auto; padding-bottom: 8px } .page[data-canh='ready'] .say { translate: 0 -34% }
+}
+@keyframes show { from { opacity: 0 } }
+@keyframes cover { to { opacity: 1 } }
+@keyframes pop { from { opacity: 0; scale: .4 } }
+@keyframes hang { from { translate: 0 -120vh; rotate: -9deg } 55% { translate: 0; rotate: 3.2deg } 75% { rotate: -1.6deg } to { rotate: 0deg } }
+@keyframes shake { 20% { translate: -13px; rotate: -1.6deg } 40% { translate: 11px; rotate: 1.4deg } 60% { translate: -8px } 80% { translate: 5px } }
+@keyframes away { to { translate: 0 -130vh; rotate: 14deg } }
+@keyframes gone { to { opacity: 0 } }
+@keyframes stamp { from { opacity: 0; scale: 3 } }

@@ -2,7 +2,7 @@
 import Link from 'next/link'
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { LESSON } from '@/content/lesson'
-import { Buddy, type Say } from '@/home/Buddy'
+import { Buddy, useTalk } from '@/home/Buddy'
 import { LessonBoard, type BoardHandle } from '@/home/LessonBoard'
 import { hello, nudges, poke, type Man } from '@/home/lines'
 import { usePager } from '@/home/usePager'
@@ -28,7 +28,7 @@ export function Home({ user, progress, justDone, toMap }: { user: User; progress
   useFreshProgress(user.id, progress.plays)
   const root = useRef<HTMLElement>(null), scene = useRef<HTMLDivElement>(null), veil = useRef<HTMLDivElement>(null), board = useRef<BoardHandle>(null), fair = useRef<FairHandle>(null), land = useRef<Landing | null>(null), at = useRef(toMap ? 2 : 0)
   const [look, setLook] = useState<'loading' | 'ready' | 'none'>('loading'), [mapSettled, setMapSettled] = useState(false)
-  const [say, setSay] = useState<Say | null>(null)
+  const talk = useTalk(), { tell } = talk
   const touch = useSyncExternalStore(watchTouch, () => matchMedia(TOUCH).matches, () => false)
 
   const onMove = useCallback((p: number) => {
@@ -52,7 +52,7 @@ export function Home({ user, progress, justDone, toMap }: { user: User; progress
     import('@/three/landing')
       .then(m => (gone ? null : m.createLanding(scene.current!, {
         onBoard: (r, dx, dy) => board.current?.put(r, dx, dy),
-        onPoke: name => { const text = poke(name); if (text) setSay({ text, clip: 'Cheer' }) },
+        onPoke: name => { const text = poke(name); if (text) tell({ text, clip: 'Cheer' }) },
       })))
       .then(l => {
         if (!l) return
@@ -70,15 +70,15 @@ export function Home({ user, progress, justDone, toMap }: { user: User; progress
       land.current?.dispose()
       land.current = null
     }
-  }, [wantScene])
+  }, [wantScene, tell])
 
   // tới màn nào Tí Nghé nói câu của màn đó
   const who = { name: user.name, teacher, progress, touch }, line = hello(man, who)
   useEffect(() => {
     if (moving) return
-    const t = setTimeout(() => setSay({ text: line }), 30)
+    const t = setTimeout(() => tell({ text: line }), 30)
     return () => clearTimeout(t)
-  }, [moving, line])
+  }, [moving, line, tell])
 
   return (
     <main ref={root} className={css.home} data-man={index} data-xem="canh" data-canh={look} data-dang-chuyen={moving || undefined}>
@@ -87,10 +87,10 @@ export function Home({ user, progress, justDone, toMap }: { user: User; progress
         <h1><Bubbly text={LESSON.title} /></h1>
       </section>
       <section className={css.lesson} aria-label="Bài học" inert={index !== 1}>
-        <LessonBoard ref={board} on={index === 1 && !moving} flat={look !== 'ready'} onDraw={n => { if (n === 1) setSay({ text: 'Quả đầu tiên! Em xem, bảng đã có thêm một vạch rồi đó.', clip: 'Cheer' }); else if (n === 10) setSay({ text: 'Bốc 10 lần rồi! Màu nào nhiều banh hơn thì hay ra hơn, đúng chưa?', clip: 'Cheer' }) }} />
+        <LessonBoard ref={board} on={index === 1 && !moving} flat={look !== 'ready'} onDraw={n => { if (n === 1) tell({ text: 'Quả đầu tiên! Em xem, bảng đã có thêm một vạch rồi đó.', clip: 'Cheer' }); else if (n === 10) tell({ text: 'Bốc 10 lần rồi! Màu nào nhiều banh hơn thì hay ra hơn, đúng chưa?', clip: 'Cheer' }) }} />
       </section>
       <section className={css.mapMan} aria-label="Bản đồ hội chợ" inert={index !== 2}>
-        <FairSection ref={fair} load={index === 2 || look !== 'loading'} progress={progress} teacher={teacher} justDone={justDone} onSay={setSay} onSettled={() => setMapSettled(true)} />
+        <FairSection ref={fair} load={index === 2 || look !== 'loading'} progress={progress} teacher={teacher} justDone={justDone} onSay={tell} onSettled={() => setMapSettled(true)} />
       </section>
       <div ref={veil} className={css.veil} aria-hidden="true">
         {/* eslint-disable-next-line @next/next/no-img-element -- ảnh tĩnh đã nén sẵn */}
@@ -108,7 +108,7 @@ export function Home({ user, progress, justDone, toMap }: { user: User; progress
         {NAMES.map((n, i) => <button key={n} aria-label={n} aria-current={i === index ? 'step' : undefined} onClick={() => go(i)}><span>{n}</span></button>)}
       </nav>
       {index < 2 && <button className={css.cue} data-giu onClick={() => go(index + 1)}><span>{touch ? 'Vuốt lên' : 'Cuộn xuống'}</span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={touch ? 'M5 15l7-7 7 7' : 'M5 9l7 7 7-7'} /></svg></button>}
-      <Buddy say={say} onSay={setSay} nudges={nudges(man, who)} onGo={go} quiet={moving} />
+      <Buddy talk={talk} who={who} nudges={nudges(man, who)} onGo={go} quiet={moving} />
     </main>
   )
 }

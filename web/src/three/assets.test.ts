@@ -27,5 +27,11 @@ test('vòng quay còn đủ các nút mà mã chuyển động gọi theo tên, 
 test('trang chủ còn đủ chữ, trò chơi và đồ dùng học tập, dưới 1 MB', () => {
   expect(statSync(file('home')).size).toBeLessThan(1_000_000)
   const names = json('home').nodes.map(n => n.name)
-  for (const n of ['L00', 'L02', 'L13', 'L24', 'L31', 'SFerris_spin', 'SFerris_g7', 'SCups_c2', 'STent', 'DBunt', 'DDieA', 'DCoin', 'DStar', 'KGlobe_spin', 'KClock', 'KPlane', 'DFlower']) expect(names).toContain(n)
+  for (const n of ['L00', 'L02', 'L13', 'L24', 'L31', 'SFerris_spin', 'SFerris_g7', 'SCups_c2', 'STent', 'DBunt', 'DDieA', 'DCoin', 'DStar', 'KGlobe_spin', 'KClock', 'DFlower']) expect(names).toContain(n)
+})
+test('cổng hội chợ còn đủ cửa, chữ, chỗ gắn bóng đèn, dưới 800 KB', () => {
+  expect(statSync(file('gate')).size).toBeLessThan(800_000)
+  const nodes = json('gate').nodes as { name?: string; extras?: { bulbs?: number[] } }[], names = nodes.map(n => n.name)
+  for (const n of ['GDoorL', 'GDoorR', 'GWheel', 'GFence', 'GCarpet', 'GBalloon', 'L00', 'L12', 'L23', 'L32']) expect(names).toContain(n)
+  expect(nodes.find(n => n.name === 'GGate')!.extras!.bulbs!.length % 3).toBe(0)
 })
