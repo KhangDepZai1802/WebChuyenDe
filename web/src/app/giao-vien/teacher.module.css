@@ -1,0 +1,20 @@
+.shell { min-height: 100svh }
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 10px 16px; background: #fff; box-shadow: 0 3px 0 #cfe6f2 }
+.nav { display: flex; gap: 4px; flex: 1 1 auto }
+.nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 4px 14px; border-radius: 22px; font-weight: 700; text-decoration: none }
+.nav a[aria-current] { background: var(--gold) }
+.who { font-weight: 700 }
+.main { max-width: 1100px; margin: 0 auto; padding: 20px 16px 60px; display: grid; gap: 20px }
+.main h1 { font-size: 1.8rem; font-weight: 800; line-height: 1.1 }
+.panel { background: #fff; border-radius: 24px; padding: 18px; display: grid; gap: 12px }
+.panel h2 { font-size: 1.25rem; font-weight: 800 }
+.input { width: 100%; min-width: 0; min-height: 46px; padding: 4px 12px; border: 2px solid #cfe6f2; border-radius: 14px; background: #f6fcff; font-weight: 600 }
+.input:focus { outline: 0; border-color: var(--k3); background: #fff }
+textarea.input { min-height: 130px; padding: 10px 12px; resize: vertical; line-height: 1.5 }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center }
+.note { opacity: .8; font-size: .98rem }
+.bad { color: #b81f33; font-weight: 700 }
+.good { color: #1f7a40; font-weight: 700 }
+@media print { .bar { display: none } .main { display: block; padding: 0; max-width: none } }
+@media (max-width: 560px) { .nav { flex-basis: 100%; justify-content: space-between } .nav a { padding: 4px 11px } .who { flex: 1 } }
+.panel :global(.btn):not(:global(.main), :global(.danger)), .bar :global(.btn) { background: #e4f2f9 }
