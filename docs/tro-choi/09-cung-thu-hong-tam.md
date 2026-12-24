@@ -2,6 +2,8 @@
 
 **Trạng thái: bản nháp 25/12/2026, chờ bạn duyệt.** Bản chơi thử: `design/tro-09-cung-thu/xem-tro-9.html`. Chỗ ghi **(bạn chốt)** là ý của bạn, **(đề xuất)** là mình nghĩ thêm.
 
+**Có hai tốc độ để bạn chọn** ở trang duyệt: vòng ngắm nhanh, hoặc chậm còn khoảng 60% (`?ban=2`). **(đề xuất)**
+
 ## Em học được gì
 Đọc bảng số liệu của chính mình: mức điểm nào ra nhiều nhất, tổng điểm tính bằng phép nhân rồi cộng (10×2 + 9×3 + …). **(đề xuất)**
 

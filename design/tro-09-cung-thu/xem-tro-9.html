@@ -655,13 +655,14 @@ const arrows = Array.from({ length: TURNS }, () => { const o = tenGoc.clone(); s
 /* tâm ngắm: hai vòng và chữ thập, luôn vẽ đè lên bia */
 const ngam = new THREE.Group(); { const m = (c, r) => { const q = new THREE.MeshBasicMaterial({ color: c, transparent: true, depthTest: false, toneMapped: false }); return (g, z = 0) => { const o = new THREE.Mesh(g, q); o.renderOrder = r; o.position.z = z; ngam.add(o); return o } }, do_ = m(0xff2f45, 21), tr = m(0xffffff, 20); tr(new THREE.RingGeometry(.155, .265, 48)); do_(new THREE.RingGeometry(.178, .242, 48)); tr(new THREE.CircleGeometry(.062, 24)); do_(new THREE.CircleGeometry(.040, 24)); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2; for (const [f, w, l] of [[tr, .070, .155], [do_, .036, .125]]) { const o = f(new THREE.PlaneGeometry(w, l)); o.position.set(Math.sin(a) * .285, Math.cos(a) * .285, 0); o.rotation.z = -a } } scene.add(ngam) }
 let nt = 0, nv = 1; const NG = { x: 0, y: 0 }; // tâm ngắm đi qua giữa bia đều đặn nên canh được
+const CHAM = new URLSearchParams(location.search).get('ban') === '2' ? .62 : 1; // bản 2 để so sánh: vòng ngắm chậm hơn
 function ngamO(t) { const r = Math.sin(t * Math.PI * 2 / 3.8) * 1.13, a = t * .62 + .5 * Math.sin(t * .9); return [Math.cos(a) * r, Math.sin(a) * r] }
 hero.scale.setScalar(.80);
 const Q1 = new Q4(), dir = new V3();
 function duong(a, k, p) { p.lerpVectors(a.from, a.to, k); p.y += Math.sin(Math.PI * k) * .22; return p }
 function tick(dt) {
   camTick(dt); denTick(dt); khanTick(); const w = calm ? 0 : 1, wait = phase === 'ready' || phase === 'none';
-  if (wait) nt += dt * nv; [NG.x, NG.y] = ngamO(nt); ngam.visible = wait; low.set(BIA.x + NG.x * RB, BIA.y + NG.y * RB, BIA.z + .10); ngam.position.copy(low); ngam.scale.setScalar(1 + (w ? Math.sin(now * 6) * .05 : 0));
+  if (wait) nt += dt * nv * CHAM; [NG.x, NG.y] = ngamO(nt); ngam.visible = wait; low.set(BIA.x + NG.x * RB, BIA.y + NG.y * RB, BIA.z + .10); ngam.position.copy(low); ngam.scale.setScalar(1 + (w ? Math.sin(now * 6) * .05 : 0));
   // cung quay theo tâm ngắm
   if (wait) { dir.subVectors(low, bow.position).normalize(); Q1.setFromUnitVectors(OX, dir); bow.quaternion.slerp(Q1, 1 - Math.exp(-dt * 9)) }
   keo += (keoTo - keo) * (1 - Math.exp(-dt * (keoTo ? 5 : 40))); const g = now - giat, rung = g < .5 ? Math.sin(g * 60) * .05 * Math.exp(-g * 9) * w : 0, nock = new V3(0, 0, .30 + keo * .55 + rung); day.forEach((m, i) => seg(m, TIP[i], nock)); nap.position.set(0, .04, nock.z - 1.13); nap.visible = wait || (phase === 'end' && false); G.canh_t.rotation.y = -keo * .10; G.canh_p.rotation.y = keo * .10; bow.position.z = CUNG.z + (g < .3 ? Math.sin(g / .3 * Math.PI) * .12 * w : 0);

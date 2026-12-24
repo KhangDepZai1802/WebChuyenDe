@@ -2,6 +2,8 @@
 
 **Trạng thái: bản nháp 25/12/2026, chờ bạn duyệt.** Bản chơi thử: `design/tro-08-dia-sen/xem-tro-8.html`. Chỗ ghi **(bạn chốt)** là ý của bạn, **(đề xuất)** là mình nghĩ thêm.
 
+**Đã dựng sẵn cả hai cách để bạn chơi so sánh** ở trang duyệt (`design/duyet/`), hoặc thêm `?ban=2` vào địa chỉ bản chơi thử: bản 1 đoán chẵn lẻ với 4 cánh, bản 2 đoán đỏ hay trắng nhiều hơn với 5 cánh.
+
 ## Cần bạn quyết
 Luật "lắc 4 vật hai mặt rồi đoán chẵn lẻ" **giống trò xóc đĩa**. Mình đã bỏ bát úp, thay bằng chú ếch nhún trên lá sen và cho cánh sen bay lên xếp hàng để đếm, nên nhìn không còn giống. Nhưng luật gốc vẫn vậy. Nếu bạn thấy không hợp với lớp 4 thì có thể đổi câu đoán thành **"cánh đỏ nhiều hơn hay cánh trắng nhiều hơn"** (dùng 5 cánh cho khỏi hòa, cơ hội vẫn 50/50), giữ nguyên toàn bộ hình ảnh.
 

@@ -642,6 +642,7 @@ function hoi(cau, dap, key, done, nhac = 'Em nhìn cột Số lần trong bảng
   $('act').onclick = e => { const b = e.target.closest('[data-hoi]'); if (!b) return; if (+b.dataset.hoi === key) { $('act').onclick = null; document.body.classList.remove('quiz'); done() } else { b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); say(nhac, 2600) } };
 }
 /* ================= trò 10: chọn hướng sút, thủ môn gấu trúc bay ngẫu nhiên một trong ba phía ================= */
+const KHO = new URLSearchParams(location.search).get('ban') === '2'; // bản 2 để so sánh: gấu trúc đoán trúng hướng một nửa số lần
 const W = 2.45, H = 2.15, GZ = -1.6, S = 1.05, BONG = new V3(0, .27, 2.6), TEN = ['Trái', 'Giữa', 'Phải'];
 const mui = a => `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 6l13 14h-7.5v13h-11V20H7z" fill="currentColor" transform="rotate(${a} 20 20)"/></svg>`;
 const bongSvg = (c, x) => `<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#fff"/>${x ? `<circle cx="20" cy="20" r="14.5" fill="#fff" stroke="${c}" stroke-width="2.4"/><path d="M20 12.5l7 5.1-2.7 8.2h-8.6L13 17.6z" fill="${c}"/><path d="M20 12.500V6M27 17.600l6-2M24.300 25.800l3.700 5M15.700 25.800l-3.700 5M13 17.600l-6-2" stroke="${c}" stroke-width="2.2"/>` : `<path d="M11 32V19a3 3 0 0 1 5.300-1.900V11a2.700 2.700 0 0 1 5.400 0v-.6a2.700 2.700 0 0 1 5.400 0V13a2.600 2.600 0 0 1 5 .8V24a9 9 0 0 1-9 9H14" fill="${c}"/>`}</svg>`;
@@ -732,7 +733,7 @@ function daBong(h, g, xong) {
     sparkle(BONG.clone().setY(.2), 6, '#d9f5a8', 1.2); at(.52, () => { ringOut(low.copy(b.to).setZ(b.to.z + .1), vao ? 1.1 : .7, vao ? 0xffe14a : 0xff8a5c); sparkle(b.to.clone(), vao ? 20 : 12, vao ? '#ffc62e' : '#ff8a5c', 2.2); xong(vao) }) });
 }
 function sut(h) {
-  if (phase !== 'ready') return; hush(); tro = -1; let g = Math.floor(Math.random() * 3); if (force && Math.random() < .8) g = (h + 1 + Math.floor(Math.random() * 2)) % 3;
+  if (phase !== 'ready') return; hush(); tro = -1; let g = Math.floor(Math.random() * 3); if (KHO) g = Math.random() < .5 ? h : (h + 1 + Math.floor(Math.random() * 2)) % 3; if (force && Math.random() < .8) g = (h + 1 + Math.floor(Math.random() * 2)) % 3;
   phase = 'roll'; draw(); daBong(h, g, trung);
 }
 function trung(vao) {

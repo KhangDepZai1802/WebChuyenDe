@@ -1,8 +1,11 @@
 /* ================= trò 8: đĩa sen, bốn cánh hai mặt, chú ếch nhún trên lá ================= */
-await document.fonts.load('800 80px "Baloo 2"', 'ChẵnLẻLàngSen1234').catch(() => {});
-const TEN = ['Chẵn', 'Lẻ'], cham = (p, m) => `<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18.5" fill="#fff"/>${p.map(([x, y]) => `<path d="M${x} ${y - 8}q7 6.5 0 15q-7-8.5 0-15z" fill="${m}"/>`).join('')}</svg>`; // cánh đi thành cặp là chẵn, dư một cánh là lẻ
+await document.fonts.load('800 80px "Baloo 2"', 'ChẵnLẻĐỏTrắngLàngSen1234').catch(() => {});
+/* phương án 2 để so sánh (thêm ?ban=2 vào địa chỉ): năm cánh, đoán màu nào nhiều hơn */
+const B2 = new URLSearchParams(location.search).get('ban') === '2', SO = B2 ? 5 : 4, IDX = Array.from({ length: SO }, (_, i) => i), GOC = Math.PI * 2 / SO;
+const TEN = B2 ? ['Đỏ', 'Trắng'] : ['Chẵn', 'Lẻ'], KQ = f => B2 ? +(f.reduce((a, b) => a + b, 0) < 3) : f.reduce((a, b) => a + b, 0) % 2, cham = (p, m) => `<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18.5" fill="#fff"/>${p.map(([x, y]) => `<path d="M${x} ${y - 8}q7 6.5 0 15q-7-8.5 0-15z" fill="${m}"/>`).join('')}</svg>`; // cánh đi thành cặp là chẵn, dư một cánh là lẻ
 const ICON = [cham([[12.5, 20], [27.5, 20]], '#e0356f'), cham([[11, 24], [20, 16], [29, 24]], '#e98a00')];
-const INFO = [{ name: 'Chẵn', icon: ICON[0], css: '--k:#e0457f;--d:#a82257;--t:#fff' }, { name: 'Lẻ', icon: ICON[1], css: '--k:#f0940f;--d:#a86100;--t:#fff' }];
+if (B2) { const canh = (m, v) => `<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18.5" fill="#fff"/><path d="M20 6q15 15 0 28q-15-13 0-28z" fill="${m}" stroke="${v}" stroke-width="2.5"/></svg>`; ICON[0] = canh('#e23b32', '#a3201b'); ICON[1] = canh('#fff8ec', '#7d8bb0') }
+const INFO = B2 ? [{ name: 'Đỏ', icon: ICON[0], css: '--k:#e2483d;--d:#a82a22;--t:#fff' }, { name: 'Trắng', icon: ICON[1], css: '--k:#fff;--d:#8a97bb;--t:#2d3368' }] : [{ name: 'Chẵn', icon: ICON[0], css: '--k:#e0457f;--d:#a82257;--t:#fff' }, { name: 'Lẻ', icon: ICON[1], css: '--k:#f0940f;--d:#a86100;--t:#fff' }];
 const DIA = new V3(0, 0, 1.0), HOA = [-1, 1].map(s => new V3(s * 1.86, 1.0, .72)), ECH = new V3(-.92, .03, -.42), MAT = .53;
 matNuoc(50, 22, 0, -.6).position.y = -.30;
 { const t = plate('Làng Sen', 760, 190, (x, n) => { x.font = '800 150px "Baloo 2"'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#ffd35c'; x.fillText(n, 380, 108) }), p = new THREE.Mesh(new THREE.PlaneGeometry(1.7, .425), new THREE.MeshStandardMaterial({ map: t, transparent: true, roughness: .5 })); p.position.set(0, 2.35, -9.08); scene.add(p) }
@@ -13,20 +16,21 @@ const hoa = ['h', 'v'].map((c, i) => {
   const l = new THREE.Mesh(new THREE.PlaneGeometry(.80, .40), new THREE.MeshStandardMaterial({ map: plate(TEN[i], 512, 256, (x, n) => { x.fillStyle = '#fffdf4'; x.beginPath(); x.roundRect(14, 24, 484, 208, 96); x.fill(); x.lineWidth = 14; x.strokeStyle = ['#a82257', '#a86100'][i]; x.stroke(); x.font = '800 168px "Baloo 2"'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = ['#c22a63', '#b96800'][i]; x.fillText(n, 256, 142) }), transparent: true, roughness: .6 }));
   l.position.set(HOA[i].x, .35, HOA[i].z + .60); l.rotation.x = -.08; scene.add(l); return { g, ps, i, k: .3, to: .3, over: 0, pop: -9, label: l };
 }); G.nhuy.visible = false;
+if (B2) hoa.forEach((f, i) => f.ps.forEach(p => p.o.traverse(m => { if (m.isMesh) { m.material = m.material.clone(); m.material.vertexColors = false; m.material.map = null; m.material.color.set(i ? 0xfff6ea : 0xe5382f) } })));
 /* bốn cánh để đếm */
-const petals = [0, 1, 2, 3].map(i => { const o = G.canhsen.clone(); scene.add(o); return { o, i, up: 0, face: i % 2, spin: 0, pop: -9, from: new V3(), q: new THREE.Quaternion() } }); G.canhsen.visible = false;
-const nam = [0, 1, 2, 3].map(i => new V3(DIA.x + Math.sin(i * 1.571 + .5) * .44, MAT + .05, DIA.z + Math.cos(i * 1.571 + .5) * .44)), QT = new THREE.Quaternion(), QS = new THREE.Quaternion(), EU = new THREE.Euler();
+const petals = IDX.map(i => { const o = G.canhsen.clone(); scene.add(o); return { o, i, up: 0, face: i % 2, spin: 0, pop: -9, from: new V3(), q: new THREE.Quaternion() } }); G.canhsen.visible = false;
+const nam = IDX.map(i => new V3(DIA.x + Math.sin(i * GOC + .5) * .44, MAT + .05, DIA.z + Math.cos(i * GOC + .5) * .44)), QT = new THREE.Quaternion(), QS = new THREE.Quaternion(), EU = new THREE.Euler();
 const leaf = { o: G.sen, y: 3.6, to: 3.6 }, frog = { o: G.ech, mat: G.ech_mat, from: ECH.clone(), to: ECH.clone(), t0: -9, d: .5, h: 1, sq: 0, blink: 1, ry: .22, hop: -9, vui: -9 }; let rung = -9;
 scene.add(leaf.o, frog.o, G.la_ech); G.la_ech.position.set(ECH.x, .02, ECH.z); G.la_ech.scale.setScalar(1.15);
 hero.scale.setScalar(.88);
 const jump = (to, d, h) => { frog.from.copy(frog.o.position); frog.to.copy(to); frog.t0 = now; frog.d = d; frog.h = h };
 function petalsTick(dt) {
   petals.forEach(p => {
-    const t = now - p.up, n = nam[p.i], shut = !p.show; let k = p.show ? clamp((t - p.i * .07) / .62) : 1 - clamp((t - p.i * .03) / .35); k = k * k * (3 - 2 * k); const R = canvas.clientWidth / canvas.clientHeight < .8 ? .54 : .62;
-    low.set((p.i - 1.5) * R, 1.20 + (calm ? 0 : Math.sin(now * 2 + p.i) * .02), 1.75); p.o.position.lerpVectors(n, low, k); p.o.position.y += Math.sin(Math.PI * k) * .75 * (calm ? .2 : 1);
-    QT.setFromEuler(EU.set(p.face ? -Math.PI / 2 : Math.PI / 2, 0, 0)); QT.premultiply(QS.setFromAxisAngle(UP, p.i * 1.571 + .5)); // nằm trên đĩa
+    const t = now - p.up, n = nam[p.i], shut = !p.show; let k = p.show ? clamp((t - p.i * .07) / .62) : 1 - clamp((t - p.i * .03) / .35); k = k * k * (3 - 2 * k); const R = canvas.clientWidth / canvas.clientHeight < .8 ? .54 : .62, X = B2 ? .80 : 1;
+    low.set((p.i - (SO - 1) / 2) * R * X, 1.20 + (calm ? 0 : Math.sin(now * 2 + p.i) * .02), 1.75); p.o.position.lerpVectors(n, low, k); p.o.position.y += Math.sin(Math.PI * k) * .75 * (calm ? .2 : 1);
+    QT.setFromEuler(EU.set(p.face ? -Math.PI / 2 : Math.PI / 2, 0, 0)); QT.premultiply(QS.setFromAxisAngle(UP, p.i * GOC + .5)); // nằm trên đĩa
     QS.setFromEuler(EU.set(-.1, p.face ? 0 : Math.PI, 0)); p.o.quaternion.slerpQuaternions(QT, QS, k); if (!calm && k > 0 && k < 1 && p.show) p.o.quaternion.multiply(QS.setFromAxisAngle(UP, (1 - k) * Math.PI * 6));
-    const e = clamp((now - p.pop) / .36), sc = 1 + Math.sin(Math.PI * e) * .30; p.o.scale.setScalar((.94 + k * (R < .6 ? .06 : .16)) * sc); p.o.visible = leaf.y > .75 || p.show;
+    const e = clamp((now - p.pop) / .36), sc = 1 + Math.sin(Math.PI * e) * .30; p.o.scale.setScalar((.94 + k * (R < .6 ? .06 : .16)) * (1 - k * (1 - X)) * sc); p.o.visible = leaf.y > .75 || p.show;
   });
 }
 function frogTick(dt) {
@@ -54,15 +58,15 @@ function shoot() {
 
 /* ================= luật ================= */
 let guess = -1, faces = [1, 0, 1, 0], side = -1, tally = [0, 0];
-const flip = () => [0, 1, 2, 3].map(() => +(Math.random() < .5));
+const flip = () => IDX.map(() => +(Math.random() < .5));
 function draw(pop) {
   $('leftText').textContent = turn >= TURNS ? 'Xong 10 lượt' : `Lượt ${Math.min(TURNS, turn + (phase === 'show' ? 0 : 1))} / ${TURNS}`; $('mine').innerHTML = `Đoán đúng <b style="--k:#c8372d">${right}</b>`;
-  drawMoc(pop); drawSo(INFO, tally, 'Số cánh đỏ');
-  $('act').innerHTML = phase === 'ready' ? `<div class="opts">${INFO.map((r, i) => `<button data-chan="${i}" style="${r.css}">${r.icon}${r.name}</button>`).join('')}</div>` : phase === 'roll' ? `Em đoán số ${TEN[guess].toLowerCase()}…` : '';
+  drawMoc(pop); drawSo(INFO, tally, B2 ? 'Nhiều hơn' : 'Số cánh đỏ');
+  $('act').innerHTML = phase === 'ready' ? `<div class="opts">${INFO.map((r, i) => `<button data-chan="${i}" style="${r.css}">${r.icon}${r.name}</button>`).join('')}</div>` : phase === 'roll' ? (B2 ? `Em đoán ${TEN[guess].toLowerCase()} nhiều hơn…` : `Em đoán số ${TEN[guess].toLowerCase()}…`) : '';
 }
 const lay = f => petals.forEach((p, i) => { p.face = f[i]; p.show = false; p.up = -9 }), dat = () => petals.forEach(p => { p.show = false; p.up = now });
 function nghi() { leaf.to = 3.6; hoa.forEach(f => { f.to = .3; f.over = 0 }) }
-function reset() { newGame(); tally = [0, 0]; guess = -1; nghi(); leaf.y = 3.6; lay([1, 0, 1, 0]); frog.o.position.copy(ECH); frog.from.copy(ECH); frog.to.copy(ECH); frog.t0 = -9; phase = 'ready'; draw(); reframe(true); say('Số cánh đỏ sẽ chẵn hay lẻ? Em chọn một bông sen nhé!', 4600) }
+function reset() { newGame(); tally = [0, 0]; guess = -1; nghi(); leaf.y = 3.6; lay([1, 0, 1, 0, 1]); frog.o.position.copy(ECH); frog.from.copy(ECH); frog.to.copy(ECH); frog.t0 = -9; phase = 'ready'; draw(); reframe(true); say(B2 ? 'Cánh đỏ hay cánh trắng sẽ nhiều hơn? Em chọn một bông sen nhé!' : 'Số cánh đỏ sẽ chẵn hay lẻ? Em chọn một bông sen nhé!', 4600) }
 /* che lá, ếch nhún ba nhịp, giở lá ra; done chạy khi bốn cánh đã bay lên */
 function lac(f, done) {
   leaf.y = Math.min(leaf.y, 3.2); leaf.to = MAT + .56; at(.30, () => jump(new V3(DIA.x, MAT + .58, DIA.z), .42, .9));
@@ -70,21 +74,21 @@ function lac(f, done) {
   at(1.86, () => jump(ECH, .46, .9)); at(2.05, () => { leaf.to = 3.6 }); at(2.28, () => { petals.forEach(p => { p.show = true; p.up = now }); sparkle(low.set(DIA.x, MAT + .3, DIA.z).clone(), 14, '#ffd23a', 2.6) }); at(3.2, done);
 }
 function choose(k) {
-  if (phase !== 'ready') return; guess = k; phase = 'roll'; hush(); faces = flip(); if (force && Math.random() < .85 && faces.reduce((a, b) => a + b) % 2 !== k) faces[Math.floor(Math.random() * 4)] ^= 1;
+  if (phase !== 'ready') return; guess = k; phase = 'roll'; hush(); faces = flip(); if (force && Math.random() < .85 && KQ(faces) !== k) { if (B2) faces = faces.map(v => 1 - v); else faces[Math.floor(Math.random() * 4)] ^= 1 }
   draw(); const f = hoa[k]; f.to = 1; f.pop = now; hoa[1 - k].to = .12; sparkle(f.g.position.clone(), 16, ['#ff8db5', '#ffd84a'][k], 2.4); lac(faces, dem);
 }
 function dem() { // đếm từng cánh đỏ
   const do_ = petals.filter(p => p.face); if (!do_.length) sum('Không có cánh đỏ: <b>0</b>'); do_.forEach((p, i) => at(i * .30, () => { p.pop = now; sum(`Cánh đỏ: <b>${i + 1}</b>`); sparkle(p.o.position.clone(), 5, '#ff8a6a', 1.6) })); at(Math.max(.5, do_.length * .30 + .25), () => reveal(do_.length));
 }
 function reveal(n) {
-  side = n % 2; const ok = side === guess, m = ghi(side, ok), cho = canvas.clientHeight < 300 ? .8 : 0, reo = t => cho ? at(cho, () => { sum(''); shout(t) }) : shout(t); // khung thấp: đọc kết quả xong mới tới lời khen, khỏi đè nhau
-  tally[side]++; phase = 'show'; draw(m); sum(`${n} cánh đỏ, số <b>${TEN[side].toLowerCase()}</b>`, ok ? 'ok' : ''); hoa[side].to = 1; hoa[side].pop = now; if (!ok) hoa[guess].to = .2;
+  side = KQ(faces); const ok = side === guess, m = ghi(side, ok), cho = canvas.clientHeight < 300 ? .8 : 0, reo = t => cho ? at(cho, () => { sum(''); shout(t) }) : shout(t); // khung thấp: đọc kết quả xong mới tới lời khen, khỏi đè nhau
+  tally[side]++; phase = 'show'; draw(m); sum(B2 ? `${n} đỏ, ${5 - n} trắng: <b>${TEN[side].toLowerCase()}</b> nhiều hơn` : `${n} cánh đỏ, số <b>${TEN[side].toLowerCase()}</b>`, ok ? 'ok' : ''); hoa[side].to = 1; hoa[side].pop = now; if (!ok) hoa[guess].to = .2;
   if (ok) { glowTo = 1.5; act('Cheer', 1.8); frog.vui = now; sparkle(hoa[side].g.position.clone(), 20, '#ffd23a', 2.8); if (m) { boom(); medalN = 1; medalAt = now + .1; medalFrom.copy(hoa[side].g.position); medalTo.set(0, 2.05, 1.9); reo('Thêm 1 huy chương!') } else reo('Đoán đúng rồi!') }
   at(m ? 2.5 + cho * .5 : ok ? 1.6 + cho * .6 : 1.45, () => { sum(''); $('shout').classList.remove('on'); dat(); nghi(); at(.42, () => { if (turn < TURNS) { phase = 'ready'; draw() } else ket() }) });
 }
 function ket() {
   phase = 'end'; draw(); say(won ? `Em đoán đúng ${right} lần, được ${won} huy chương!` : `Em đoán đúng ${right} lần. Lần sau chơi tiếp nhé!`);
-  hoiCuoi(INFO, tally, 'Chẵn hay lẻ ra nhiều lần hơn?', k => { boom(); act('Cheer', 3); frog.vui = now; say(k < 0 ? 'Đúng rồi! Chẵn và lẻ cùng ra 5 lần.' : `Đúng rồi! ${TEN[k]} ra nhiều hơn ${tally[k] - tally[1 - k]} lần.`); $('act').innerHTML = `Chẵn ${tally[0]} + lẻ ${tally[1]} = 10 lần` });
+  hoiCuoi(INFO, tally, B2 ? 'Màu nào thắng nhiều lần hơn?' : 'Chẵn hay lẻ ra nhiều lần hơn?', k => { boom(); act('Cheer', 3); frog.vui = now; say(k < 0 ? `Đúng rồi! ${TEN[0]} và ${TEN[1].toLowerCase()} cùng ra 5 lần.` : `Đúng rồi! ${TEN[k]} ra nhiều hơn ${tally[k] - tally[1 - k]} lần.`); $('act').innerHTML = `${TEN[0]} ${tally[0]} + ${TEN[1].toLowerCase()} ${tally[1]} = 10 lần` });
 }
 $('play').addEventListener('click', e => { const b = e.target.closest('[data-chan]'); if (b) choose(+b.dataset.chan) });
 const glow = i => hoa.forEach((f, k) => { f.over = +(k === i) });
@@ -95,9 +99,10 @@ canvas.addEventListener('click', e => { const i = phase === 'ready' ? over(e) : 
 
 /* ---------- poster: ếch nhún trên lá, bốn cánh bay lên xếp hàng ---------- */
 function posterLoop() {
-  const P = [[1, 0, 1, 0], [1, 1, 0, 1], [1, 1, 1, 1]]; let i = 0; reframe(true); act('Wave', 2); nghi(); leaf.y = 3.6; lay(P[2]); frog.o.position.copy(ECH); frog.from.copy(ECH); frog.to.copy(ECH); frog.t0 = -9;
-  const go = () => { const f = P[i++ % 3], n = f.reduce((a, b) => a + b) % 2; lac(f, () => { petals.filter(p => p.face).forEach((p, k) => at(k * .2, () => { p.pop = now })); hoa[n].to = 1; hoa[n].pop = now; glowTo = 1.5; act('Cheer', 2); frog.vui = now; boom(); at(2.6, () => { dat(); nghi(); at(1, go) }) }) }; at(1, go);
+  const P = B2 ? [[1, 0, 1, 0, 1], [0, 0, 1, 0, 1], [1, 1, 1, 0, 1]] : [[1, 0, 1, 0], [1, 1, 0, 1], [1, 1, 1, 1]]; let i = 0; reframe(true); act('Wave', 2); nghi(); leaf.y = 3.6; lay(P[2]); frog.o.position.copy(ECH); frog.from.copy(ECH); frog.to.copy(ECH); frog.t0 = -9;
+  const go = () => { const f = P[i++ % 3], n = KQ(f); lac(f, () => { petals.filter(p => p.face).forEach((p, k) => at(k * .2, () => { p.pop = now })); hoa[n].to = 1; hoa[n].pop = now; glowTo = 1.5; act('Cheer', 2); frog.vui = now; boom(); at(2.6, () => { dat(); nghi(); at(1, go) }) }) }; at(1, go);
 }
 Object.assign(calls, { frame: () => reframe(true), shoot, tick, poster: posterLoop, reset, clear() { nghi(); $('act').onclick = null; document.body.classList.remove('quiz') } });
+if (B2) document.querySelector('#poster p').textContent = 'Chú ếch lắc năm cánh sen. Đoán cánh đỏ hay cánh trắng nhiều hơn, đúng 2, 4 và 8 lần là có huy chương!';
 document.body.classList.add('khu2'); start();
 window.dbg = { set speed(v) { speed = v }, choose, petals, frog, leaf, get s() { return { phase, turn, right, won, tally: [...tally], guess, faces } } };

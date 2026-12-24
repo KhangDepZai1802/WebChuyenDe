@@ -2,6 +2,8 @@
 
 **Trạng thái: bản nháp 25/12/2026, chờ bạn duyệt.** Bản chơi thử: `design/tro-10-luan-luu/xem-tro-10.html`. Chỗ ghi **(bạn chốt)** là ý của bạn, **(đề xuất)** là mình nghĩ thêm.
 
+**Có hai độ khó để bạn chọn** ở trang duyệt. Bản dễ: gấu trúc chặn 1 trong 3 quả, khoảng 56 trên 100 ván đủ 3 huy chương. Bản khó (`?ban=2`): chặn một nửa số quả, khoảng 17 trên 100 ván đủ 3 huy chương. **(đề xuất)**
+
 ## Em học được gì
 Mỗi cú sút có hai kết quả: vào lưới hoặc bị chặn. Sau 10 cú, em so hai số trong bảng xem kết quả nào xảy ra nhiều hơn. **(đề xuất)**
 
