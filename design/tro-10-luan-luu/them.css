@@ -1,0 +1,6 @@
+
+  /* ---------- riêng trò 10 ---------- */
+  #view { touch-action: manipulation }
+  .huong { display: flex; gap: 10px; justify-content: center; flex-wrap: nowrap } .huong .btn { min-width: 122px; padding-inline: 14px; gap: 6px; display: inline-flex; align-items: center; justify-content: center } .huong svg { width: 24px; height: 24px; flex: none } .tinh { font-weight: 800; font-size: 1.05rem; line-height: 1.25; text-wrap: balance }
+  @media (max-width: 480px), (max-height: 600px) and (max-width: 1100px) { .huong { gap: 6px } .huong .btn { min-width: 0; padding-inline: 9px 11px; gap: 3px; font-size: 1.05rem } .huong svg { width: 20px; height: 20px } }
+  @media (max-width: 340px) { .huong .btn { padding-inline: 5px 7px } }

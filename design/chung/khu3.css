@@ -31,3 +31,5 @@
   @media (max-height: 400px) and (min-aspect-ratio: 1/1) { .khu3 .board[data-rows='6'] { --row: 38px; --chip: 32px } .khu3 .board[data-rows='6'] .marks { height: 26px } .khu3 .left { min-height: 40px } }
   @media (min-aspect-ratio: 1/1) and (max-height: 599px) and (max-width: 760px) { body.khu3.six[data-view=play] #app { grid-template-columns: minmax(0, .72fr) minmax(0, 1fr) auto } }
   @media (min-aspect-ratio: 1/1) and (min-height: 600px) and (max-height: 660px) { .khu3 .board[data-rows='6'] { --row: 35px; --chip: 30px } .khu3 .board[data-rows='6'] .marks { height: 26px } .khu3 .board th { padding: 1px 6px } }
+  @media (min-aspect-ratio: 1/1) and (min-height: 600px) { .khu3 .board[data-rows='2'] { --row: 86px; --chip: 58px } .khu3 .board[data-rows='2'] .marks { height: 52px } .khu3 .board[data-rows='2'] output { font-size: 2.1rem } .khu3 .board[data-rows='4'] { --row: 60px; --chip: 48px } .khu3 .board[data-rows='4'] .marks { height: 40px } .khu3 .board[data-rows='4'] output { font-size: 1.7rem } }
+  @media (max-width: 380px) { .khu3 .opts { gap: 6px; flex-wrap: nowrap } .khu3 .opts button { padding-inline: 10px; font-size: .95rem; min-width: 0 } }
