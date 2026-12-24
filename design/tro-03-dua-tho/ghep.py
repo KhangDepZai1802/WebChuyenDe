@@ -22,6 +22,7 @@ sub("Quay 10 lượt. Kim chỉ vào cỏ bốn lá là em có huy chương!", "
 sub("Vòng quay 3D trong lớp học", "Đường đua thỏ 3D trong lớp học")
 sub('<p id="say" role="status">', '<p id="sum" hidden></p><p id="say" role="status">')
 sub("Trúng huy chương!</p>", "</p>")
+sub('<section id="play">', '<div id="wipe"></div>\n  <section id="play">')
 sub('<div class="dots" id="dots"></div>', '<div id="mine"></div>')
 a, z = s.index("<table>"), s.index("</table>") + 8
 s = s[:a] + '<div class="tab"><div id="pick"></div><table class="board" id="board" data-rows="2"><thead><tr><th>Tổng</th><th>Vạch đếm</th><th>Số lần</th></tr></thead><tbody id="rows"></tbody></table></div>' + s[z:]

@@ -1,7 +1,7 @@
 # Đường đua thỏ và góc tủ đồ của lớp học cho trò 3. Chạy: blender -b --python-exit-code 1 -P build.py -- <file .glb>
 # Bộ công cụ và bảng màu lấy từ bản đồ; huy chương, pháo giấy lấy lại từ trò 1.
 # Nút để web điều khiển: duong (đường đua, chạy theo +X, có ruy là dải băng đích), khay (khay xí ngầu), xi (một xí ngầu, cạnh 1),
-# tho_a (đỏ, chẵn) và tho_b (bạc, lẻ), mỗi thỏ có _tay_l/_tay_r, _chan_l/_chan_r, _tai_l/_tai_r; medal, cannon_l / cannon_r, bulb_a / bulb_b.
+# tho_a (đỏ, chẵn) và tho_b (bạc, lẻ), dựng ở tho.py: _dau, _mat, _tai_l/r, _tay_l/r, _chan_l/r, tho_b thêm _kinh; medal, cannon_l / cannon_r, bulb_a / bulb_b.
 # Thỏ, khay, xí ngầu dựng ở xa rồi web đặt vào chỗ, để bóng khe không dính sang nhau. Thỏ nhìn về -Y.
 import os
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -216,58 +216,7 @@ for n, u, w, nn in ((1, (1, 0, 0), (0, 1, 0), (0, 0, 1)), (6, (1, 0, 0), (0, -1,
 
 
 # ================= hai con thỏ siêu tốc =================
-def tho(nm, o, suit, trim, fur, kinh):
-    o = V(*o)
-    node(nm, tuple(o), "goc")
+exec(open(os.path.join(HERE, "tho.py"), encoding="utf-8").read())
 
-    def than(p):
-        p = p - o
-        m = mir(p)
-        d = ell(p, (0, .01, .34), (.180, .155, .205))
-        d = smin(d, ell(p, (0, -.01, .74), (.285, .250, .245)), .07)
-        d = smin(d, ell(m, (.125, -.14, .665), (.125, .10, .095)), .06)
-        d = smin(d, ell(p, (0, -.225, .665), (.085, .055, .058)), .04)
-        return smin(d, ell(p, (0, .19, .27), (.085, .08, .085)), .02)
-
-    def mau(p):
-        p = p - o
-        m = mir(p)
-        c = np.tile(suit, (len(p), 1))
-        c = mix(c, fur, ss(.012, -.008, ell(m, (.075, -.24, .705), (.155, .17, .150))))
-        c = mix(c, C("FFA9B4"), .75 * ss(.02, -.03, ell(m, (.19, -.21, .640), (.055, .08, .040))))
-        c = mix(c, WHT, ss(.10, .09, np.linalg.norm(p - V(0, .20, .27), axis=1)))
-        return mix(c, trim, ss(.026, .018, np.abs(p[:, 2] - .262)) * (p[:, 1] < .13))
-    sculpt(than, o - V(.36, .36, -.10), o + V(.36, .34, 1.06), .0165, 3600, mau)
-    eyes(o + V(0, -.236, .755), .098, .044)
-    ball(o + V(0, -.282, .690), (.032, .022, .022), C("FF7F96"), "Shiny", 8)
-    tube([o + V(-.045, -.272, .640), o + V(-.022, -.283, .624), o + V(0, -.284, .640), o + V(.022, -.283, .624), o + V(.045, -.272, .640)], .0085, C("8A3B4A"), m=6, sub=3)
-    tia = [(.03, .125), (-.075, -.012), (-.008, -.012), (-.04, -.125), (.075, .026), (.012, .026)]
-    slab(tia, o + V(0, -.152, .385), .035, trim, "Shiny", rot(-6, 0, 0))
-    for s in (-1, 1):  # tia chớp hai bên tai mũ
-        slab([(x * .8 * s, z * .9) for x, z in tia][::s], o + V(s * .285, .02, .78), .03, trim, "Shiny", rot(0, 0, s * 78))
-    if kinh:
-        tube([o + V(.285 * sin(a), -.245 * cos(a) + .015, .945 + .015 * cos(a)) for a in np.linspace(-1.5, 1.5, 9)], .022, C("44506E"), m=8, sub=2)
-        for s in (-1, 1):
-            R = rot(0, 0, s * 20) @ rot(42, 0, 0)
-            ring(o + V(s * .092, -.185, .968), .070, .020, C("44506E"), "Shiny", R, 22, 8)
-            ball(o + V(s * .092, -.185, .968), (.068, .068, .026), C("62DCFF"), "Shiny", 12, R)
-    for s, k in ((-1, "l"), (1, "r")):
-        b = o + V(s * .105, .0, .93)
-        node(f"{nm}_tai_{k}", tuple(b), nm)
-        sculpt(lambda p: chain(p - o, [(s * .10, .0, .90), (s * .145, .03, 1.16), (s * .185, .06, 1.40)], [.062, .088, .040], .03), b - V(.14, .13, .12), b + V(.22, .20, .56), .016, 700,
-               lambda p: mix(np.tile(suit, (len(p), 1)), C("FFB7C4"), ss(.055, .04, np.abs((p - o)[:, 0] - s * (.10 + .175 * ((p - o)[:, 2] - .90)))) * ((p - o)[:, 1] < .0 + .12 * ((p - o)[:, 2] - .90)) * ((p - o)[:, 2] > 1.0)))
-        b = o + V(s * .150, .0, .455)
-        node(f"{nm}_tay_{k}", tuple(b), nm)
-        sculpt(lambda p: smin(chain(p - o, [(s * .145, .0, .45), (s * .235, -.03, .36), (s * .270, -.10, .305)], [.052, .047, .044], .03), ell(p, o + V(s * .275, -.125, .300), (.066, .070, .064)), .012),
-               b - V(.24, .24, .26), b + V(.24, .12, .10), .016, 600, lambda p: mix(np.tile(suit, (len(p), 1)), trim, ss(.095, .085, np.linalg.norm(p - o - V(s * .275, -.125, .300), axis=1))))
-        b = o + V(s * .090, .0, .225)
-        node(f"{nm}_chan_{k}", tuple(b), nm)
-        sculpt(lambda p: smin(chain(p - o, [(s * .088, .01, .235), (s * .10, .02, .15), (s * .10, .01, .085)], [.078, .070, .066], .03), ell(p, o + V(s * .105, -.055, .062), (.082, .140, .060)), .03),
-               b - V(.14, .24, .24), b + V(.14, .15, .13), .016, 700, lambda p: mix(np.tile(suit, (len(p), 1)), trim, ss(.150, .140, (p - o)[:, 2])))
-
-
-tho("tho_a", (-20, 0, 0), C("EC2F3E"), C("FFD02E"), C("FFE9D6"), False)
-tho("tho_b", (-24, 0, 0), C("B4C6DC"), C("2F6FE0"), C("FFF6EC"), True)
-
-
-exec(SRC[SRC.index("# ================= bóng khe"):])
+# mỗi thỏ tính bóng khe chung cả người, để cằm và tóc đổ bóng mềm xuống
+exec(SRC[SRC.index("# ================= bóng khe"):].replace('n.split("_")[0] if n[0] == "S" else n', 'n[:5] if n[:4] == "tho_" else n'))

@@ -8,7 +8,7 @@
 Cộng hai số nhỏ, nhận ra số chẵn và số lẻ, rồi kiểm đếm số lần mỗi loại ra. Hai thỏ có cơ hội như nhau: hai xí ngầu có 36 cách ra, 18 cách cho tổng chẵn và 18 cách cho tổng lẻ. Vì vậy đoán thỏ nào cũng công bằng.
 
 ## Luật
-- Hai con thỏ siêu tốc: **Thỏ Chẵn** mặc đồ đỏ có tia chớp vàng, **Thỏ Lẻ** mặc đồ bạc có tia chớp xanh và kính bay. **(bạn chốt hai kiểu trang phục; đề xuất: đỏ là chẵn, bạc là lẻ, không dùng biểu tượng của phim)**
+- Hai con thỏ siêu tốc: **Thỏ Chẵn** theo kiểu The Flash: mũ trùm đỏ, tia chớp vàng hai bên tai, thắt lưng và vòng tay zíc zắc, bốt vàng, huy hiệu trắng hình đầu thỏ. **Thỏ Lẻ** theo kiểu Quicksilver: tóc bạc hất ngang, kính bơi, tai nghe, áo khoác da bạc, áo thun tối, giày bạc dây xanh. **(bạn chốt hai kiểu trang phục; đề xuất: đỏ là chẵn, bạc là lẻ, huy hiệu là hình riêng, không chép biểu tượng của phim)**
 - Trước khi đua, em đoán thỏ nào thắng. Đoán xong không đổi được. **(bạn chốt phần đoán)**
 - Em chạm vào hai xí ngầu, xí ngầu tung lên rồi rớt xuống. **(bạn chốt)**
 - Tổng chẵn thì Thỏ Chẵn tiến 1 bước, tổng lẻ thì Thỏ Lẻ tiến 1 bước. **(bạn chốt)**
@@ -33,7 +33,12 @@ Có thỏ thắng thì em đếm vạch và điền số lần như trò 1 và 2
 Vẫn trong phòng học của khu 1, lần này là **góc tủ đồ và cửa lớp**: tủ nhiều ngăn đủ màu, cúp vàng, vịt, rô bốt và gấu bông ngồi xem, cặp treo trên giá, thước đo chiều cao hình hươu. Đường đua đỏ viền gạch đồ chơi, mỗi ô có số từ 1 tới 5, cổng đích cờ ca rô có bóng đèn và dải băng. Xí ngầu to, chấm 1 và 4 màu đỏ. Bảng vở ô ly và tên trò giống trò 1 và 2.
 
 ## Bố cục
-Laptop: đường đua bên trái, bảng bên phải. Điện thoại dọc: đường đua trên, bảng dưới, bản đồ nhỏ ở góc. Điện thoại ngang: như laptop, thu gọn. Lúc đoán, chỗ của bảng là hai thẻ có hình hai thỏ; chạm thẳng vào thỏ trên đường đua cũng được. Thỏ em chọn có ngôi sao trên bảng tên.
+Laptop: đường đua bên trái, bảng bên phải. Điện thoại dọc: đường đua trên, bảng dưới, bản đồ nhỏ ở góc. Điện thoại ngang: như laptop, thu gọn. Thỏ em chọn có ngôi sao trên bảng tên.
+
+## Màn chọn thỏ (làm lại theo góp ý của bạn)
+Không còn ảnh thỏ nhỏ trong nút. Cả màn chơi thành **sân khấu đối đầu**: hai thỏ 3D thật đứng to trên hai bục, nền đỏ và xanh ngăn nhau bằng tia sét. Thỏ Chẵn chạy tại chỗ, Thỏ Lẻ nhún theo nhạc; rê chuột vào con nào thì con đó lớn lên và toé điện. Chạm vào thỏ hoặc vào tên đều được.
+
+Chọn xong: con đó nhún, bật lên xoay một vòng, đáp xuống cùng tia sét, vòng sáng lan ra, giơ tay chào; nửa nền của nó tràn ra gần hết màn, hiện tên thật lớn. Con kia lùi lại vỗ tay cổ vũ. Khoảng 2,5 giây sau một vệt sáng quét ngang và vào đường đua.
 
 ## Poster
 Xí ngầu tung lên, hai thỏ rượt nhau, một con băng qua dải băng đích, pháo giấy nổ và 3 huy chương bay ra. Hai thỏ thay nhau thắng. Lặp lại khoảng 10 giây một lần.
@@ -41,10 +46,11 @@ Xí ngầu tung lên, hai thỏ rượt nhau, một con băng qua dải băng đ
 ## Hiệu ứng
 | Lúc | Hiệu ứng |
 |---|---|
-| Đang đoán | Hai thỏ thay nhau nhảy lên mời em chọn |
 | Chờ tung | Xí ngầu nhún, thỏ thở, thỉnh thoảng vẫy tai |
 | Tung | Xí ngầu xoay, rớt, nảy; đèn cổng đích chạy nhanh |
-| Thỏ tiến | Người chúi tới trước, tai bay ra sau, vệt tia chớp |
+| Thỏ Chẵn tiến | Khom người lấy đà, run lên, tia điện vàng quấn quanh; vụt đi để lại 8 tia sét gãy khúc và bóng mờ đỏ; phanh lại toé sét quanh chân |
+| Thỏ Lẻ tiến | Kéo kính xuống mắt; lướt đi thành nhiều bóng bạc, dải sáng bạc xanh lượn mượt, giọt nước đứng yên giữa không trung rồi mới rơi |
+| Cả hai lúc chạy | Cảnh hơi tối lại cho tia điện nổi lên, máy quay phóng vào con đang chạy |
 | Về đích | Dải băng bung, thỏ thắng nhảy giơ hai tay, thỏ kia vẫy chúc mừng, pháo giấy, chữ "Thỏ Chẵn vô địch!" |
 | Đoán đúng | Thêm chữ "Đoán đúng rồi!" và 3 huy chương xoay bay ra |
 
