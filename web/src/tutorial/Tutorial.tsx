@@ -10,7 +10,7 @@ import css from './tutorial.module.css'
 
 type Props = { stage: Stage; steps: TutorialStep[]; mode: 'spotlight' | 'coach'; canSkip?: boolean; /** Lối ra ở góc, vì các nút khác đang bị chặn. */ exit?: React.ReactNode; onDone?(): void }
 
-const PAD = 10, HAND = 62, IDLE_MS = 6000
+const PAD = 10, HAND = 62, IDLE_MS = 6000, LOST_MS = 4000
 
 /** Hướng dẫn của Tí Nghé. Muốn chạy lại từ đầu thì đổi `key`. */
 export function Tutorial(props: Props) {
@@ -68,6 +68,15 @@ function Spotlight({ stage, steps, engine, step, canSkip, exit }: Props & { engi
   const [spot, setSpot] = useState<Spot | null>(null)
   const root = useRef<HTMLDivElement>(null), block = useRef<HTMLDivElement>(null), nextButton = useRef<HTMLButtonElement>(null)
 
+  // Chỗ cần bấm mãi không hiện ra (mạng yếu, 3D hỏng): cho em đường đi tiếp thay vì kẹt lại.
+  const missing = waiting && !rect, [lostStep, setLostStep] = useState(-1)
+  useEffect(() => {
+    if (!missing) return
+    const t = setTimeout(() => setLostStep(step), LOST_MS)
+    return () => clearTimeout(t)
+  }, [missing, step])
+  const lost = missing && lostStep === step
+
   // Tay chỉ từ dưới lên; sát đáy màn hình thì chỉ từ trên xuống.
   const handUp = !rect || rect.y + rect.h + HAND < view.h
   const showHand = waiting && !!rect
@@ -79,7 +88,7 @@ function Spotlight({ stage, steps, engine, step, canSkip, exit }: Props & { engi
   useLayoutEffect(() => {
     const el = block.current
     if (!el || !view.w) return
-    if (now.target && !rect) return // chưa biết nút ở đâu thì đứng yên chỗ cũ
+    if (now.target && !rect && spot) return // chưa biết nút ở đâu thì đứng yên chỗ cũ
     const measure = (w: number, hero: number) => {
       el.style.width = `${w}px`
       el.style.setProperty('--hero', `${hero}px`)
@@ -137,7 +146,7 @@ function Spotlight({ stage, steps, engine, step, canSkip, exit }: Props & { engi
         </ChatBubble>
       </div>
       {exit && <div className={css.exit}>{exit}</div>}
-      {canSkip && <button className={`btn ${css.skip}`} onClick={engine.skip}>Bỏ qua</button>}
+      {(canSkip || lost) && <button className={`btn ${css.skip}`} onClick={engine.skip}>Bỏ qua</button>}
     </div>
   )
 }

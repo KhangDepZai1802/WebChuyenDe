@@ -57,7 +57,8 @@ Báo lỗi có chữ "email" thì nhắn mình: Supabase không nhận đuôi đ
 1. Tạo tài khoản ở [vercel.com](https://vercel.com) (gói Hobby).
 2. Ở thư mục `WebChuyenDe\web`, chạy `npx vercel` và trả lời các câu hỏi, để mặc định.
 3. Trên trang quản lý của dự án, vào **Settings > Environment Variables**, thêm bốn dòng giống hệt file `.env.mang`.
-4. Chạy `npx vercel --prod`. Lệnh in ra địa chỉ web.
+4. Chạy `npx vercel --prod`.
+5. Địa chỉ để phát cho lớp là địa chỉ cố định trong **Settings > Domains**, dạng `ten-du-an.vercel.app`. Đừng dùng địa chỉ dài mà lệnh in ra: nó đổi sau mỗi lần đưa lên và có thể đòi đăng nhập Vercel.
 
 Đổi bất kỳ khóa nào ở mục 3 thì phải chạy lại mục 4 mới có tác dụng.
 

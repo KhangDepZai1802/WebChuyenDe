@@ -3,7 +3,7 @@ import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import type { NewStudent } from './actions'
 import { AddStudents } from './AddStudents'
-import { EditStudent, type Student } from './EditStudent'
+import { EditStudent, type SlipChange, type Student } from './EditStudent'
 import { Slips } from './Slips'
 import teacher from '../teacher.module.css'
 import css from './accounts.module.css'
@@ -15,6 +15,16 @@ export function Accounts({ students, usernames }: { students: Student[]; usernam
   const [editing, setEditing] = useState<Student | null>(null)
   const addSlips = (list: NewStudent[]) => {
     setSlips(old => [...old.filter(o => !list.some(n => n.username === o.username)), ...list])
+    router.refresh()
+  }
+  /** Phiếu đang mở phải khớp với tài khoản vừa sửa hoặc xóa, không thì em cầm phiếu sai. */
+  const syncSlips = (username: string, change: SlipChange) => {
+    setSlips(old => {
+      if (!change) return old.filter(o => o.username !== username)
+      const { password, ...rest } = change
+      if (old.some(o => o.username === username)) return old.map(o => (o.username === username ? { ...rest, password: password ?? o.password } : o))
+      return password ? [...old, { ...rest, password }] : old
+    })
     router.refresh()
   }
 
@@ -41,7 +51,7 @@ export function Accounts({ students, usernames }: { students: Student[]; usernam
       </div>
       {editing && (
         <EditStudent key={editing.id} student={editing} onClose={() => setEditing(null)}
-          onChanged={slip => { setEditing(null); if (slip) addSlips([slip]); else router.refresh() }} />
+          onChanged={change => { setEditing(null); syncSlips(editing.username, change) }} />
       )}
     </>
   )

@@ -117,3 +117,21 @@ test('giáo viên: 11 gian mở sẵn, có nút Thống kê và Tài khoản', a
   await row(page, 9).click()
   await expect(page).toHaveURL('/gian/9')
 })
+
+test('bản đồ tải mãi chưa xong: em mới vẫn được chỉ vào gian 1 ở bảng tên', async ({ page }) => {
+  await page.route('**/models/fair.glb*', () => {}) // mạng treo, không bao giờ trả lời
+  await student(page, 0)
+  await page.getByRole('button', { name: 'Tiếp' }).click()
+  await page.getByRole('link', { name: 'Tới hội chợ' }).click()
+  await page.getByRole('button', { name: 'Tiếp' }).click()
+  await expect(page.locator('[data-ring]')).toBeVisible()
+  await row(page, 1).click()
+  await expect(page).toHaveURL('/gian/1')
+})
+
+test('trang hỏng thì báo bằng tiếng Việt, có nút thử lại', async ({ page }) => {
+  await student(page, 1)
+  await page.goto('/dev/loi')
+  await expect(page.getByText('Mình bị vấp một chút')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Thử lại' })).toBeVisible()
+})

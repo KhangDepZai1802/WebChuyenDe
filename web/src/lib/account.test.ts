@@ -38,3 +38,20 @@ test('mật khẩu gợi ý dễ đọc, đủ dài', () => {
   expect(suggestPassword(() => 0.999999)).toMatch(/^[a-z]{4,8}\d{3}$/)
   expect(new Set(Array.from({ length: 50 }, () => suggestPassword())).size).toBeGreaterThan(40)
 })
+
+test('danh sách Excel tách cột họ và tên thì ghép lại đủ tên', () => {
+  expect(parseNames('1\tNguyễn Minh\tAn\n2\tTrần Thị Bảo\tNgọc\n3\tLê Gia\tHuy')).toEqual(['Nguyễn Minh An', 'Trần Thị Bảo Ngọc', 'Lê Gia Huy'])
+  expect(parseNames('Nguyễn Văn\tNam')).toEqual(['Nguyễn Văn Nam'])
+})
+test('bỏ dòng tiêu đề, cột mã, ngày sinh, giới tính, lớp', () => {
+  expect(parseNames('STT\tHọ và tên\n1\tNguyễn Minh An')).toEqual(['Nguyễn Minh An'])
+  expect(parseNames('1\tHS001\tNguyễn Văn An\tNam\t12/03/2016\n2\tHS002\tLê Thị Bình\tNữ\t01/11/2016')).toEqual(['Nguyễn Văn An', 'Lê Thị Bình'])
+  expect(parseNames('STT\tMã HS\tHọ và đệm\tTên\tGiới tính\tLớp\n1\tA1\tNguyễn Văn\tNam\tNam\t4A\n2\tA2\tLê Thị\tBình\tNữ\t4A')).toEqual(['Nguyễn Văn Nam', 'Lê Thị Bình'])
+  expect(parseNames('Họ và tên\nTrần Bình')).toEqual(['Trần Bình'])
+})
+test('cột ghi chú giống nhau cả lớp không bị ghép vào tên', () => {
+  expect(parseNames('Nguyễn Văn An\tKinh\nLê Thị Bình\tKinh\nTrần Chi\tKinh')).toEqual(['Nguyễn Văn An', 'Lê Thị Bình', 'Trần Chi'])
+})
+test('tên một chữ và số thứ tự dính liền vẫn đọc được', () => {
+  expect(parseNames('1.An\n2 Bình\nHồ')).toEqual(['An', 'Bình', 'Hồ'])
+})

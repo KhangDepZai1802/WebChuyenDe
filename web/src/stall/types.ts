@@ -1,7 +1,7 @@
 import type { Medals } from '@/lib/progress'
 import type { TutorialApi, TutorialStep } from '@/tutorial/types'
 
-/** `stats` là bảng số liệu của lần chơi, tối đa khoảng 8.000 ký tự khi đổi ra JSON. */
+/** `stats` là bảng số liệu của lần chơi, tối đa 8.000 byte khi đổi ra JSON (chữ có dấu tốn 2 đến 3 byte); dài hơn thì bị bỏ, chỉ lưu huy chương. */
 export type GameResult = { medals: Medals; stats: Record<string, unknown> }
 export type GameProps = {
   mode: 'practice' | 'real'

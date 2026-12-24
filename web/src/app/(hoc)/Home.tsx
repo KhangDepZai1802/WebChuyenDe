@@ -4,6 +4,7 @@ import { useCallback, useState, useSyncExternalStore } from 'react'
 import { LESSON } from '@/content/lesson'
 import type { Progress } from '@/lib/progress'
 import type { User } from '@/lib/session'
+import { useFreshProgress } from '@/lib/useFreshProgress'
 import { markTutorialSeen, tutorialSeen } from '@/tutorial/seen'
 import { createStage } from '@/tutorial/stage'
 import { Tutorial } from '@/tutorial/Tutorial'
@@ -25,6 +26,7 @@ const never = () => () => {}
 export function Home({ user, progress, justDone, children }: { user: User; progress: Progress; justDone: number | null; children: React.ReactNode }) {
   const [stage] = useState(createStage)
   const teacher = user.role === 'teacher'
+  useFreshProgress(user.id, progress.plays)
   const seen = useSyncExternalStore(never, () => tutorialSeen(user.id, 0), () => true) // máy chủ không biết, coi như đã xem
   const [touring, setTouring] = useState(true)
   const endTour = useCallback(() => { markTutorialSeen(user.id, 0); setTouring(false) }, [user.id])

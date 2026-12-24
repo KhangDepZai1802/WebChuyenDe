@@ -16,7 +16,8 @@ const sendToSupabase: NonNullable<Deps['send']> = async c => {
 export async function signIn(username: string, password: string, { send = sendToSupabase, sleep = ms => new Promise(r => setTimeout(r, ms)), onBusy }: Deps = {}): Promise<SignInResult> {
   if (!password || !isValidUsername(normalizeUsername(username))) return 'wrong'
   for (const wait of [2000, 4000, 8000, null]) {
-    const { error } = await send({ email: toEmail(username), password })
+    // rớt mạng lúc đang tải thư viện thì send ném lỗi thay vì trả về
+    const { error } = await send({ email: toEmail(username), password }).catch(() => ({ error: Object.assign(new Error('không tải được'), { status: 0 }) }))
     if (!error) return 'ok'
     const status = error.status ?? 0
     if (status === 0) return 'offline'

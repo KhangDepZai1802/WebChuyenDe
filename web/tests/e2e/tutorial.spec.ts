@@ -94,3 +94,9 @@ test('lúc chơi thật: không mờ màn hình, ngồi yên 6 giây thì tay ch
   await page.locator('[data-tut=tren]').click()
   await expect(page.locator('[data-hand]')).toHaveCount(0)
 })
+
+test('chỗ cần bấm mãi không hiện ra thì em vẫn có đường đi tiếp', async ({ page }) => {
+  await open(page, SIZES[0], '/dev/huong-dan?che-do=mat-nut')
+  await page.getByRole('button', { name: 'Bỏ qua' }).click({ timeout: 8000 })
+  await expect(page.locator('[data-dim]')).toHaveCount(0)
+})

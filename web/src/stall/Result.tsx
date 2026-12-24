@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { saveQueue } from '@/lib/savePlay'
 import type { Pending, SaveState } from '@/lib/saveQueue'
+import { notePlays } from '@/lib/useFreshProgress'
 import type { Stage } from '@/tutorial/stage'
 import { Tutorial } from '@/tutorial/Tutorial'
 import type { TutorialStep } from '@/tutorial/types'
@@ -28,7 +29,7 @@ const steps = (medals: number): TutorialStep[] => [
 const slow = () => new Promise<SaveState>(r => setTimeout(() => r('retrying'), 8000))
 
 /** `pending` là null khi giáo viên chơi thử. */
-export function Result({ no, result, pending, stage, guide }: { no: number; result: GameResult; pending: Pending | null; stage: Stage; guide: boolean }) {
+export function Result({ no, result, pending, stage, guide, plays }: { no: number; result: GameResult; pending: Pending | null; stage: Stage; guide: boolean; /** Số lượt đã có trước lần chơi này. */ plays: number }) {
   const [state, setState] = useState<SaveState | 'saving'>('saving'), started = useRef(false), { medals } = result
   useEffect(() => {
     if (!pending) return
@@ -44,6 +45,7 @@ export function Result({ no, result, pending, stage, guide }: { no: number; resu
     }
     return () => { gone = true; stop() }
   }, [pending])
+  useEffect(() => { if (pending && state === 'saved') notePlays(pending.userId, plays + 1) }, [pending, state, plays])
   // để em ngắm pháo giấy một lúc rồi mới chỉ tiếp
   const [enjoyed, setEnjoyed] = useState(false)
   useEffect(() => {

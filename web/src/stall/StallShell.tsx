@@ -6,6 +6,7 @@ import { GAMES } from '@/lib/games'
 import type { Progress } from '@/lib/progress'
 import type { Pending } from '@/lib/saveQueue'
 import type { User } from '@/lib/session'
+import { useFreshProgress } from '@/lib/useFreshProgress'
 import { uuid } from '@/lib/uuid'
 import { mapState } from '@/three/fairTypes'
 import { markTutorialSeen, tutorialSeen } from '@/tutorial/seen'
@@ -24,6 +25,7 @@ type Phase = { name: 'poster' } | { name: 'practice'; canSkip: boolean } | { nam
 /** Vỏ chung của 11 gian: poster, hướng dẫn, chơi, kết quả, lưu. */
 export function StallShell({ no, user, progress }: { no: number; user: User; progress: Progress }) {
   const router = useRouter(), game = GAMES[no - 1], teacher = user.role === 'teacher'
+  useFreshProgress(user.id, progress.plays)
   const first = progress.best[no] === undefined // chưa từng chơi xong gian này
   const [stage] = useState(createStage)
   const [mod, setMod] = useState<GameModule | 'loading' | 'failed'>('loading'), [attempt, setAttempt] = useState(0)
@@ -83,7 +85,7 @@ export function StallShell({ no, user, progress }: { no: number; user: User; pro
         )}
         {ready && phase.name === 'practice' && <ready.Game key="thu" mode="practice" script={ready.practiceScript} tutorial={stage.api} onFinish={() => {}} />}
         {ready && phase.name === 'real' && <ready.Game key={phase.playId} mode="real" tutorial={stage.api} onFinish={r => finish(phase.playId, r)} />}
-        {phase.name === 'result' && <Result no={no} result={phase.result} pending={phase.pending} stage={stage} guide={first && !teacher} />}
+        {phase.name === 'result' && <Result no={no} result={phase.result} pending={phase.pending} stage={stage} guide={first && !teacher} plays={progress.plays} />}
       </div>
       {phase.name !== 'result' && <footer className={css.dock}><MiniMap state={map} here={no} /></footer>}
       {ready && phase.name === 'practice' && <Tutorial stage={stage} steps={ready.practiceSteps} mode="spotlight" canSkip={phase.canSkip} exit={<button className="btn" onClick={leave}>Thoát</button>} onDone={practiced} />}

@@ -1,15 +1,17 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
 import { isValidPassword, isValidUsername, normalizeUsername, suggestPassword } from '@/lib/account'
-import { deleteStudent, updateStudent, type NewStudent } from './actions'
+import { deleteStudent, updateStudent } from './actions'
 import teacher from '../teacher.module.css'
 import css from './accounts.module.css'
 
 export type Student = { id: string; name: string; username: string }
 const WHY = { taken: 'Tên đăng nhập này đã có người dùng.', invalid: 'Thông tin chưa đúng quy định.', failed: 'Chưa lưu được, thử lại nhé.' }
 
-/** `onChanged` nhận phiếu mới khi có đặt lại mật khẩu. */
-export function EditStudent({ student, onClose, onChanged }: { student: Student; onClose(): void; onChanged(slip?: NewStudent): void }) {
+/** Thông tin mới của em; `password` chỉ có khi vừa đặt lại; null là đã xóa. */
+export type SlipChange = { name: string; username: string; password?: string } | null
+
+export function EditStudent({ student, onClose, onChanged }: { student: Student; onClose(): void; onChanged(change: SlipChange): void }) {
   const box = useRef<HTMLDialogElement>(null)
   const [name, setName] = useState(student.name)
   const [username, setUsername] = useState(student.username)
@@ -34,7 +36,7 @@ export function EditStudent({ student, onClose, onChanged }: { student: Student;
     setBusy(true)
     const r = await updateStudent(student.id, patch).catch(() => 'failed' as const)
     setBusy(false)
-    if (r === 'ok') onChanged(password ? { name: name.trim(), username, password } : undefined)
+    if (r === 'ok') onChanged({ name: name.trim(), username, password: password || undefined })
     else setWhy(WHY[r])
   }
   async function remove() {
@@ -42,7 +44,7 @@ export function EditStudent({ student, onClose, onChanged }: { student: Student;
     setBusy(true)
     const r = await deleteStudent(student.id).catch(() => 'failed' as const)
     setBusy(false)
-    if (r === 'ok') onChanged()
+    if (r === 'ok') onChanged(null)
     else setWhy('Chưa xóa được, thử lại nhé.')
   }
 

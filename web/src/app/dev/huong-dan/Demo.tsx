@@ -12,7 +12,9 @@ const STEPS: TutorialStep[] = [
   { say: 'Đây là chỗ xem kết quả của em.', target: 'ket-qua', wait: 'next' },
 ]
 
-export function Demo({ mode }: { mode: 'spotlight' | 'coach' }) {
+const LOST: TutorialStep[] = [{ say: 'Em bấm vào cái nút chưa hiện ra này nhé!', target: 'khong-co', wait: { event: 'khong-co' } }]
+
+export function Demo({ mode, lost }: { mode: 'spotlight' | 'coach'; lost: boolean }) {
   const [stage] = useState(createStage)
   const [counts, setCounts] = useState<Record<string, number>>({ tren: 0, giua: 0, xa: 0 })
   const button = (id: string, text: string) => (
@@ -30,7 +32,7 @@ export function Demo({ mode }: { mode: 'spotlight' | 'coach' }) {
       <div style={{ height: '110vh' }} />
       {button('xa', 'Nút XA')}
       <p data-tut="ket-qua" style={{ width: 'fit-content', margin: '20px auto' }}>Kết quả: {counts.tren + counts.giua + counts.xa}</p>
-      {mode === 'spotlight' && <Tutorial stage={stage} steps={STEPS} mode="spotlight" />}
+      {mode === 'spotlight' && <Tutorial stage={stage} steps={lost ? LOST : STEPS} mode="spotlight" />}
     </main>
   )
 }

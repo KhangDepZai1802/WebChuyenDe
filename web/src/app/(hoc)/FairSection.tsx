@@ -67,7 +67,7 @@ export function FairSection({ progress, teacher, justDone, stage }: { progress: 
           </div>
         )}
       </div>
-      <StallList state={state} onPick={pick} pointable={map === 'none'} />
+      <StallList state={state} onPick={pick} pointable={map !== 'ready'} />
     </section>
   )
 }

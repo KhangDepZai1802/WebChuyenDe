@@ -1,5 +1,5 @@
 'use client'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { HeroSlot } from '@/ui/HeroSlot'
 import { signIn, type SignInResult } from './signIn'
 import css from './login.module.css'
@@ -17,6 +17,9 @@ export function LoginForm() {
   const [say, setSay] = useState(HELLO)
   const [sending, setSending] = useState(false)
   const [show, setShow] = useState(false)
+
+  // tải sẵn phần đăng nhập để lúc bấm nút khỏi phải chờ
+  useEffect(() => { import('@/lib/supabase/browser').catch(() => {}) }, [])
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()

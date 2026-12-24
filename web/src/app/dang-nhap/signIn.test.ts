@@ -47,3 +47,6 @@ test('các máy không thử lại cùng một lúc', async () => {
 test('mất mạng', async () => {
   expect(await signIn('minhan', 'taodo123', setup(noNet).deps)).toBe('offline')
 })
+test('rớt mạng ngay lúc tải phần đăng nhập thì báo mất mạng chứ không treo', async () => {
+  expect(await signIn('minhan', 'taodo123', { send: () => Promise.reject(new TypeError('Failed to fetch dynamically imported module')) })).toBe('offline')
+})
