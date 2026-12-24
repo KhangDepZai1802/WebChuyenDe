@@ -12,11 +12,25 @@
 .stage { grid-row: 2; position: relative; min-height: 0 }
 .wait { height: 100%; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 20px; text-align: center; font-weight: 700; font-size: 1.2rem }
 .mini { position: relative; width: 112px; aspect-ratio: 1120 / 700; padding: 0; border: 3px solid #fff; border-radius: 16px; overflow: hidden; background: #6fd0ea; box-shadow: 0 4px 0 #0d5a7a33; cursor: pointer }
+.mini { transition: rotate .4s cubic-bezier(.3, 2.2, .5, 1), box-shadow .2s }
+@media (hover: hover) { .mini:hover { rotate: -4deg; box-shadow: 0 7px 0 #0d5a7a33 } }
 .mini img { display: block; width: 100%; height: 100% }
 .mini i { position: absolute; width: 16px; height: 16px; margin: -8px; border-radius: 50%; background: var(--red); border: 3px solid #fff; animation: beat 1.2s infinite ease-in-out }
 .mini span { position: absolute; right: 3px; bottom: 3px; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 8px; background: #fff }
 .big { margin: auto; max-width: none; max-height: none; padding: 0; border: 0; background: none; overflow: visible }
-.big::backdrop { background: rgba(35, 38, 66, .6) }
+.big::backdrop { background: rgba(35, 38, 66, .6); animation: show .35s }
+.big[data-leaving='true']::backdrop { opacity: 0; transition: opacity .4s }
+/* mây phủ kín bản đồ rồi dạt ra hai bên */
+.mist { position: absolute; inset: 0; border-radius: 20px; overflow: hidden; pointer-events: none }
+.mist img { position: absolute; width: 85%; opacity: 0; animation: part 1s .12s backwards cubic-bezier(.5, 0, .5, 1) }
+.mist img:nth-child(1) { left: -20%; top: -12%; --x: -90% }
+.mist img:nth-child(2) { right: -20%; top: 6%; --x: 90% }
+.mist img:nth-child(3) { left: -18%; bottom: -4%; --x: -95% }
+.mist img:nth-child(4) { right: -22%; bottom: -14%; --x: 95% }
+.sheet .spot { animation: spring .55s calc(var(--i) * .055s + .42s) backwards cubic-bezier(.3, 1.9, .5, 1) }
+.sheet .spot > img { animation: bounce 1.1s 1.3s infinite cubic-bezier(.4, 0, .5, 1) }
+.shrink { animation: spring .5s .5s backwards cubic-bezier(.3, 1.7, .5, 1) }
+.big[data-leaving='true'] .shrink { opacity: 0; transition: opacity .15s }
 .sheet { position: relative; border: 5px solid #fff; border-radius: 26px; background: #6fd0ea }
 .sheet > img { display: block; width: 100%; border-radius: 20px }
 .sheet[data-shape='ngang'] { width: min(1000px, 94vw, calc((100svh - 110px) * 1.6)) }
@@ -36,6 +50,10 @@
 .board [aria-disabled='true'] { opacity: .55; cursor: default }
 .empty { min-height: 100svh; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 20px; text-align: center; background: linear-gradient(#79d3ec, #d8f4fb) }
 .empty h1 { font-weight: 800; line-height: 1.1 }
+@keyframes show { from { opacity: 0 } }
+@keyframes part { 0% { opacity: 1; transform: none } 60% { opacity: 1 } 100% { opacity: 0; transform: translateX(var(--x)) scale(1.2) } }
+@keyframes spring { from { opacity: 0; transform: scale(0) } }
+@keyframes bounce { 50% { transform: translateY(-9px) } }
 @keyframes beat { 50% { scale: 1.25 } }
 @keyframes drop { from { opacity: 0; transform: translateY(-60px) scale(1.7) } }
 @media (orientation: portrait) { .sheet[data-shape='ngang'] { display: none } .sheet[data-shape='doc'] { display: block } }

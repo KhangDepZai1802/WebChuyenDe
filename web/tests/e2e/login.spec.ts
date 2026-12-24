@@ -32,8 +32,7 @@ test('học sinh không vào được trang giáo viên', async ({ page }) => {
 })
 test('đổi bạn khác rồi bấm Back không thấy dữ liệu cũ', async ({ page }) => {
   await signInAs(page, (await newStudent('Bảo Ngọc')).username)
-  // em mới đang được Tí Nghé hướng dẫn vẫn phải đổi bạn được, lỡ đăng nhập nhầm
-  await page.getByRole('dialog').getByRole('button', { name: 'Đổi bạn khác' }).click()
+  await page.getByRole('button', { name: 'Đổi bạn khác' }).click()
   await expect(page).toHaveURL('/dang-nhap')
   await page.goBack()
   await expect(page.getByText('Bảo Ngọc')).toHaveCount(0)

@@ -1,6 +1,6 @@
 'use client'
 import { useEffect, useRef } from 'react'
-import type { FairMap, MapState } from '@/three/fairTypes'
+import type { FairMap, Insets, MapState } from '@/three/fairTypes'
 import './fair.css'
 
 type Props = {
@@ -11,16 +11,18 @@ type Props = {
   className?: string
   /** Chỉ dùng khi chụp ảnh bản đồ nhỏ. */
   hideHero?: boolean
+  /** Phần khung bị bảng tên, tiêu đề che; bản đồ tự né vào chỗ trống. */
+  insets?(): Insets
 }
 
 /** Khung chứa bản đồ hội chợ 3D. */
-export function FairMapView({ state, onPick, onReady, className = '', hideHero }: Props) {
-  const host = useRef<HTMLDivElement>(null), map = useRef<FairMap | null>(null), latest = useRef({ state, onPick, onReady, hideHero })
-  useEffect(() => { latest.current = { state, onPick, onReady, hideHero } })
+export function FairMapView({ state, onPick, onReady, className = '', hideHero, insets }: Props) {
+  const host = useRef<HTMLDivElement>(null), map = useRef<FairMap | null>(null), latest = useRef({ state, onPick, onReady, hideHero, insets })
+  useEffect(() => { latest.current = { state, onPick, onReady, hideHero, insets } })
   useEffect(() => {
     let gone = false
     import('@/three/fairMap')
-      .then(m => (gone || !host.current ? null : m.createFairMap(host.current, { state: latest.current.state, onPick: n => latest.current.onPick(n), hideHero: latest.current.hideHero })))
+      .then(m => (gone || !host.current ? null : m.createFairMap(host.current, { state: latest.current.state, onPick: n => latest.current.onPick(n), hideHero: latest.current.hideHero, insets: latest.current.insets })))
       .then(m => {
         if (!m) return
         if (gone) return m.dispose()

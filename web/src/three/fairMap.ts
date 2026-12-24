@@ -4,10 +4,11 @@ import { MEDAL_SHAPE, MEDAL_VIEWBOX } from '@/ui/medalShape'
 import { disposeAll } from './dispose'
 import { boundsOf, buildLand, LAYOUT, PED_H, sstep, type DecorItem, type Land, type Shape } from './fairLand'
 import { ANIM, createStalls, tint } from './fairStalls'
-import { stallState, stallText, type FairMap, type MapState } from './fairTypes'
+import { stallState, stallText, type FairMap, type Insets, type MapState } from './fairTypes'
 import type { HeroClip } from './hero'
 import { loadModel } from './loader'
 import { createQuality, isCalm, isPhone } from './quality'
+import { skyLight } from './studio'
 
 export type { FairMap, MapState } from './fairTypes'
 
@@ -20,7 +21,7 @@ const medalRow = (n: number) => `<span class="m">${[1, 2, 3].map(i => `<svg view
 type DecorMesh = THREE.InstancedMesh & { userData: { list: DecorItem[]; rel: THREE.Matrix4 } }
 
 /** Bản đồ hội chợ 3D. `host` cần có kích thước sẵn; mọi thứ tạo ra đều nằm trong `host` và mất khi dispose. */
-export async function createFairMap(host: HTMLElement, opts: { state: MapState; onPick(game: number): void; hideHero?: boolean }): Promise<FairMap> {
+export async function createFairMap(host: HTMLElement, opts: { state: MapState; onPick(game: number): void; hideHero?: boolean; insets?(): Insets }): Promise<FairMap> {
   const [mapG, heroG] = await Promise.all([loadModel('fair'), loadModel('hero')])
   const phone = isPhone(), calm = isCalm()
   const canvas = document.createElement('canvas')
@@ -38,18 +39,7 @@ export async function createFairMap(host: HTMLElement, opts: { state: MapState; 
   // ---------- ánh sáng ----------
   const scene = new THREE.Scene()
   scene.background = new THREE.Color('#79d3ec')
-  const sky = new THREE.Scene()
-  sky.add(new THREE.Mesh(new THREE.SphereGeometry(20, 24, 24), new THREE.ShaderMaterial({
-    side: THREE.BackSide,
-    vertexShader: 'varying vec3 d; void main(){ d=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
-    fragmentShader: 'varying vec3 d; void main(){ float y=normalize(d).y; vec3 c=mix(vec3(.66,.84,1.),vec3(1.,.97,.9),smoothstep(.5,.0,y)); c=mix(c,vec3(.55,.70,.50),smoothstep(.02,-.25,y)); gl_FragColor=vec4(c,1.); }',
-  })))
-  const lamp = new THREE.Mesh(new THREE.CircleGeometry(3.4, 32), new THREE.MeshBasicMaterial({ color: new THREE.Color(8, 7.8, 7.2), side: THREE.DoubleSide }))
-  lamp.position.set(-7, 10, 9)
-  lamp.lookAt(0, 0, 0)
-  sky.add(lamp)
-  const pmrem = new THREE.PMREMGenerator(renderer), env = pmrem.fromScene(sky, .02)
-  pmrem.dispose()
+  const { env, sky } = skyLight(renderer)
   scene.environment = env.texture
   scene.environmentIntensity = .68
   const sun = new THREE.DirectionalLight(0xfff0d2, 2.25), fillL = new THREE.DirectionalLight(0xcfe6ff, .7)
@@ -134,8 +124,11 @@ export async function createFairMap(host: HTMLElement, opts: { state: MapState; 
   function fit() {
     const s = shape!, { x0, x1, z0, z1 } = boundsOf(s), cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, el = s === 'wide' ? .80 : .93, v = new THREE.Vector3(), pts: [number, number, number][] = []
     LAYOUT[s].pos.forEach(([x, z]) => { for (const dx of [-1.5, 1.5]) pts.push([x + dx, 0, z + 2.75], [x + dx, 3.05, z]) })
-    camera.aspect = host.clientWidth / host.clientHeight
-    const topRoom = Math.min(.26, 130 / host.clientHeight)
+    const pad = opts.insets?.() ?? { l: 0, r: 0, t: 0, b: 0 }, W = host.clientWidth, H = host.clientHeight, w = Math.max(80, W - pad.l - pad.r), h = Math.max(80, H - pad.t - pad.b)
+    camera.clearViewOffset()
+    camera.aspect = w / h
+    below = !!host.closest('.names')
+    const topRoom = below ? 0 : Math.min(.26, (opts.insets ? 40 : 130) / h)
     let tz = cz, tx = cx, lo = 8, hi = 120
     const test = (d: number) => {
       let a = 9, b = -9, l = 9, r = -9
@@ -156,6 +149,7 @@ export async function createFairMap(host: HTMLElement, opts: { state: MapState; 
     test(hi)
     camBase.copy(camera.position)
     camLook.set(tx, 0, tz)
+    if (opts.insets) camera.setViewOffset(w, h, -pad.l, -pad.t, W, H)
     const S = Math.max(x1 - x0, z1 - z0) / 2 + 1
     sun.position.set(cx - 9, 17, cz + 8)
     sun.target.position.set(cx, 0, cz)
@@ -167,7 +161,7 @@ export async function createFairMap(host: HTMLElement, opts: { state: MapState; 
     const w = host.clientWidth, h = host.clientHeight
     if (!w || !h) return
     size()
-    const s: Shape = w / h > 1.05 ? 'wide' : 'tall'
+    const pad = opts.insets?.() ?? { l: 0, r: 0, t: 0, b: 0 }, s: Shape = (w - pad.l - pad.r) / (h - pad.t - pad.b) > 1.05 ? 'wide' : 'tall'
     if (s !== shape) { build(s); placeHero() }
     fit()
     renderer.shadowMap.needsUpdate = true
@@ -223,7 +217,7 @@ export async function createFairMap(host: HTMLElement, opts: { state: MapState; 
       s.state = stallState(view, i + 1)
       pins[i].className = `pin ${s.state}`
       pins[i].setAttribute('aria-label', `Gian ${i + 1}: ${GAMES[i].name}. ${stallText(view, i + 1)}`)
-      pins[i].innerHTML = `<b>${i + 1}</b>${s.state === 'done' ? medalRow(view.medals[i] ?? 0) : ''}`
+      pins[i].innerHTML = `<b>${i + 1}</b><em>${GAMES[i].name}</em>${s.state === 'done' ? medalRow(view.medals[i] ?? 0) : ''}`
     })
     if (land) paintPeds()
   }
@@ -253,11 +247,26 @@ export async function createFairMap(host: HTMLElement, opts: { state: MapState; 
     }
   }
 
+  // ---------- gợn nước ----------
+  const waves = Array.from({ length: 9 }, () => {
+    const m = new THREE.Mesh(new THREE.RingGeometry(.8, 1, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false }))
+    m.visible = false
+    scene.add(m)
+    return { m, age: 9 }
+  })
+  let nextWave = 0, rippleT = 0
+  function ripple(p: THREE.Vector3) {
+    if (calm) return
+    const w = waves[nextWave++ % waves.length]
+    w.age = 0
+    w.m.position.set(p.x, -.33, p.z)
+  }
+
   // ---------- chạm vào cảnh ----------
   const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(), soft = new THREE.Vector2(), at = new THREE.Vector2()
   let down: [number, number] | undefined, hoverT = 0
   const toScene = (e: PointerEvent, v: THREE.Vector2) => { const r = canvas.getBoundingClientRect(); return v.set((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2) }
-  type Hit = { hero?: true; stall?: number; decor?: DecorItem }
+  type Hit = { hero?: true; stall?: number; decor?: DecorItem; sea?: THREE.Vector3 }
   function cast(e: PointerEvent): Hit {
     ray.setFromCamera(toScene(e, at), camera)
     const h = ray.intersectObjects([hero, ...stalls.map(s => s.group), world], true)[0]
@@ -265,6 +274,7 @@ export async function createFairMap(host: HTMLElement, opts: { state: MapState; 
     for (let up: THREE.Object3D | null = h.object; up; up = up.parent) if (up === hero) return { hero: true }
     if (h.object === land.pedTop || h.object === land.pedRim) return { stall: h.instanceId }
     if (h.object.userData.stall !== undefined) return { stall: h.object.userData.stall }
+    if (h.object.name === 'sea') return { sea: h.point }
     return h.instanceId !== undefined && decorMeshes.includes(h.object as DecorMesh) ? { decor: h.object.userData.list[h.instanceId] } : {}
   }
   canvas.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY] })
@@ -273,6 +283,7 @@ export async function createFairMap(host: HTMLElement, opts: { state: MapState; 
     const h = cast(e)
     if (h.hero) { if (!busy) play('Cheer', true) } else if (h.stall !== undefined) pick(h.stall)
     else if (h.decor) h.decor.kick = 1
+    else if (h.sea) for (let i = 0; i < 3; i++) setTimeout(() => ripple(h.sea!), i * 160)
   })
   canvas.addEventListener('pointermove', e => {
     if (e.pointerType !== 'mouse') return
@@ -283,11 +294,15 @@ export async function createFairMap(host: HTMLElement, opts: { state: MapState; 
     canvas.style.cursor = h.stall !== undefined || h.decor || h.hero ? 'pointer' : ''
     if (h.stall !== undefined) stalls[h.stall].kick = Math.max(stalls[h.stall].kick, .35)
     else if (h.decor) h.decor.kick = Math.max(h.decor.kick, .45)
+    else if (h.sea && performance.now() - rippleT > 230) { rippleT = performance.now(); ripple(h.sea) }
   })
 
   // ---------- vòng lặp ----------
   const clock = new THREE.Clock(), v = new THREE.Vector3()
-  let T = 0, frame = 0, inView = true, turn = 0, busy = false, gone = false
+  let T = 0, frame = 0, inView = true, turn = 0, busy = false, gone = false, active = true, born = -99, below = false
+  const backOut = (t: number) => 1 + 2.7 * (t - 1) ** 3 + 1.7 * (t - 1) ** 2
+  /** Cỡ của gian thứ i lúc đang mọc lên. */
+  const grown = (i: number) => backOut(Math.min(1, Math.max(0, (T - born - .3 - i * .07) / .5)))
   function stepHero(dt: number) {
     if (walk) {
       const { P, M } = land.path
@@ -308,7 +323,7 @@ export async function createFairMap(host: HTMLElement, opts: { state: MapState; 
   }
   function tick() {
     const raw = clock.getDelta()
-    if (!inView || !shape) return
+    if (!shape || !inView || (!active && frame > 2)) return
     const dt = Math.min(raw, .06)
     T += dt
     frame++
@@ -320,7 +335,8 @@ export async function createFairMap(host: HTMLElement, opts: { state: MapState; 
       s.pop *= Math.exp(-dt * 4)
       ANIM[s.i](s.parts, T + s.i, s.kick, s)
       const now = s.state === 'now', q = 1 + Math.sin(s.pop * 9) * s.pop * .13 + (now ? Math.sin(T * 3.2) * .018 : 0)
-      s.group.scale.set(1 + (1 - q) * .5, q, 1 + (1 - q) * .5)
+      const up = Math.max(.001, grown(s.i))
+      s.group.scale.set((1 + (1 - q) * .5) * up, q * up, (1 + (1 - q) * .5) * up)
       s.mute += ((s.state === 'lock' ? 1 : 0) - s.mute) * (1 - Math.exp(-dt * 4))
       s.u.uMute.value = s.mute
       const a = land.peds[s.i], r = now && !walk ? 1 + .05 * Math.sin(T * 3.2) : 1 + s.pop * .12 * Math.sin(s.pop * 9)
@@ -354,7 +370,14 @@ export async function createFairMap(host: HTMLElement, opts: { state: MapState; 
     })
     conf.instanceMatrix.needsUpdate = true
     if (!calm) soft.lerp(ptr, 1 - Math.exp(-dt * 3))
-    camera.position.set(camBase.x + soft.x * .55, camBase.y + soft.y * .3, camBase.z)
+    for (const w of waves) {
+      w.age += dt
+      w.m.visible = w.age < 1.1
+      w.m.scale.setScalar(.12 + w.age * .75)
+      w.m.material.opacity = .6 * Math.max(0, 1 - w.age / 1.1)
+    }
+    const high = Math.exp(-(T - born) * 2.4)
+    camera.position.set(camBase.x + soft.x * .55, camBase.y + soft.y * .3 + high * 12, camBase.z + high * 5)
     camera.lookAt(camLook)
     camera.updateMatrixWorld()
     seaU.uT.value = T
@@ -362,8 +385,8 @@ export async function createFairMap(host: HTMLElement, opts: { state: MapState; 
     renderer.render(scene, camera)
     const w = host.clientWidth, h = host.clientHeight
     for (const s of stalls) {
-      v.set(s.group.position.x, s.i === 5 ? 2.7 : 2.75, s.group.position.z).project(camera)
-      pins[s.i].style.transform = `translate(${(v.x + 1) / 2 * w}px, ${(1 - v.y) / 2 * h}px) translate(-50%, -72%)`
+      v.set(s.group.position.x, below ? .1 : s.i === 5 ? 2.7 : 2.75, s.group.position.z + (below ? 1.5 : 0)).project(camera)
+      pins[s.i].style.transform = `translate(${(v.x + 1) / 2 * w}px, ${(1 - v.y) / 2 * h}px) translate(${below && shape === 'tall' ? (v.x < 0 ? -62 : -38) : -50}%, var(--pin, -72%)) scale(${Math.max(0, grown(s.i)).toFixed(3)})`
     }
   }
 
@@ -388,6 +411,9 @@ export async function createFairMap(host: HTMLElement, opts: { state: MapState; 
       paintPath()
       placeHero()
     },
+    enter() { if (!calm) born = T },
+    nudge(no) { stalls[no - 1].kick = Math.max(stalls[no - 1].kick, .5); stalls[no - 1].pop = Math.max(stalls[no - 1].pop, .6) },
+    setActive(on) { active = on },
     async advance(from, to) {
       if (busy) return
       busy = true

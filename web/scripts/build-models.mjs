@@ -10,7 +10,7 @@ await Promise.all([MeshoptDecoder.ready, MeshoptEncoder.ready])
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder, 'meshopt.encoder': MeshoptEncoder })
 
 const urls = {}
-for (const [from, to] of [['ti-nghe/ti-nghe-v4', 'hero'], ['ban-do/ban-do', 'fair'], ['tro-01-vong-quay/vong-quay', 'wheel']]) {
+for (const [from, to] of [['ti-nghe/ti-nghe-v4', 'hero'], ['ban-do/ban-do', 'fair'], ['tro-01-vong-quay/vong-quay', 'wheel'], ['trang-chu/trang-chu', 'home']]) {
   const doc = await io.read(`../design/${from}.glb`)
   // Nén sẽ đổi vị trí và tỉ lệ của nút chứa lưới. Mã chuyển động xoay các nút theo tên quanh đúng tâm cũ,
   // nên đưa lưới xuống một nút con riêng để nút có tên giữ nguyên.

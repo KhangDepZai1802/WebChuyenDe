@@ -55,6 +55,8 @@ Chưa đăng nhập mà mở trang khác thì được đưa về trang đăng n
 
 ### 3.2 Trang chủ
 
+> Phần này đã được thay bằng `2026-12-25-trang-chu-moi-design.md`.
+
 Cuộn từ trên xuống:
 1. **Mở đầu:** tên bài, câu giới thiệu, Tí Nghé dẫn đường, nút **Tới hội chợ** nhảy thẳng xuống bản đồ.
 2. **Nội dung bài học:** chừa sẵn chỗ. Khi chưa có nội dung thì ẩn hẳn, không hiện khung trống.
@@ -137,7 +139,7 @@ Làm như tutorial trong game: vừa chỉ vừa cho em tự bấm, từ đầu 
 - Bước cần bấm thì em phải tự bấm đúng chỗ mới qua. Bấm chỗ mờ thì chỗ sáng rung nhẹ để nhắc.
 - Tí Nghé và bong bóng tự né sang phía không che chỗ cần bấm. Xoay màn hình thì vùng sáng đi theo nút.
 - Lần đầu không có nút bỏ qua. Em đã xem hết hướng dẫn nhưng bị thoát giữa chừng thì lần sau có nút **Bỏ qua**. Giáo viên luôn có nút này. **(mình chọn)**
-- Lần đầu vào trang chủ, Tí Nghé chỉ vào gian 1 theo cùng kiểu này. **(mình chọn)**
+- Trang chủ không có hướng dẫn kiểu này (đổi ngày 2026-12-25).
 
 Bước này làm bộ công cụ hướng dẫn dùng chung và thử với gian thử. Lời thoại từng trò viết cùng lúc làm trò đó.
 

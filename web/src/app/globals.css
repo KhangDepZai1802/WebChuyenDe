@@ -1,4 +1,6 @@
 @import '@fontsource-variable/baloo-2';
+@import '@fontsource/coiny';
+@import '@fontsource/patrick-hand';
 
 :root {
   --ink: #2d3368;

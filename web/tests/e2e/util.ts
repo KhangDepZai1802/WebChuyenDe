@@ -12,3 +12,12 @@ export async function signInAs(page: Page, username: string, password = PASSWORD
   await page.getByRole('button', { name: 'Vào hội chợ' }).click()
   await page.waitForURL('/')
 }
+
+/** Vuốt thật bằng một ngón tay: -1 là vuốt lên. */
+export async function swipe(page: Page, dir: 1 | -1) {
+  const { width, height } = page.viewportSize()!, cdp = await page.context().newCDPSession(page), x = width / 2, y = height * (dir < 0 ? .7 : .3)
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] })
+  for (let i = 1; i < 7; i++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: y + dir * height * .05 * i }] })
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await cdp.detach()
+}

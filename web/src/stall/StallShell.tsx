@@ -52,14 +52,14 @@ export function StallShell({ no, user, progress }: { no: number; user: User; pro
     setPhase(p => p.name !== 'real' || p.playId !== playId ? p
       : { name: 'result', result, pending: teacher ? null : { id: playId, userId: user.id, game: no, medals: result.medals, stats: result.stats } })
   }
-  const leave = () => router.push('/')
+  const leave = () => router.push('/#hoi-cho')
 
   if (!load) return (
     <main className={css.empty}>
       <HeroSlot clip="Wave" />
       <h1>{game.name}</h1>
       <p className="bubble">Gian này đang dựng, hẹn em lần sau nhé!</p>
-      <Link className="btn main" href="/">Về bản đồ</Link>
+      <Link className="btn main" href="/#hoi-cho">Về bản đồ</Link>
     </main>
   )
   const ready = typeof mod === 'object' ? mod : null, poster = ready && phase.name === 'poster'

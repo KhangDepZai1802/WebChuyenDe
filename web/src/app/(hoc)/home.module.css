@@ -1,47 +1,102 @@
-.top { position: relative; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 12px 20px; font-size: 1.15rem; background: #79d3ec }
+.home { position: fixed; inset: 0; overflow: clip; touch-action: none; overscroll-behavior: none; user-select: none; -webkit-user-select: none;
+  --q: clamp(0, var(--p, 0), 1); background: linear-gradient(#38b3f0, #a8e6fb 58%, #fff3d0) }
+.home > section { position: absolute; inset: 0 }
+.scene { position: absolute; inset: 0 }
+.scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; animation: show .3s }
+
+/* màn 1: chữ phẳng đứng tạm khi cảnh 3D chưa tải xong, hoặc đứng luôn nếu máy không có 3D */
+.name { display: grid; place-content: start center; padding-top: 15svh; text-align: center; pointer-events: none; transform: translateY(calc(var(--p, 0) * -110%)) }
+.name h1 { font-size: clamp(3.4rem, min(15.5vw, 24svh), 10rem); font-weight: 400; max-width: 6.2em }
+.home[data-canh='ready'] .name h1 { opacity: 0 }
+
+.lesson { visibility: hidden; pointer-events: none }
+.lesson > * { pointer-events: auto }
+.home[data-man='1'] .lesson, .home[data-dang-chuyen][data-xem='canh'] .lesson { visibility: visible }
+.home:not([data-canh='ready']) .lesson { transform: translateY(calc((1 - var(--q)) * 100%)) }
+
+.mapMan { visibility: hidden }
+.home[data-xem='ban-do'] .mapMan { visibility: visible }
+.home[data-xem='ban-do'] :is(.scene, .name, .lesson) { visibility: hidden }
+
+/* mây khép rồi mở giữa bài học và bản đồ */
+.veil { position: absolute; inset: 0; z-index: 4; pointer-events: none; visibility: hidden; --c: 0 }
+.veil::before { content: ''; position: absolute; inset: 0; background: linear-gradient(#d5f1ff, #f7fcff); opacity: clamp(0, var(--c) * 5 - 3.6, 1) }
+.veil img { position: absolute; width: calc(var(--w) * max(1vw, 1.3vh)); translate: -50% -50%; opacity: clamp(0, var(--c) * 8, 1); transform: translateX(calc(var(--d) * (1 - var(--c)) * (90vw + var(--i) * 3vw))) scale(calc(.8 + var(--c) * .45)) }
+
+.top { position: absolute; z-index: 5; inset: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left)); pointer-events: none }
+.top > * { pointer-events: auto }
+.top p { padding: 7px 16px; border-radius: 22px; background: #ffffffd9; font-weight: 500; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
 .top b { font-weight: 800 }
-.top nav { display: flex; flex-wrap: wrap; gap: 8px }
-.top :global(.btn) { min-height: 44px; padding: 4px 16px }
-.intro { display: flex; align-items: center; justify-content: center; gap: 12px 56px; min-height: min(620px, calc(100svh - 120px)); padding: 10px 24px 70px; overflow: hidden;
-  background:
-    radial-gradient(90% 30% at 16% 106%, #86cf62 0 60%, transparent 60.4%),
-    radial-gradient(100% 26% at 84% 108%, #b4dc55 0 60%, transparent 60.4%),
-    linear-gradient(#79d3ec, #d8f4fb 78%) }
-.words { max-width: 520px; display: grid; justify-items: start; gap: 18px }
-.words h1 { font-weight: 800; line-height: 1.05; color: #fff; font-size: clamp(2.5rem, 6vw, 4.4rem); paint-order: stroke; -webkit-text-stroke: 11px var(--red); text-shadow: 0 6px 0 #a81f33; text-wrap: balance }
-.lead { font-size: clamp(1.15rem, 1.7vw, 1.4rem); font-weight: 600; text-wrap: pretty }
-.go { font-size: 1.3rem; min-height: 58px; padding: 8px 34px; border-radius: 30px }
-.lesson { max-width: 760px; margin: 0 auto; padding: 40px 20px; display: grid; gap: 28px }
-.fair { position: relative; background: #79d3ec }
-.fair h2 { position: absolute; z-index: 1; top: 10px; left: 0; right: 0; text-align: center; pointer-events: none; font-weight: 800; line-height: 1; color: #fff; font-size: clamp(1.45rem, 3.4vw, 2.7rem); paint-order: stroke; -webkit-text-stroke: 8px var(--red); text-shadow: 0 5px 0 #a81f33 }
-.map { position: relative; height: max(440px, min(86svh, 62vw)) }
-.fill { height: 100% }
+.top nav { display: flex; gap: 8px }
+.top :global(.btn) { min-height: 44px; padding: 4px 16px; white-space: nowrap }
+.note { position: absolute; z-index: 5; inset: 58px 0 auto; display: grid; pointer-events: none }
+.note > * { pointer-events: auto }
+
+.dots { position: absolute; z-index: 5; right: max(6px, env(safe-area-inset-right)); top: 42%; translate: 0 -50%; display: grid }
+.dots button { position: relative; display: grid; place-items: center; width: 34px; height: 44px; border: 0; background: none; cursor: pointer }
+.dots button::before { content: ''; width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px #1c5f9a40, 0 2px 0 3px #1c5f9a40; transition: height .3s cubic-bezier(.3, 1.8, .5, 1), background .3s; border-radius: 9px }
+.dots [aria-current]::before { height: 34px; background: var(--gold) }
+.dots span { position: absolute; right: 100%; padding: 4px 12px; border-radius: 14px; background: #fff; font-weight: 700; white-space: nowrap; opacity: 0; translate: 8px 0; transition: .2s; pointer-events: none }
+.dots button:is(:hover, :focus-visible) span { opacity: 1; translate: 0 }
+
+.cue { position: absolute; z-index: 5; left: 50%; bottom: max(14px, env(safe-area-inset-bottom)); translate: -50% 0; display: grid; justify-items: center; min-width: 48px; padding: 5px 20px 4px; border: 0; border-radius: 24px; background: #fff; font-weight: 800; font-size: 1.08rem; line-height: 1.1; color: var(--ink); box-shadow: 0 4px 0 #0d5a7a33; cursor: pointer; animation: nod 1.6s infinite cubic-bezier(.4, 0, .5, 1) }
+.home[data-dang-chuyen] .cue { visibility: hidden }
+
+/* ---------- màn 3 ---------- */
+.fair { position: absolute; inset: 0; background: #6fd0ea }
+.map, .fill { position: absolute; inset: 0 }
+.map :global(.fair canvas) { touch-action: none }
 .loading { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 700; font-size: 1.2rem; pointer-events: none }
-.noMap { padding: 74px 20px 20px; text-align: center; font-weight: 700; font-size: 1.15rem }
-/* lời nhắc bám đáy màn hình để thấy được cả khi đang xem bản đồ lẫn bảng tên */
-.sayWrap { position: sticky; bottom: 0; z-index: 3; height: 0 }
-.say { position: absolute; bottom: 14px; left: 50%; translate: -50% 0; width: max-content; max-width: calc(100% - 24px); display: flex; align-items: center; gap: 10px; padding: 6px 48px 6px 10px; border-radius: 26px; background: #fff; font-weight: 700; font-size: 1.12rem; line-height: 1.25; box-shadow: 0 6px 0 #0d5a7a33, 0 0 0 3px var(--gold); animation: rise .25s cubic-bezier(.3, 1.5, .6, 1) }
-.say img { flex: none; margin: -26px 0 0 }
-.say p { display: grid; justify-items: start; gap: 2px }
-.say :global(.btn) { flex: none }
-.close { position: absolute; right: 2px; top: 2px; width: 44px; height: 44px; border: 0; background: none; font-size: 1.6rem; line-height: 1; cursor: pointer }
-.list { list-style: none; max-width: 1180px; margin: 0 auto; padding: 18px 16px 110px; display: grid; gap: 8px; grid-template-columns: repeat(4, 1fr) }
-.list button { width: 100%; height: 100%; text-align: left; display: flex; align-items: center; gap: 10px; min-height: 56px; border: 0; border-radius: 16px; background: #fff; padding: 6px 12px 6px 7px; cursor: pointer }
-.list b { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--c); color: #fff; font-weight: 800; font-size: 1.15rem; line-height: 1 }
-.list span { font-weight: 700; line-height: 1.15 }
+.fairName { position: absolute; z-index: 1; left: 348px; right: 40px; top: 12px; text-align: center; pointer-events: none; font-size: clamp(1.7rem, 3.2vw, 3rem); line-height: 1 }
+.panel { position: absolute; z-index: 2; left: 14px; top: 62px; bottom: 12px; width: 326px; display: grid; grid-template-rows: minmax(0, 1fr); align-items: center }
+.panel .list { height: 100%; max-height: 720px; grid-template-rows: repeat(11, minmax(0, 1fr)); gap: 5px }
+.panel .list span { font-size: .97rem; white-space: nowrap }
+.panel .list small { line-height: 1.05 }
+.fair[data-map='none'] .fairName { left: 0; right: 0; top: 62px }
+.fair[data-map='none'] .panel { left: 50%; width: min(100% - 28px, 900px); translate: -50% 0; top: 108px; padding-bottom: 130px; overflow: auto; grid-template-rows: none; align-content: start; touch-action: pan-y }
+.fair[data-map='none'] .list { height: auto; max-height: none; grid-template: none / repeat(auto-fit, minmax(250px, 1fr)); gap: 8px }
+.fair[data-map='none'] .list button { min-height: 56px }
+.noMap { padding: 4px 8px 12px; text-align: center; font-weight: 700; font-size: 1.1rem }
+.openList { position: absolute; z-index: 5; left: max(12px, env(safe-area-inset-left)); top: max(8px, env(safe-area-inset-top)); min-height: 44px; padding: 4px 16px }
+
+.list { list-style: none; padding: 0; display: grid; gap: 7px }
+.list button { width: 100%; height: 100%; text-align: left; display: flex; align-items: center; gap: 9px; border: 0; border-radius: 15px; background: #fff; padding: 2px 10px 2px 5px; cursor: pointer; box-shadow: 0 3px 0 #0d5a7a26; transition: translate .35s cubic-bezier(.3, 2.2, .5, 1) }
+.list b { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--c); color: #fff; font-weight: 800; font-size: 1.1rem; line-height: 1 }
+.list span { font-weight: 700; line-height: 1.12; font-size: 1rem }
 .list button > span:first-of-type { flex: 1 }
-.list small { display: block; font-weight: 500; font-size: .88rem }
-.list [data-state='lock'] button { background: #ffffffa6 }
+.list small { display: block; font-weight: 500; font-size: .84rem }
+.list [data-state='lock'] button { background: #ffffffc7 }
 .list [data-state='lock'] b { background: #6d7995 }
-.list [data-state='now'] button { background: #fff3c9; box-shadow: inset 0 0 0 3px var(--gold) }
-@keyframes rise { from { opacity: 0; translate: 0 20px } }
-@media (max-width: 1000px) { .list { grid-template-columns: repeat(2, 1fr) } }
-@media (max-width: 640px) {
-  .intro { flex-direction: column; text-align: center; padding: 14px 20px 60px }
-  .words { justify-items: center; gap: 14px }
-  .words h1 { -webkit-text-stroke-width: 9px }
-  .fair h2 { -webkit-text-stroke-width: 6px }
-  .map { height: calc(100svh - 20px) }
-  .list { grid-template-columns: 1fr }
+.list [data-state='now'] button { background: #fff3c9; box-shadow: 0 0 0 3px var(--gold), 0 3px 0 3px var(--gold-deep) }
+.home[data-man='2'] .panel li { animation: slide .5s calc(var(--i) * .05s + .2s) backwards cubic-bezier(.3, 1.5, .5, 1) }
+@media (hover: hover) { .panel .list button:hover { translate: 8px 0 } }
+
+.sheet { position: fixed; inset: auto 0 0; margin: 0 auto; width: min(100%, 720px); max-width: none; max-height: 86dvh; padding: 0; border: 0; border-radius: 28px 28px 0 0; color: var(--ink); background: #dff4fd; overflow: hidden }
+.sheet[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); animation: up .4s cubic-bezier(.3, 1.3, .5, 1) }
+.sheet::backdrop { background: rgba(35, 38, 66, .5) }
+.sheetHead { display: flex; align-items: center; justify-content: space-between; padding: 10px 10px 4px 20px }
+.sheetHead h3 { font: 400 1.35rem/1.1 'Coiny', 'Baloo 2 Variable', sans-serif }
+.sheetHead button { width: 44px; height: 44px; border: 0; border-radius: 50%; background: #fff; font-size: 1.5rem; line-height: 1; cursor: pointer }
+.sheetBody { overflow: auto; padding: 6px 14px max(20px, env(safe-area-inset-bottom)); touch-action: pan-y; overscroll-behavior: contain }
+.sheetBody .list { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)) }
+.sheetBody .list button { min-height: 52px }
+
+@media (max-width: 999px), (max-height: 519px) {
+  .fairName { left: 0; right: 0; top: 58px; font-size: clamp(1.25rem, 7.2vw, 2.4rem) }
+  .home[data-xem='ban-do'] .top p { visibility: hidden } /* nhường chỗ cho nút mở danh sách gian */
 }
-@media (max-height: 480px) and (orientation: landscape) { .map { height: 100svh } }
+@media (max-width: 640px) {
+  .top p { padding: 7px 12px; font-size: .95rem }
+  .top :global(.btn) { padding: 4px 12px; font-size: .95rem }
+  .top nav { gap: 5px }
+  .dots { right: 0 } .dots button { width: 22px } .dots button::before { width: 9px; height: 9px } .dots [aria-current]::before { height: 24px }
+  .cue { bottom: max(16px, env(safe-area-inset-bottom)); left: calc(50% - 30px) }
+}
+@media (max-height: 480px) {
+  .fairName { top: 12px; font-size: 1.5rem }
+  .home[data-man='1'] .top, .home[data-man='1'] .cue { display: none }
+}
+@keyframes show { from { opacity: 0 } }
+@keyframes nod { 50% { transform: translateY(7px) } }
+@keyframes slide { from { opacity: 0; translate: -60px 0 } }
+@keyframes up { from { translate: 0 100% } }

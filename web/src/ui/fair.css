@@ -12,6 +12,20 @@
 .fair .pin.now::before { content: 'Tới lượt!'; font-weight: 800; font-size: .85rem; background: #fff; color: var(--c); padding: 1px 9px; border-radius: 12px; margin-bottom: 3px; white-space: nowrap }
 .fair .pin:focus-visible { outline: 0 }
 .fair .pin:focus-visible b { outline: 4px solid #fff; outline-offset: 2px }
+/* tên gian nằm ngay trên bản đồ, chỉ bật ở màn nhỏ */
+.fair .pin em { display: none }
+.names .fair .pin { --pin: -14px; grid-template-columns: auto auto; align-items: center }
+.names .fair .pin b { z-index: 1; margin-right: -9px }
+.names .fair .pin.now b { animation: none; width: 34px; height: 34px; font-size: 1.2rem }
+.names .fair .pin.now { animation: none }
+.names .fair .pin em { display: block; max-width: 92px; padding: 2px 8px 3px 13px; border-radius: 10px; background: #fff; color: var(--ink); font-style: normal; font-weight: 700; font-size: 11.5px; line-height: 1.1; text-align: center; text-wrap: balance; box-shadow: 0 2px 0 #0d5a7a33 }
+.names .fair .pin.now em { background: #fff3c9; box-shadow: 0 0 0 2px var(--gold) }
+.names .fair .pin.now::before { display: none }
+.names .fair .pin .m { grid-column: 1 / 3; justify-self: center; margin-top: -2px }
+@media (max-width: 370px) {
+  .names .fair .pin b { width: 24px; height: 24px; font-size: .9rem }
+  .names .fair .pin em { font-size: 10.5px; padding: 1px 6px 2px 11px }
+}
 @keyframes hop { 50% { transform: translateY(-7px) } }
 @media (max-width: 640px) {
   .fair .pin b { width: 28px; height: 28px; font-size: 1rem; border-width: 2px }

@@ -1,0 +1,5 @@
+.bubbly { font-family: 'Coiny', 'Baloo 2 Variable', sans-serif; font-weight: 400; line-height: 1.12; letter-spacing: .01em }
+.word { display: inline-block; white-space: nowrap; margin: 0 .14em }
+/* viền trắng nằm dưới màu chữ, bóng đậm ở đáy cho dày như bong bóng */
+.word i { position: relative; display: inline-block; font-style: normal; paint-order: stroke; -webkit-text-stroke: .17em #fff; filter: drop-shadow(0 .05em 0 #1c5f9a55) }
+@media (hover: hover) { .word i { transition: translate .5s cubic-bezier(.3, 2.4, .5, 1), rotate .5s cubic-bezier(.3, 2.4, .5, 1) } .word i:hover { translate: 0 -.16em; rotate: -8deg; transition-duration: .1s } }

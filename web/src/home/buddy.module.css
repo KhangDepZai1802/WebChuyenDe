@@ -1,0 +1,17 @@
+.buddy { --me: clamp(104px, 21svh, 164px); position: absolute; z-index: 6; right: max(8px, env(safe-area-inset-right)); bottom: max(4px, env(safe-area-inset-bottom)); display: flex; align-items: flex-end; pointer-events: none }
+.me { flex: none; width: var(--me); height: var(--me); padding: 0; border: 0; border-radius: 40%; background: none; cursor: pointer; pointer-events: auto; transition: scale .3s cubic-bezier(.3, 2.2, .5, 1); transform-origin: 50% 100% }
+.me:active { scale: .92 }
+.talk { display: grid; justify-items: end; gap: 8px; margin: 0 -14px calc(var(--me) * .52) 0; max-width: min(330px, calc(100vw - var(--me) - 14px)) }
+.say { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 10px 36px 11px 16px; border-radius: 22px 22px 5px 22px; background: #fff; font-weight: 700; font-size: 1.06rem; line-height: 1.28; box-shadow: 0 5px 0 #0d5a7a2e; pointer-events: auto; transform-origin: 100% 100%; animation: pop .38s cubic-bezier(.3, 1.7, .5, 1) }
+.say p { flex: 1 1 100%; text-wrap: pretty }
+.say :global(.btn) { min-height: 44px }
+.close { position: absolute; right: -5px; top: -5px; width: 44px; height: 44px; border: 0; background: none; font-size: 1.5rem; line-height: 1; color: #6d7995; cursor: pointer }
+.asks { list-style: none; padding: 0; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 7px }
+.asks button { min-height: 44px; padding: 5px 16px; border: 0; border-radius: 22px; background: var(--gold); font-weight: 700; box-shadow: 0 3px 0 var(--gold-deep); cursor: pointer; pointer-events: auto }
+.asks li { animation: pop .34s calc(var(--i) * .06s) backwards cubic-bezier(.3, 1.7, .5, 1); transform-origin: 100% 100% }
+@media (hover: hover) { .me:hover { scale: 1.07 } .asks button:hover { filter: brightness(1.06) } }
+@media (max-width: 640px) { .buddy { --me: clamp(84px, 13svh, 104px); right: 0 } .say { font-size: .98rem; padding: 8px 32px 9px 13px } .talk { margin-right: -8px; margin-bottom: 74px } }
+/* ở bản đồ thì nép sát đáy để không che gian nào */
+@media (max-width: 999px), (max-height: 519px) { [data-man='2'] .talk { margin-bottom: 10px !important } }
+@media (max-height: 480px) { [data-man='1'] .talk { margin-bottom: 4px !important; max-width: 400px } .buddy { --me: 84px } .say { font-size: .98rem; padding: 8px 32px 9px 13px } .talk { margin-bottom: 62px } }
+@keyframes pop { from { opacity: 0; scale: .4 } }

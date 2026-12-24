@@ -11,7 +11,8 @@ export const viewport: Viewport = { width: 'device-width', initialScale: 1, view
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="vi">
-      <body>{children}</body>
+      {/* tiện ích của trình duyệt hay tự gắn thuộc tính vào body, đừng coi đó là lỗi */}
+      <body suppressHydrationWarning>{children}</body>
     </html>
   )
 }

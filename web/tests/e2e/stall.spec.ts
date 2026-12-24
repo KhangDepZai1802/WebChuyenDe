@@ -73,7 +73,7 @@ test('bấm Thoát lúc đang chơi thì được hỏi lại', async ({ page })
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await button(page, 'Thoát').click()
   await button(page, 'Thoát ra').click()
-  await expect(page).toHaveURL('/')
+  await expect(page).toHaveURL('/#hoi-cho')
 })
 
 test('bấm đúp nút Kết thúc chỉ lưu một lần', async ({ page }) => {
@@ -122,7 +122,7 @@ test('còn kết quả chưa gửi: nhắc trước khi đổi bạn, bạn sau 
 test('địa chỉ gian không hợp lệ', async ({ page }) => {
   await student(page, 1)
   await page.goto('/gian/5')
-  await expect(page).toHaveURL('/')
+  await expect(page).toHaveURL('/#hoi-cho')
   for (const bad of ['12', 'abc', '0', '1.5']) expect((await page.goto(`/gian/${bad}`))!.status()).toBe(404)
   await expect(page.getByText('không có gian này')).toBeVisible()
 })
@@ -132,7 +132,7 @@ test('gian chưa làm thì hẹn lần sau', async ({ page }) => {
   await page.goto('/gian/11')
   await expect(page.getByText('Gian này đang dựng, hẹn em lần sau nhé')).toBeVisible()
   await page.getByRole('link', { name: 'Về bản đồ' }).click()
-  await expect(page).toHaveURL('/')
+  await expect(page).toHaveURL('/#hoi-cho')
 })
 
 test('giáo viên chơi thử: bỏ qua được hướng dẫn, không lưu gì', async ({ page }) => {
@@ -155,6 +155,10 @@ test('bản đồ nhỏ: phóng to, thu nhỏ, đúng huy chương', async ({ pa
   await expect(big.locator('[data-spot="2"]:visible')).toHaveAccessibleName('Gian 2: Đã chơi, 1 huy chương')
   await expect(big.locator('[data-spot="4"]:visible')).toHaveAttribute('data-here', 'true')
   await button(page, 'Thu nhỏ bản đồ').click()
+  await expect(big).toHaveCount(0)
+  await button(page, 'Phóng to bản đồ').click()
+  await expect(big).toBeVisible()
+  await page.keyboard.press('Escape')
   await expect(big).toHaveCount(0)
 })
 
@@ -198,13 +202,14 @@ test('đang được hướng dẫn lần đầu vẫn thoát ra được', asyn
   await page.goto('/gian/2')
   await button(page, 'Vào chơi').click()
   await page.getByRole('dialog').getByRole('button', { name: 'Thoát' }).click()
-  await expect(page).toHaveURL('/')
+  await expect(page).toHaveURL('/#hoi-cho')
 })
 
 test('chơi xong bấm nút Back của máy: bản đồ thấy ngay gian mới, không bị chơi lại gian cũ', async ({ page }) => {
   const em = await student(page, 1)
   await page.evaluate(id => localStorage.setItem(`hoi-cho.da-xem.${id}`, '[0, 2]'), em.id)
   const row = page.getByTestId('bang-ten').getByRole('button')
+  await page.getByRole('button', { name: 'Bản đồ', exact: true }).click()
   await row.nth(1).click()
   await button(page, 'Vào chơi').click()
   await button(page, 'Bỏ qua').click()
@@ -214,6 +219,6 @@ test('chơi xong bấm nút Back của máy: bản đồ thấy ngay gian mới,
   await expect(row.nth(2)).toContainText('Tới lượt gian này')
   await expect(row.nth(1)).toContainText('2 huy chương')
   await page.goForward()
-  await expect(page).toHaveURL('/')
+  await expect(page).toHaveURL('/#hoi-cho')
   await expect(row.nth(2)).toContainText('Tới lượt gian này')
 })

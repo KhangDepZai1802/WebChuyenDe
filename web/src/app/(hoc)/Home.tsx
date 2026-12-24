@@ -1,62 +1,114 @@
 'use client'
 import Link from 'next/link'
-import { useCallback, useState, useSyncExternalStore } from 'react'
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { LESSON } from '@/content/lesson'
+import { Buddy, type Say } from '@/home/Buddy'
+import { LessonBoard, type BoardHandle } from '@/home/LessonBoard'
+import { hello, nudges, poke, type Man } from '@/home/lines'
+import { usePager } from '@/home/usePager'
 import type { Progress } from '@/lib/progress'
 import type { User } from '@/lib/session'
 import { useFreshProgress } from '@/lib/useFreshProgress'
-import { markTutorialSeen, tutorialSeen } from '@/tutorial/seen'
-import { createStage } from '@/tutorial/stage'
-import { Tutorial } from '@/tutorial/Tutorial'
-import type { TutorialStep } from '@/tutorial/types'
-import { HeroSlot } from '@/ui/HeroSlot'
+import type { Landing } from '@/three/landing'
+import { Bubbly } from '@/ui/Bubbly'
 import { SaveNotice } from '@/ui/SaveNotice'
 import { SignOutButton } from '@/ui/SignOutButton'
-import { FairSection } from './FairSection'
+import { FairSection, type FairHandle } from './FairSection'
 import css from './home.module.css'
 
-const TOUR: TutorialStep[] = [
-  { say: 'Chào em! Mình là Tí Nghé, mình dẫn em đi chơi hội chợ nhé!', wait: 'next' },
-  { say: 'Em bấm vào đây để tới hội chợ nào!', target: 'toi-hoi-cho', wait: { event: 'toi-hoi-cho' } },
-  { say: 'Có 11 gian, chơi xong gian này thì mở gian kế. Gom thật nhiều huy chương nha!', wait: 'next', art: 'medal' },
-  { say: 'Gian số 1 đang chờ em đó. Em bấm vào đây nhé!', target: 'gian-1', wait: { event: 'gian-1' } },
-]
-const never = () => () => {}
+const IDS = ['ten-bai', 'bai-hoc', 'hoi-cho'] as const, NAMES = ['Tên bài', 'Bài học', 'Bản đồ']
+const TOUCH = '(hover: none)'
+const watchTouch = (f: () => void) => { const m = matchMedia(TOUCH); m.addEventListener('change', f); return () => m.removeEventListener('change', f) }
+/** Mây khép lại giữa màn 2 và 3: x, y tính theo phần trăm khung, w là bề rộng, from là hướng bay vào. */
+const PUFFS = [[8, 12, 70, -1], [46, 4, 66, -1], [88, 14, 72, 1], [20, 40, 78, -1], [66, 34, 80, 1], [98, 46, 70, 1], [4, 68, 76, -1], [42, 66, 84, -1], [82, 72, 82, 1], [22, 94, 80, -1], [62, 96, 84, 1], [100, 96, 74, 1]] as const
 
-export function Home({ user, progress, justDone, children }: { user: User; progress: Progress; justDone: number | null; children: React.ReactNode }) {
-  const [stage] = useState(createStage)
+/** Trang chủ: ba màn, mỗi cú lăn chuột hay cú vuốt là một màn. */
+export function Home({ user, progress, justDone, toMap }: { user: User; progress: Progress; justDone: number | null; toMap: boolean }) {
   const teacher = user.role === 'teacher'
   useFreshProgress(user.id, progress.plays)
-  const seen = useSyncExternalStore(never, () => tutorialSeen(user.id, 0), () => true) // máy chủ không biết, coi như đã xem
-  const [touring, setTouring] = useState(true)
-  const endTour = useCallback(() => { markTutorialSeen(user.id, 0); setTouring(false) }, [user.id])
+  const root = useRef<HTMLElement>(null), scene = useRef<HTMLDivElement>(null), veil = useRef<HTMLDivElement>(null), board = useRef<BoardHandle>(null), fair = useRef<FairHandle>(null), land = useRef<Landing | null>(null), at = useRef(toMap ? 2 : 0)
+  const [look, setLook] = useState<'loading' | 'ready' | 'none'>('loading'), [mapSettled, setMapSettled] = useState(false)
+  const [say, setSay] = useState<Say | null>(null)
+  const touch = useSyncExternalStore(watchTouch, () => matchMedia(TOUCH).matches, () => false)
 
-  function toFair(e: React.MouseEvent) {
-    e.preventDefault()
-    document.getElementById('hoi-cho')!.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })
-    stage.api.emit('toi-hoi-cho')
-  }
+  const onMove = useCallback((p: number) => {
+    at.current = p
+    const el = root.current!
+    land.current?.setProgress(p)
+    fair.current?.show(p > 1.5)
+    veil.current!.style.setProperty('--c', Math.max(0, 1 - Math.abs(p - 1.5) * 2).toFixed(4))
+    veil.current!.style.visibility = p > 1 && p < 2 ? 'visible' : 'hidden'
+    el.style.setProperty('--p', p.toFixed(4))
+    el.dataset.xem = p > 1.5 ? 'ban-do' : 'canh'
+  }, [])
+  const { index, moving, go } = usePager(root, IDS, toMap ? 2 : 0, onMove)
+  const man = index as Man
+
+  // cảnh 3D hai màn đầu; em vào thẳng bản đồ thì để bản đồ tải xong trước
+  const wantScene = index < 2 || mapSettled
+  useEffect(() => {
+    if (!wantScene || !scene.current) return
+    let gone = false
+    import('@/three/landing')
+      .then(m => (gone ? null : m.createLanding(scene.current!, {
+        onBoard: (r, dx, dy) => board.current?.put(r, dx, dy),
+        onPoke: name => { const text = poke(name); if (text) setSay({ text, clip: 'Cheer' }) },
+      })))
+      .then(l => {
+        if (!l) return
+        if (gone) return l.dispose()
+        land.current = l
+        l.setProgress(at.current)
+        setLook('ready')
+      })
+      .catch(e => {
+        console.warn('Không dựng được cảnh 3D trang chủ.', e)
+        if (!gone) setLook('none')
+      })
+    return () => {
+      gone = true
+      land.current?.dispose()
+      land.current = null
+    }
+  }, [wantScene])
+
+  // tới màn nào Tí Nghé nói câu của màn đó
+  const who = { name: user.name, teacher, progress, touch }, line = hello(man, who)
+  useEffect(() => {
+    if (moving) return
+    const t = setTimeout(() => setSay({ text: line }), 30)
+    return () => clearTimeout(t)
+  }, [moving, line])
+
   return (
-    <main>
-      <header className={css.top}>
+    <main ref={root} className={css.home} data-man={index} data-xem="canh" data-canh={look} data-dang-chuyen={moving || undefined}>
+      <div ref={scene} className={css.scene} />
+      <section className={css.name} aria-label="Tên bài" inert={index !== 0}>
+        <h1><Bubbly text={LESSON.title} /></h1>
+      </section>
+      <section className={css.lesson} aria-label="Bài học" inert={index !== 1}>
+        <LessonBoard ref={board} on={index === 1 && !moving} flat={look !== 'ready'} onDraw={n => { if (n === 1) setSay({ text: 'Quả đầu tiên! Em xem, bảng đã có thêm một vạch rồi đó.', clip: 'Cheer' }); else if (n === 10) setSay({ text: 'Bốc 10 lần rồi! Màu nào nhiều banh hơn thì hay ra hơn, đúng chưa?', clip: 'Cheer' }) }} />
+      </section>
+      <section className={css.mapMan} aria-label="Bản đồ hội chợ" inert={index !== 2}>
+        <FairSection ref={fair} load={index === 2 || look !== 'loading'} progress={progress} teacher={teacher} justDone={justDone} onSay={setSay} onSettled={() => setMapSettled(true)} />
+      </section>
+      <div ref={veil} className={css.veil} aria-hidden="true">
+        {/* eslint-disable-next-line @next/next/no-img-element -- ảnh tĩnh đã nén sẵn */}
+        {PUFFS.map(([x, y, w, d], i) => <img key={i} src="/images/may.webp" alt="" style={{ left: `${x}%`, top: `${y}%`, '--w': w, '--d': d, '--i': i } as React.CSSProperties} />)}
+      </div>
+      <header className={css.top} data-giu>
         <p>Chào <b>{user.name}</b></p>
         <nav>
           {teacher && <><Link className="btn" href="/giao-vien/thong-ke">Thống kê</Link><Link className="btn" href="/giao-vien/tai-khoan">Tài khoản</Link></>}
           <SignOutButton userId={user.id} />
         </nav>
       </header>
-      <SaveNotice userId={user.id} />
-      <section className={css.intro}>
-        <div className={css.words}>
-          <h1>{LESSON.title}</h1>
-          <p className={css.lead}>{LESSON.intro}</p>
-          <a className={`btn main ${css.go}`} href="#hoi-cho" data-tut="toi-hoi-cho" onClick={toFair}>Tới hội chợ</a>
-        </div>
-        <HeroSlot clip="Wave" size="clamp(210px, 42svh, 400px)" />
-      </section>
-      {children}
-      <FairSection progress={progress} teacher={teacher} justDone={justDone} stage={stage} />
-      {!teacher && progress.plays === 0 && !seen && touring && <Tutorial stage={stage} steps={TOUR} mode="spotlight" exit={<SignOutButton userId={user.id} />} onDone={endTour} />}
+      <div className={css.note}><SaveNotice userId={user.id} /></div>
+      <nav className={css.dots} aria-label="Các màn" data-giu>
+        {NAMES.map((n, i) => <button key={n} aria-label={n} aria-current={i === index ? 'step' : undefined} onClick={() => go(i)}><span>{n}</span></button>)}
+      </nav>
+      {index < 2 && <button className={css.cue} data-giu onClick={() => go(index + 1)}><span>{touch ? 'Vuốt lên' : 'Cuộn xuống'}</span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={touch ? 'M5 15l7-7 7 7' : 'M5 9l7 7 7-7'} /></svg></button>}
+      <Buddy say={say} onSay={setSay} nudges={nudges(man, who)} onGo={go} quiet={moving} />
     </main>
   )
 }

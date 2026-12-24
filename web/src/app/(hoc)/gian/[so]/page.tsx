@@ -18,6 +18,6 @@ export default async function Page({ params }: Props) {
   const game = await find(params)
   if (!game) notFound()
   const user = await requireUser(), progress = await loadProgress(user)
-  if (user.role === 'student' && !canPlay(progress, game.no)) redirect('/')
+  if (user.role === 'student' && !canPlay(progress, game.no)) redirect('/#hoi-cho')
   return <StallShell no={game.no} user={user} progress={progress} />
 }

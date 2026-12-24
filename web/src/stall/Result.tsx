@@ -61,7 +61,7 @@ export function Result({ no, result, pending, stage, guide, plays }: { no: numbe
         <h2>{CHEER[medals]}</h2>
         <p className={css.medals} data-tut="huy-chuong" aria-hidden="true">{[1, 2, 3].map(i => <span key={i} style={{ '--i': i } as React.CSSProperties}><Medal on={i <= medals} size={72} /></span>)}</p>
         <p role="status">{pending ? SAVE[state] : 'Thầy cô chơi thử nên không lưu kết quả.'}</p>
-        <Link className="btn main" data-tut="ve-ban-do" aria-disabled={!settled} href={pending ? `/?xong=${no}` : '/'} onClick={e => { if (settled) stage.api.emit('ve-ban-do'); else e.preventDefault() }}>Về bản đồ</Link>
+        <Link className="btn main" data-tut="ve-ban-do" aria-disabled={!settled} href={pending ? `/?xong=${no}` : '/#hoi-cho'} onClick={e => { if (settled) stage.api.emit('ve-ban-do'); else e.preventDefault() }}>Về bản đồ</Link>
       </div>
       {guide && settled && enjoyed && <Tutorial stage={stage} steps={steps(medals)} mode="spotlight" />}
     </section>

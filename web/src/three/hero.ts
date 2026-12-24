@@ -5,7 +5,10 @@ import { loadModel } from './loader'
 import { isPhone } from './quality'
 
 export type HeroClip = 'Idle' | 'Wave' | 'Walk' | 'Cheer'
-export type HeroView = { play(c: HeroClip, once?: boolean): void; resize(): void; dispose(): void }
+export type HeroView = { play(c: HeroClip, once?: boolean): void; /** Quay mặt về phía -1 (trái) đến 1 (phải). */ look(x: number): void; resize(): void; dispose(): void }
+
+/** Khung vẽ cao gấp bấy nhiêu lần chỗ đứng, khớp với hero.module.css. */
+const HEADROOM = 1.35
 
 /** Tí Nghé đứng một mình trên nền trong suốt. */
 export async function createHero(canvas: HTMLCanvasElement): Promise<HeroView> {
@@ -35,7 +38,7 @@ export async function createHero(canvas: HTMLCanvasElement): Promise<HeroView> {
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 50)
   const mixer = new THREE.AnimationMixer(model), actions = new Map(gltf.animations.map(c => [c.name, mixer.clipAction(c)]))
   const spin = model.getObjectByName('spin')
-  let current: THREE.AnimationAction | undefined, back: ReturnType<typeof setTimeout> | undefined, visible = true
+  let current: THREE.AnimationAction | undefined, back: ReturnType<typeof setTimeout> | undefined, visible = true, yaw = 0, wantYaw = 0
   function play(name: HeroClip, once = false) {
     clearTimeout(back)
     const next = actions.get(name)
@@ -51,7 +54,9 @@ export async function createHero(canvas: HTMLCanvasElement): Promise<HeroView> {
     const w = canvas.clientWidth, h = canvas.clientHeight
     if (!w || !h) return
     renderer.setSize(w, h, false)
-    camera.aspect = w / h
+    const room = h * (1 - 1 / HEADROOM) // phần dư phía trên để lúc nhảy lên không bị cắt nón
+    camera.aspect = w / (h - room)
+    camera.setViewOffset(w, h - room, 0, -room, w, h)
     const d = Math.max(5.6, 4.9 / camera.aspect)
     camera.position.set(0.18 * d, 1.08 + 0.1 * d, 0.97 * d)
     camera.lookAt(0, 1.08, 0)
@@ -68,11 +73,14 @@ export async function createHero(canvas: HTMLCanvasElement): Promise<HeroView> {
     if (!visible) return
     mixer.update(dt)
     if (spin) spin.rotation.z += dt * (current === actions.get('Idle') ? 3 : 8)
+    yaw += (wantYaw - yaw) * (1 - Math.exp(-dt * 5))
+    model.rotation.y = yaw
     renderer.render(scene, camera)
   })
   play('Idle')
   return {
     play,
+    look(x) { wantYaw = x * 0.6 },
     resize,
     dispose() {
       clearTimeout(back)

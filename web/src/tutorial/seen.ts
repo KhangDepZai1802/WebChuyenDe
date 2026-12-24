@@ -9,7 +9,6 @@ function read(userId: string): number[] {
     return []
   }
 }
-/** Gian 0 là hướng dẫn ở trang chủ. */
 export const tutorialSeen = (userId: string, game: number) => read(userId).includes(game)
 export function markTutorialSeen(userId: string, game: number) {
   try {

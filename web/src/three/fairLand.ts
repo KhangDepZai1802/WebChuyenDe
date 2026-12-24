@@ -116,6 +116,7 @@ export function buildLand(shape: Shape, world: THREE.Group, seaU: SeaUniforms, s
       }`,
   }))
   sea.position.y = -.36
+  sea.name = 'sea'
   world.add(sea)
 
   // nét đứt uốn lượn và ván cầu
