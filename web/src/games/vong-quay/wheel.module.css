@@ -26,6 +26,6 @@
 /* giảm chuyển động: chữ hiện ngay và ở lại tới khi tới lượt em đánh dấu */
 @media (prefers-reduced-motion: reduce) {
   .say, .say[data-brief], .shout, .prize { animation: none !important }
-  .shout[data-over], .prize { display: none }
+  .shout:not([data-an-mung]), .prize { display: none }
 }
 @media (min-aspect-ratio: 1/1) { .flat[data-flat='poster'] { padding-left: 42% } }

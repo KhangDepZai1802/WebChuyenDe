@@ -1,6 +1,8 @@
 .frame { height: 100%; display: grid; gap: 8px; grid-template: 'view view' minmax(0, 1fr) 'info info' auto 'tab tab' auto 'act map' auto / minmax(0, 1fr) auto }
 .view { grid-area: view; position: relative; min-height: 0; overflow: hidden; border-radius: 28px; margin: 0 10px }
 .coach { position: absolute; z-index: 2; left: 8px; right: 8px; bottom: 8px; display: flex; justify-content: center }
+/* lúc ăn mừng thì lời nhắc nhường chỗ, hết lại hiện ra */
+.view:has([data-an-mung]) .coach { visibility: hidden }
 .info { grid-area: info; padding: 0 14px }
 .tab { grid-area: tab; padding: 0 10px 5px }
 .act { grid-area: act; display: grid; place-items: center; align-content: center; gap: 6px; min-height: 80px; padding: 0 0 8px 12px; text-align: center; font-weight: 700; line-height: 1.2 }

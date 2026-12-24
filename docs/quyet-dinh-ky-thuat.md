@@ -35,6 +35,13 @@ Những chỗ bản kế hoạch không nói rõ hoặc không hợp thực tế
 - Việc 12: bước 5 (Supabase thật) và 6 (điện thoại thật) chờ người dùng — cần tài khoản và máy của họ — đuôi .invalid có thể bị từ chối, đổi một dòng
 - Việc 12: thêm lối ra ở góc trong lúc hướng dẫn (Đổi bạn khác ở trang chủ, Thoát trong gian) — em đăng nhập nhầm bị kẹt; đây không phải nút bỏ qua, lần sau vẫn xem hướng dẫn từ đầu — không
 - Lượt soát cuối: đồng ý với danh sách "Declined to judge" của người soát — đều là điều bạn đã chấp nhận trong thiết kế hoặc cần thiết bị/tài khoản thật để kiểm — Back khi đang chơi dở thoát ra không hỏi
+- Trò 1: vỏ gian đưa bản đồ nhỏ và lời nhắc cho trò tự đặt chỗ (`PlayFrame`) — bản duyệt đặt nút Quay cạnh bản đồ nhỏ — thay cho dải riêng ở việc 8 và 11
+- Trò 1: poster không có bản đồ nhỏ — đúng như bản duyệt, bản đồ nhỏ chỉ cần lúc chơi — không
+- Trò 1: lời nhắc nằm ở đáy khung cảnh, không kèm Tí Nghé thứ hai — trong cảnh đã có Tí Nghé — trò sau đừng để thứ quan trọng sát đáy cảnh
+- Trò 1: hướng dẫn có thêm bước chỉ để xem (`watch`) — không có bước này thì vòng quay bị mờ lúc đang quay — thêm một câu so với bản duyệt
+- Trò 1: có vòng quay phẳng dự phòng khi không dựng được 3D, mất cảnh giữa chừng hoặc tải quá 20 giây — gian 1 khóa các gian sau nên không được kẹt — kém đẹp hơn
+- Trò 1: poster, lượt thử, chơi thật dùng chung một cảnh, giữ lại 1 giây sau khi gỡ — khỏi dựng lại ba lần — không
+- Trò 1: màu kim chỉ được đọc cho phần mềm đọc màn hình — em khiếm thị vẫn chơi được, bài kiểm tra cũng dựa vào đó — không
 
 ## Lỗi nhỏ còn để lại
 

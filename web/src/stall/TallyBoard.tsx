@@ -27,7 +27,7 @@ export function TallyBoard({ head, rows, tally, mode, guess, checked, missed, mi
         {rows.map((r, i) => (
           <tr key={r.name} data-tut={`hang-${i}`} data-ok={mode === 'done' ? true : checked[i] ?? undefined}>
             <td>
-              <button className={css.chip} data-tut={`o-${i}`} data-miss={missed === i ? misses % 2 : undefined} disabled={mode !== 'mark'} style={{ '--k': r.color, '--d': r.deep, '--t': r.ink ?? '#fff' } as CSSProperties} onClick={() => onMark(i)}>{r.name}</button>
+              <button className={css.chip} data-tut={`o-${i}`} data-miss={missed === i ? misses % 2 : undefined} disabled={mode !== 'mark'} style={{ '--k': r.color, '--d': r.deep, '--t': r.ink ?? '#fff' } as CSSProperties} onClick={() => onMark(i)}><span>{r.name}</span></button>
             </td>
             <td><Marks n={tally[i]} /></td>
             <td>

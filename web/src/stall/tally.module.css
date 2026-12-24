@@ -4,11 +4,13 @@
 .board td:first-child { width: 118px }
 .board td:last-child, .board th:last-child { width: 78px }
 .board[data-mode='fill'] td:last-child, .board[data-mode='fill'] th:last-child, .board[data-mode='done'] td:last-child, .board[data-mode='done'] th:last-child { width: 142px }
-.chip { width: 100%; min-height: 48px; padding: 2px 6px; border: 0; border-radius: 16px; background: var(--k); color: var(--t); box-shadow: 0 4px 0 var(--d); font-weight: 800; font-size: 1.1rem; line-height: 1.1; cursor: pointer }
+.chip { width: 100%; padding: 0; border: 0; background: none; font-weight: 800; font-size: 1.1rem; line-height: 1.1; cursor: pointer }
 .chip:disabled { cursor: default }
-.board[data-mode='mark'] .chip { animation: beat .9s infinite ease-in-out }
-.board[data-mode='mark'] .chip[data-miss='0'] { animation: no .4s }
-.board[data-mode='mark'] .chip[data-miss='1'] { animation: no2 .4s }
+/* nhấp nháy nằm ở lớp trong để vùng bấm đứng yên, vòng sáng hướng dẫn khỏi rung theo */
+.chip span { display: grid; place-items: center; min-height: 48px; padding: 2px 6px; border-radius: 16px; background: var(--k); color: var(--t); box-shadow: 0 4px 0 var(--d) }
+.board[data-mode='mark'] .chip span { animation: beat .9s infinite ease-in-out }
+.board[data-mode='mark'] .chip[data-miss='0'] span { animation: no .4s }
+.board[data-mode='mark'] .chip[data-miss='1'] span { animation: no2 .4s }
 .marks { display: block; height: 40px; max-width: 100%; margin: 0 auto }
 .marks line { stroke: var(--ink); stroke-width: 4.5; stroke-linecap: round; stroke-dasharray: 1 }
 .marks line:last-child { animation: draw .3s }
@@ -21,16 +23,17 @@
 @media (max-aspect-ratio: 1/1) and (max-height: 700px) {
   .board td { height: 52px; padding: 2px 8px }
   .board th { padding: 1px 8px }
-  .chip { min-height: 44px }
+  .chip span { min-height: 44px }
 }
 @media (min-aspect-ratio: 1/1) and (min-height: 481px) {
   .board td { height: 76px }
-  .chip { min-height: 60px; font-size: 1.25rem }
+  .chip { font-size: 1.25rem }
+  .chip span { min-height: 60px }
 }
 @media (max-height: 480px) and (min-aspect-ratio: 1/1) {
   .board th { padding: 1px 8px }
   .board td { height: 50px; padding: 2px 8px }
-  .chip { min-height: 44px }
+  .chip span { min-height: 44px }
 }
 @keyframes beat { 50% { transform: scale(1.06) } }
 @keyframes no { 25% { transform: translateX(-7px) } 75% { transform: translateX(7px) } }

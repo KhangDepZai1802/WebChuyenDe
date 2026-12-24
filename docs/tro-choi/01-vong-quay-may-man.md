@@ -1,6 +1,6 @@
 # Trò 1: Vòng Quay May Mắn
 
-**Trạng thái: ĐÃ DUYỆT ngày 24/12/2026.** Bản xem thử: `design/tro-01-vong-quay/xem-tro-1.html`
+**Trạng thái: ĐÃ DUYỆT ngày 24/12/2026.** Bản xem thử: `design/tro-01-vong-quay/xem-tro-1.html`. Bản chạy thật: `web/src/games/vong-quay/`
 
 **(bạn chốt)** là ý bạn đã nói. **(đề xuất)** là ý Claude thêm vào, bạn đã đồng ý.
 
@@ -57,11 +57,15 @@ Máy bật chế độ giảm chuyển động thì vòng chỉ quay 1 giây. Â
 Một lượt thử không tính, vòng được sắp sẵn cho trúng:
 1. "Chào em! Trúng ô cỏ bốn lá là có huy chương đó!" (kèm hình huy chương)
 2. "Em bấm nút Quay nhé!" (sáng nút Quay)
-3. "Kim chỉ màu vàng. Em chạm vào màu vàng trong bảng nha!" (sáng ô Vàng)
-4. "Bảng có thêm một vạch rồi. Mỗi vạch là một lần quay." (sáng hàng Vàng)
-5. "Em giỏi lắm! Giờ mình quay thật 10 lượt nhé!"
+3. "Xem vòng quay kìa! Kim sẽ dừng ở màu nào đây?" (sáng vòng quay, em chỉ ngồi xem; thêm khi dựng)
+4. "Kim chỉ màu vàng. Em chạm vào màu vàng trong bảng nha!" (sáng ô Vàng)
+5. "Bảng có thêm một vạch rồi. Mỗi vạch là một lần quay." (sáng hàng Vàng)
+6. "Em giỏi lắm! Giờ mình quay thật 10 lượt nhé!"
 
 Khi chơi thật lần đầu, Tí Nghé đi cùng và nhắc bước kế, kể cả lúc điền số lần.
+
+## Máy không chạy được 3D
+Vòng quay đổi sang bản phẳng cùng luật, để em vẫn chơi xong gian này và mở được gian sau.
 
 ## Lưu lại
 Số huy chương, dãy 10 màu đã ra, số lần chạm sai màu. **(đề xuất, để sau này giáo viên xem em nào đếm còn nhầm)**

@@ -17,7 +17,7 @@ const game: GameModule = {
   coachSteps: [
     { say: 'Lượt này tính thật nè. Em bấm Quay nha!', target: 'buoc-ke', wait: { event: 'quay' } },
     { say: 'Xem kim dừng ở màu nào rồi chạm vào màu đó trong bảng nhé!', target: 'buoc-ke', wait: { event: 'danh-dau' } },
-    { say: 'Đúng rồi! Em cứ quay rồi đánh dấu cho đủ 10 lượt nha!', target: 'buoc-ke', wait: { event: 'het-luot' } },
+    { say: 'Em cứ quay rồi đánh dấu cho đủ 10 lượt nha!', target: 'buoc-ke', wait: { event: 'het-luot' } },
     { say: 'Đủ 10 lượt! Em đếm vạch, bấm + cho đủ số lần rồi bấm Kiểm tra.', target: 'buoc-ke', wait: { event: 'dien-xong' } },
   ],
 }

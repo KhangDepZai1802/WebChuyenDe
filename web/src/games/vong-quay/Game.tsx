@@ -76,7 +76,7 @@ export function Game({ mode, script, tutorial, map, coach, onFinish }: GameProps
       view={<>
         <WheelStage look="play" onView={setView} />
         {said && <p key={`${s.phase}${s.turn}${said}`} className={css.say} data-brief={s.phase === 'ready' || undefined} role="status">{said}</p>}
-        {celebrating && <p className={css.shout} data-over={!stopped || undefined}>Trúng huy chương!</p>}
+        {celebrating && <p className={css.shout} data-an-mung={stopped || undefined}>Trúng huy chương!</p>}
         <p className="sr" role="status" data-testid="kim">{(stopped || s.phase === 'mark') && `Kim chỉ màu ${lower(colorOf(s.slot))}${isLucky(s.slot) ? ', ô may mắn' : ''}`}</p>
       </>}
       info={
