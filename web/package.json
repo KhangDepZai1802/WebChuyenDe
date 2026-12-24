@@ -14,7 +14,10 @@
     "typecheck": "tsc --noEmit",
     "tao-giao-vien": "tsx --conditions=react-server scripts/create-teacher.ts",
     "models": "node scripts/build-models.mjs",
-    "anh-ban-do": "tsx --env-file=.env.local scripts/shoot-mini-map.ts"
+    "anh-ban-do": "tsx --env-file=.env.local scripts/shoot-mini-map.ts",
+    "thu-dang-nhap": "tsx --env-file=.env.local scripts/load-login.ts",
+    "tai-khoan-thu": "tsx --env-file=.env.local scripts/seed-demo.ts",
+    "thu-dien-thoai": "tsx --env-file=.env.local scripts/phone.ts"
   },
   "dependencies": {
     "@fontsource-variable/baloo-2": "^5.3.1",
