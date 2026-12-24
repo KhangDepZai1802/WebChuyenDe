@@ -1,6 +1,6 @@
 # Các ý đã chốt — Web chuyên đề Xác suất thống kê
 
-Cập nhật: 24/12/2026. Ghi chú **(đề xuất)** là ý Claude đưa ra, bạn chưa xác nhận riêng.
+Cập nhật: 25/12/2026. Ghi chú **(đề xuất)** là ý Claude đưa ra, bạn chưa xác nhận riêng.
 
 ## Chung
 - Học sinh lớp 4. Trọng tâm: kiểm đếm số lần một sự kiện lặp lại (vạch đếm và số lần). **(đề xuất)**
@@ -13,6 +13,8 @@ Cập nhật: 24/12/2026. Ghi chú **(đề xuất)** là ý Claude đưa ra, b�
 - Mỗi trò tối đa 3 huy chương may mắn, cả hội chợ tối đa 33.
 - Xong một gian thì mở gian kế, kể cả khi được 0 huy chương. Xong cả 11 gian mới được chơi lại, giữ kết quả tốt nhất.
 - Bằng huy chương thì ai chơi ít lượt hơn xếp trên.
+
+- Trang chủ 3 màn, cổng đăng nhập 3D và hộp chat Tí Nghé **đã duyệt 25/12/2026**: `docs/superpowers/specs/2026-12-25-trang-chu-moi-design.md`.
 
 ## Lưu tiến độ và hướng dẫn
 - Chơi xong gian nào lưu ngay gian đó vào tài khoản. Bị thoát giữa chừng thì chỉ chơi lại gian đang dở.
