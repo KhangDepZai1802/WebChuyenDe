@@ -1,0 +1,20 @@
+
+  /* ---------- riêng trò 4: chọn bình phép ---------- */
+  body[data-view=play].picking #app { grid-template: "bar" auto "view" minmax(0, 1fr) / minmax(0, 1fr) !important; gap: 8px }
+  body[data-view=play].picking #view, .picking .tab { margin: 0 10px 10px }
+  .picking .left, .picking .dock, .picking .board { display: none }
+  .picking .tab { grid-area: view; z-index: 2; position: relative; padding: 0; pointer-events: none }
+  .picking .act { grid-area: view; z-index: 3; align-self: start; justify-self: center; align-content: start; min-height: 0; padding: 12px 20px 0; pointer-events: none; line-height: 1.15; transition: opacity .2s }
+  .picking .act strong { padding: 5px 22px 7px; border-radius: 30px; background: #fff; font-size: clamp(1.35rem, 2.9vw, 2.1rem); font-weight: 800; line-height: 1.1; box-shadow: 0 5px 0 #2d336833 }
+  .picking .act span { margin-top: -3px; padding: 3px 16px 4px; border-radius: 0 0 18px 18px; background: var(--gold) }
+  .chosen .act { opacity: 0 }
+  #pick button { position: absolute; pointer-events: auto; background: none; border-radius: 40px }
+  .chosen #shout { font-size: clamp(3rem, 11vw, 6.5rem); bottom: 6% }
+  /* nước màu dâng đầy màn rồi rút đi */
+  #wipe { position: absolute; z-index: 9; inset: 0; pointer-events: none; visibility: hidden; transform: translateY(110%); background: linear-gradient(#fff5, #fff0 30%) var(--k) }
+  #wipe::before { content: ""; position: absolute; left: -10%; right: -10%; bottom: calc(100% - 1px); height: 46px; background: radial-gradient(circle at 50% 100%, var(--k) 0 68%, #0000 70%) 0 0 / 92px 46px repeat-x }
+  #wipe::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle, #ffffff8c 0 9px, #0000 10px) 0 0 / 120px 130px, radial-gradient(circle, #ffffff66 0 16px, #0000 17px) 50px 60px / 190px 170px }
+  #wipe.on { animation: rise 1.15s both } @keyframes rise { 0% { visibility: visible; transform: translateY(112%) } 40%, 56% { visibility: visible; transform: none } 100% { visibility: hidden; transform: translateY(112%) } }
+  @media (max-height: 599px) and (min-aspect-ratio: 1/1) { .picking .act { grid-auto-flow: column; gap: 12px; align-items: baseline; padding-top: 6px; font-size: .92rem } .picking .act strong { font-size: 1.2rem; padding: 2px 16px 3px } .picking .act span { margin: 0; border-radius: 16px } }
+  @media (max-width: 350px) { .picking .act { padding: 10px 6px 0 } .picking .act strong { font-size: 1.15rem } .picking .act span { font-size: .88rem } }
+  @media (prefers-reduced-motion: reduce) { #wipe { display: none } }
