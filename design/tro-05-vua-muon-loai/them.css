@@ -1,0 +1,34 @@
+
+  /* ---------- riêng trò 5: sân khấu xoay để chọn tay đua ---------- */
+  .chip img, #pick img { flex: none; border-radius: 50%; background: #fff; border: 2px solid #fff }
+  .chip img { width: calc(var(--chip) - 6px); height: calc(var(--chip) - 6px); margin-left: -6px }
+  body[data-view=play].picking #app { grid-template: "bar" auto "view" minmax(0, 1fr) / minmax(0, 1fr) !important; gap: 8px }
+  body[data-view=play].picking #view, .picking .tab { margin: 0 10px 10px }
+  .picking .left, .picking .dock, .picking .board { display: none }
+  .picking .tab { grid-area: view; z-index: 2; position: relative; padding: 0; pointer-events: none }
+  .picking .act { grid-area: view; z-index: 3; align-self: start; justify-self: center; align-content: start; min-height: 0; padding: 12px 20px 0; pointer-events: none; transition: opacity .2s }
+  .picking .act strong { padding: 5px 22px 7px; border-radius: 30px; background: #fff; font-size: clamp(1.3rem, 2.9vw, 2.1rem); font-weight: 800; line-height: 1.1; box-shadow: 0 5px 0 #2d336833 }
+  .chosen .act, .chosen #pick { opacity: 0; pointer-events: none }
+  #pick { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 8px 14px; display: grid; justify-items: center; gap: 10px }
+  body:not(.picking) #pick { display: none }
+  #pick .faces { display: flex; align-items: center; justify-content: center; gap: clamp(4px, 1vw, 12px); max-width: 100% }
+  #pick .faces button { pointer-events: auto; position: relative; flex: 0 1 auto; padding: 0; background: none; border-radius: 50%; transition: transform .18s }
+  #pick .faces img { display: block; width: clamp(40px, min(12.2vw, 9vh), 74px); aspect-ratio: 1; border: 4px solid var(--k); box-shadow: 0 4px 0 var(--d) }
+  #pick .faces b { position: absolute; right: -4px; bottom: -5px; min-width: 1.5em; line-height: 1.45em; border-radius: 1em; background: var(--k); color: var(--t); border: 2px solid #fff; font-size: clamp(.8rem, 1.6vw, 1.05rem); font-weight: 800 }
+  #pick .faces [aria-pressed=true] { transform: translateY(-8px) scale(1.14) } #pick .faces [aria-pressed=true] img { border-color: #fff; box-shadow: 0 0 0 4px var(--k), 0 8px 0 3px var(--d) }
+  #pick .turn { width: clamp(34px, 9vw, 54px); aspect-ratio: 1; background: #fff !important; color: var(--ink, #2d3368); font-size: 2rem; font-weight: 800; line-height: .8; box-shadow: 0 4px 0 #2d336833 }
+  #pick .main { pointer-events: auto; background: var(--k); color: var(--t); box-shadow: 0 6px 0 var(--d); white-space: nowrap }
+  .chosen #shout { font-size: clamp(2.6rem, 10vw, 6rem); bottom: 6% }
+  /* hai tán lá khép lại rồi mở ra */
+  #wipe { position: absolute; z-index: 9; inset: 0; overflow: hidden; pointer-events: none; visibility: hidden }
+  #wipe::before, #wipe::after { content: ""; position: absolute; top: -10%; bottom: -10%; width: 62%; background: radial-gradient(ellipse at 0 50%, #5cc06a 0 66%, #37a05a 67% 69%, #0000 70%) 100% 0 / 150px 128px repeat-y, radial-gradient(ellipse at 0 50%, #2f9e5b 0 66%, #0000 70%) calc(100% - 46px) 64px / 170px 150px repeat-y, linear-gradient(90deg, #1f7f4c, #2b9457) 0 0 / calc(100% - 140px) 100% no-repeat }
+  #wipe::before { left: 0; translate: -105% 0 } #wipe::after { right: 0; scale: -1 1; translate: 105% 0 }
+  #wipe.on { animation: seen 1.2s both } #wipe.on::before { animation: la 1.2s both } #wipe.on::after { animation: lb 1.2s both }
+  @keyframes seen { 0%, 99% { visibility: visible } 100% { visibility: hidden } }
+  @keyframes la { 0% { translate: -105% 0 } 40%, 56% { translate: 0 0 } 100% { translate: -105% 0 } } @keyframes lb { 0% { translate: 105% 0 } 40%, 56% { translate: 0 0 } 100% { translate: 105% 0 } }
+  @media (max-height: 599px) and (min-aspect-ratio: 1/1) { .picking .act { padding-top: 6px } .picking .act strong { font-size: 1.2rem; padding: 2px 16px 3px } #pick { grid-auto-flow: column; justify-content: center; align-items: center; gap: 16px; padding-bottom: 12px } #pick .main { min-height: 46px; padding: 3px 20px; min-width: 0 } #pick .faces img { width: 44px; border-width: 3px } }
+  @media (max-aspect-ratio: 1/1) and (max-width: 420px) { #pick .turn { display: none } #pick .faces { gap: 6px } }
+  @media (max-width: 350px) { .picking .act { padding: 10px 6px 0 } .picking .act strong { font-size: 1.15rem } }
+  @media (prefers-reduced-motion: reduce) { #wipe { display: none } }
+  /* bảng trò này mỗi hàng nhiều nhất 5 vạch nên nhường chỗ cho đường đua */
+  @media (min-aspect-ratio: 1/1) and (max-height: 599px) { body.six[data-view=play] #app { grid-template-columns: minmax(0, 1fr) minmax(220px, .62fr) auto } body.six[data-view=play]:has(.board[data-mode=fill]) #app, body.six[data-view=play]:has(.board[data-mode=done]) #app { grid-template-columns: minmax(0, .62fr) minmax(300px, 1fr) auto } }

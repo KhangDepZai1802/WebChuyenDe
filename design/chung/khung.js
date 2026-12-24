@@ -120,7 +120,7 @@ function drawMedals(pop) {
 function drawBoard(info, mode, tally, count, mine = -1) {
   $('board').dataset.mode = mode;
   $('rows').innerHTML = info.map((r, i) => {
-    const num = mode === 'fill' ? `<div class="step"><button data-n="${i},-1" aria-label="${r.name} bớt 1">−</button><output>${count[i]}</output><button data-n="${i},1" aria-label="${r.name} thêm 1">+</button></div>` : mode === 'done' ? `<output>${tally[i]}</output>` : '<span class="blank">?</span>';
+    const num = mode === 'fill' ? `<div class="step"><button data-n="${i},-1" aria-label="${r.label ?? r.name} bớt 1">−</button><output>${count[i]}</output><button data-n="${i},1" aria-label="${r.label ?? r.name} thêm 1">+</button></div>` : mode === 'done' ? `<output>${tally[i]}</output>` : '<span class="blank">?</span>';
     return `<tr style="${r.css}" ${i === mine ? 'data-mine' : ''} ${mode === 'done' ? 'data-ok="true"' : ''}><td><button class="chip" data-c="${i}" aria-label="${r.label ?? r.name}" ${mode === 'mark' ? '' : 'disabled'}><span>${r.icon ?? '<i></i>'}${r.name}</span></button></td><td>${strokes(tally[i])}</td><td>${num}</td></tr>`;
   }).join('');
 }
