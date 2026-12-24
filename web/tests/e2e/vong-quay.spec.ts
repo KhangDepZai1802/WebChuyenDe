@@ -6,7 +6,7 @@ test.use({ contextOptions: { reducedMotion: 'reduce' } }) // vòng chỉ quay 1 
 
 const NAMES = ['Đỏ', 'Vàng', 'Xanh lá'], KEYS = ['do', 'vang', 'xanh']
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
-const kim = (page: Page) => page.getByTestId('kim')
+const kim = (page: Page) => page.getByTestId('vua-ra')
 
 /** Vào chơi thật ngay, bỏ qua phần hướng dẫn. */
 async function enter(page: Page) {
@@ -143,7 +143,7 @@ test('đang quay mà mất cảnh 3D: đổi sang vòng phẳng, dừng ra cùng
   await expect(page.getByText('Còn 9 lượt')).toBeVisible()
 })
 
-const SIZES = [[360, 640], [390, 780], [640, 360], [812, 375], [768, 1024], [1280, 600], [1366, 768]]
+const SIZES = [[360, 640], [390, 780], [640, 360], [812, 375], [768, 1024], [1024, 500], [1280, 600], [1366, 768]]
 for (const [w, h] of SIZES) test(`không có gì che nhau hay tràn ra ngoài ở ${w}×${h}`, async ({ page }) => {
   await page.setViewportSize({ width: w, height: h })
   await enter(page)

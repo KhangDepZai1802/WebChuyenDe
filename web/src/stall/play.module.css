@@ -1,8 +1,8 @@
 .frame { height: 100%; display: grid; gap: 8px; grid-template: 'view view' minmax(0, 1fr) 'info info' auto 'tab tab' auto 'act map' auto / minmax(0, 1fr) auto }
 .view { grid-area: view; position: relative; min-height: 0; overflow: hidden; border-radius: 28px; margin: 0 10px }
-.coach { position: absolute; z-index: 2; left: 8px; right: 8px; bottom: 8px; display: flex; justify-content: center }
+.coach { grid-area: view; align-self: end; z-index: 2; min-width: 0; margin: 0 18px 8px; display: flex; justify-content: center }
 /* lúc ăn mừng thì lời nhắc nhường chỗ, hết lại hiện ra */
-.view:has([data-an-mung]) .coach { visibility: hidden }
+.frame:has([data-an-mung]) .coach { visibility: hidden }
 .info { grid-area: info; padding: 0 14px }
 .tab { grid-area: tab; padding: 0 10px 5px }
 .act { grid-area: act; display: grid; place-items: center; align-content: center; gap: 6px; min-height: 80px; padding: 0 0 8px 12px; text-align: center; font-weight: 700; line-height: 1.2 }
@@ -12,20 +12,27 @@
   .frame { gap: 6px }
   .act { min-height: 72px }
   .map { padding-bottom: 6px }
+  .frame[data-busy]:has([data-dan]) .coach { grid-area: act; align-self: center; margin: 0 0 8px 12px }
+  .frame[data-busy]:has([data-dan]) .coach [data-bubble] { padding: 6px 12px; font-size: .95rem; line-height: 1.2 }
+  .frame[data-busy]:has(.coach [data-bubble]) .act [data-dan]:not([role='alert']) { visibility: hidden }
+  .frame[data-busy]:has([data-dan][role='alert']) .coach { visibility: hidden }
 }
 @media (min-aspect-ratio: 1/1) {
   .frame { grid-template: 'view info' auto 'view tab' auto 'view act' 1fr 'view map' auto / minmax(0, 1.35fr) minmax(330px, 1fr) }
   .view { margin: 0 0 12px 12px }
+  .coach { margin: 0 8px 20px 20px }
   .info { padding: 8px 14px }
   .act { padding: 0 14px; font-size: 1.15rem }
   .act :global(.btn.main) { min-width: 210px }
   .map { justify-self: end }
 }
-@media (max-height: 480px) and (min-aspect-ratio: 1/1) {
-  .frame { gap: 5px 8px; grid-template: 'view info info' auto 'view tab tab' auto 'view act map' 1fr / minmax(0, 1.1fr) minmax(0, 1fr) auto }
+@media (max-height: 599px) and (min-aspect-ratio: 1/1) {
+  .frame { gap: 4px 8px; grid-template: 'view info info' auto 'view tab tab' auto 'view act map' 1fr / minmax(0, 1.1fr) minmax(0, 1fr) auto }
   .view { margin: 0 0 8px 10px }
+  .coach { margin: 0 8px 16px 18px }
   .info { padding: 0 14px }
+  .tab { padding-bottom: 2px }
   .act { min-height: 52px; padding: 0 0 6px 10px; font-size: 1rem; line-height: 1.15 }
   .act :global(.btn.main) { min-width: 0; min-height: 48px; font-size: 1.15rem }
-  .map { padding-bottom: 8px }
+  .map { padding-bottom: 6px }
 }

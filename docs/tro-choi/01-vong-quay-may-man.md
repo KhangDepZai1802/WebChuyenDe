@@ -24,6 +24,8 @@ Với luật này, tính ra trung bình cứ 100 em thì khoảng 16 em không c
 5. Đánh dấu xong mới quay được lượt kế.
 
 ## Bảng kiểm đếm
+Kiểu trang vở ô ly có lề đỏ, dùng chung cho mọi trò khu 1.
+
 
 | Màu | Vạch đếm | Số lần |
 |---|---|---|

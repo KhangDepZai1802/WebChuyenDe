@@ -1,47 +1,81 @@
-.board { width: 100%; border-collapse: separate; border-spacing: 0; overflow: hidden; border-radius: 22px; background: #fff; box-shadow: 0 5px 0 #d9b777; text-align: center }
-.board th { padding: 5px 8px; background: #fff3d2; font-weight: 700; font-size: 1rem; white-space: nowrap }
-.board td { height: 58px; padding: 5px 8px; border-top: 2px solid #f3e6c4 }
-.board td:first-child { width: 118px }
-.board td:last-child, .board th:last-child { width: 78px }
-.board[data-mode='fill'] td:last-child, .board[data-mode='fill'] th:last-child, .board[data-mode='done'] td:last-child, .board[data-mode='done'] th:last-child { width: 142px }
-.chip { width: 100%; padding: 0; border: 0; background: none; font-weight: 800; font-size: 1.1rem; line-height: 1.1; cursor: pointer }
+/* Trang vở ô ly: kẻ ô xanh nhạt, lề đỏ sau cột tên, mỗi hàng một nhãn màu và nét bút cùng màu. `--row` là chiều cao hàng. */
+.board {
+  --row: 58px; --name: 124px; --num: 74px; --chip: 44px;
+  width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; overflow: hidden; text-align: center;
+  border: 4px solid #fff; border-radius: 24px; box-shadow: 0 0 0 2px #f1d79b, 0 7px 0 1px #e0b563;
+  background: linear-gradient(#bfe0f580 1px, #fff0 1px) 0 -1px / 100% 14px, linear-gradient(90deg, #bfe0f580 1px, #fff0 1px) -1px 0 / 14px 100%, #fffefa;
+}
+.board th { padding: 5px 6px; background: #ffdf8e; font-weight: 800; font-size: 1.02rem; line-height: 1.25; white-space: nowrap }
+.board th:first-child { width: var(--name) }
+.board th:last-child, .board td:last-child { width: var(--num) }
+.board[data-mode='fill'], .board[data-mode='done'] { --num: 142px }
+.board td { height: var(--row); padding: 0 6px }
+.board td:first-child { width: var(--name); padding: 0 8px; border-right: 2px solid #ff9d9d }
+.board tr + tr td { border-top: 2px dashed #ecd6a4 }
+/* cả ô là vùng bấm, nhãn bên trong thấp hơn để có khoảng thở */
+.chip { display: grid; align-items: center; width: 100%; height: calc(var(--row) - 2px); padding: 0; border: 0; background: none; font-weight: 800; font-size: 1.08rem; line-height: 1; cursor: pointer }
 .chip:disabled { cursor: default }
-/* nhấp nháy nằm ở lớp trong để vùng bấm đứng yên, vòng sáng hướng dẫn khỏi rung theo */
-.chip span { display: grid; place-items: center; min-height: 48px; padding: 2px 6px; border-radius: 16px; background: var(--k); color: var(--t); box-shadow: 0 4px 0 var(--d) }
+.chip span { display: flex; align-items: center; gap: 7px; height: var(--chip); padding: 0 10px 3px 8px; border-radius: 999px; background: linear-gradient(#fff5, #fff0 55%) var(--k); color: var(--t); box-shadow: inset 0 -4px 0 var(--d); text-align: left; white-space: nowrap }
+.chip i { flex: none; width: 20px; height: 20px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff 0 16%, #fff0 34%), var(--k); border: 2px solid #fff; box-shadow: 0 1px 2px #0003 }
 .board[data-mode='mark'] .chip span { animation: beat .9s infinite ease-in-out }
 .board[data-mode='mark'] .chip[data-miss='0'] span { animation: no .4s }
 .board[data-mode='mark'] .chip[data-miss='1'] span { animation: no2 .4s }
-.marks { display: block; height: 40px; max-width: 100%; margin: 0 auto }
-.marks line { stroke: var(--ink); stroke-width: 4.5; stroke-linecap: round; stroke-dasharray: 1 }
+/* vạch thẳng hàng từ lề trái, nhìn là biết hàng nào nhiều hơn */
+.marks { display: block; height: 38px; max-width: 100%; margin-left: 4px }
+.marks line { stroke: var(--d); stroke-width: 5; stroke-linecap: round; stroke-dasharray: 1 }
 .marks line:last-child { animation: draw .3s }
+/* ô chờ điền số */
+.blank { display: inline-grid; place-items: center; width: 38px; height: 38px; border: 2.5px dashed #d9c48f; border-radius: 12px; background: #fff; color: #cdb678; font-weight: 800; font-size: 1.15rem; line-height: 1 }
 .board output { font-weight: 800; font-size: 1.7rem; line-height: 1 }
-.step { display: flex; align-items: center; justify-content: center; gap: 6px }
-.step button { width: 44px; height: 44px; flex: none; border: 0; border-radius: 50%; background: #e9f3fb; font-weight: 800; font-size: 1.5rem; line-height: 1; cursor: pointer }
-.step output { min-width: 1.2em }
+.board[data-mode='done'] output { display: inline-grid; place-items: center; min-width: 46px; height: 40px; border-radius: 13px; background: #fff; box-shadow: inset 0 0 0 3px currentColor }
+.step { display: flex; align-items: center; justify-content: center; gap: 4px }
+.step button { width: 44px; height: 44px; flex: none; border: 3px solid #fff; border-radius: 50%; background: #ffd35c; box-shadow: 0 2px 0 #d3941a; font-weight: 800; font-size: 1.5rem; line-height: 1; cursor: pointer }
+.step output { min-width: 1.25em }
 .board [data-ok='false'] output { color: var(--red) }
 .board [data-ok='true'] output { color: #1c8e49 }
+.board[data-rows='4'] { --row: 50px; --name: 146px; --chip: 40px }
+
+@media (min-aspect-ratio: 1/1) and (min-height: 600px) {
+  .board { --row: 78px; --name: 156px; --num: 92px; --chip: 54px }
+  .board[data-rows='4'] { --row: 66px; --name: 176px; --chip: 48px }
+  .chip { font-size: 1.22rem }
+  .chip i { width: 24px; height: 24px }
+  .blank { width: 44px; height: 44px; font-size: 1.3rem }
+}
+@media (min-aspect-ratio: 1/1) and (min-height: 600px) and (max-height: 660px) {
+  .board[data-rows='4'] { --row: 56px; --chip: 44px }
+}
 @media (max-aspect-ratio: 1/1) and (max-height: 700px) {
-  .board td { height: 52px; padding: 2px 8px }
-  .board th { padding: 1px 8px }
-  .chip span { min-height: 44px }
+  .board { --row: 52px; --chip: 40px }
+  .board th { padding: 1px 6px }
+  .board[data-rows='4'] { --row: 46px; --chip: 38px }
+  .marks { height: 34px }
+  .blank { width: 32px; height: 32px; font-size: 1rem; border-radius: 10px }
 }
-@media (min-aspect-ratio: 1/1) and (min-height: 481px) {
-  .board td { height: 76px }
-  .chip { font-size: 1.25rem }
-  .chip span { min-height: 60px }
+@media (max-height: 599px) and (min-aspect-ratio: 1/1) {
+  .board { --row: 50px; --chip: 40px }
+  .board th { padding: 1px 6px }
+  .board[data-rows='4'] { --row: 46px; --chip: 36px }
+  .marks { height: 34px }
+  .blank { width: 32px; height: 32px; font-size: 1rem; border-radius: 10px }
 }
-@media (max-height: 480px) and (min-aspect-ratio: 1/1) {
-  .board th { padding: 1px 8px }
-  .board td { height: 50px; padding: 2px 8px }
-  .chip span { min-height: 44px }
+/* bốn hàng trên máy thấp: bỏ hàng tiêu đề, vẫn đọc được cho em dùng trình đọc màn hình */
+@media (max-aspect-ratio: 1/1) and (max-height: 600px), (max-height: 599px) and (min-aspect-ratio: 1/1) {
+  .board[data-rows='4'] th { padding: 0; font-size: 0; line-height: 0 }
 }
 /* máy rất nhỏ: nhường chỗ cho cột vạch đếm */
 @media (max-width: 400px), (max-width: 700px) and (max-height: 480px) {
-  .board td, .board th { padding-inline: 5px }
-  .board td:first-child { width: 92px }
-  .board[data-mode='fill'] td:last-child, .board[data-mode='fill'] th:last-child, .board[data-mode='done'] td:last-child, .board[data-mode='done'] th:last-child { width: 132px }
+  .board { --name: 104px; --num: 54px }
+  .board[data-rows='4'] { --name: 126px }
+  .board[data-mode='fill'], .board[data-mode='done'] { --num: 126px }
+  .board td, .board th { padding-inline: 4px }
+  .board td:first-child { padding: 0 5px }
+  .chip { font-size: .95rem }
+  .chip span { gap: 4px; padding: 0 6px 3px 5px }
+  .chip i { width: 16px; height: 16px }
+  .step { gap: 0 }
 }
-@keyframes beat { 50% { transform: scale(1.06) } }
+@keyframes beat { 50% { transform: scale(1.05) } }
 @keyframes no { 25% { transform: translateX(-7px) } 75% { transform: translateX(7px) } }
 @keyframes no2 { 25% { transform: translateX(-7px) } 75% { transform: translateX(7px) } }
 @keyframes draw { from { stroke-dashoffset: 1 } to { stroke-dashoffset: 0 } }

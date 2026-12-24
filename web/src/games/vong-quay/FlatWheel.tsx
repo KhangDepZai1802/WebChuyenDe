@@ -1,23 +1,21 @@
 'use client'
-import { useEffect, useRef, useState } from 'react'
-import { Confetti } from '@/stall/Confetti'
+import { useEffect, useRef } from 'react'
+import { FlatRoom, useParty } from '@/stall/FlatRoom'
+import type { StageProps } from '@/stall/SceneSlot'
 import { isCalm } from '@/three/quality'
-import { Medal } from '@/ui/Medals'
 import { COLORS } from './look'
 import { restAngle, slotAt } from './rules'
-import { CALM_SPIN_SECS, SPIN_SECS, type Look, type WheelView } from './view'
-import css from './wheel.module.css'
+import { CALM_SPIN_SECS, SPIN_SECS, type WheelView } from './view'
 
 const at = (deg: number, r: number) => [Math.sin(deg * Math.PI / 180) * r, -Math.cos(deg * Math.PI / 180) * r].map(n => n.toFixed(2)).join(' ')
 
-/** Vòng quay phẳng cho máy không chạy được 3D, để em vẫn chơi xong gian này. */
-export function FlatWheel({ look, onView }: { look: Look; onView(v: WheelView | null): void }) {
-  const wheel = useRef<SVGGElement>(null), box = useRef<HTMLDivElement>(null)
-  const [party, setParty] = useState({ n: 0, medal: false })
+export function FlatWheel({ look, onView }: StageProps<WheelView>) {
+  const wheel = useRef<SVGGElement>(null), box = useRef<HTMLDivElement>(null), { party, acts } = useParty()
   useEffect(() => {
     let angle = 30, timer: ReturnType<typeof setTimeout> | undefined
     const secs = isCalm() ? CALM_SPIN_SECS : SPIN_SECS
     onView({
+      ...acts,
       spinTo(slot, done) {
         clearTimeout(timer)
         const from = angle
@@ -30,17 +28,14 @@ export function FlatWheel({ look, onView }: { look: Look; onView(v: WheelView | 
           done()
         }, secs * 1000)
       },
-      win: () => setParty(p => ({ n: p.n + 1, medal: true })),
-      cheer: () => setParty(p => ({ n: p.n + 1, medal: false })),
-      wave() {},
     })
     return () => {
       clearTimeout(timer)
       onView(null)
     }
-  }, [onView])
+  }, [onView, acts])
   return (
-    <div ref={box} className={css.flat} data-flat={look}>
+    <FlatRoom ref={box} look={look} party={party}>
       <svg viewBox="-110 -122 220 236" aria-hidden="true">
         <circle r="106" fill="#8a5bd6" />
         <g ref={wheel} transform="rotate(-30)">
@@ -50,10 +45,6 @@ export function FlatWheel({ look, onView }: { look: Look; onView(v: WheelView | 
         <circle r="17" fill="#fff" />
         <path d="M-14 -120H14L0 -88Z" fill="#e3364a" stroke="#fff" strokeWidth="3" strokeLinejoin="round" />
       </svg>
-      {/* eslint-disable-next-line @next/next/no-img-element -- ảnh tĩnh nhỏ */}
-      <img src="/images/ti-nghe.webp" alt="" />
-      {party.n > 0 && <Confetti key={party.n} />}
-      {party.medal && <span key={-party.n} className={css.prize}><Medal size={110} /></span>}
-    </div>
+    </FlatRoom>
   )
 }

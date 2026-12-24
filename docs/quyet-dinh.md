@@ -22,10 +22,12 @@ Cập nhật: 25/12/2026. Ghi chú **(đề xuất)** là ý Claude đưa ra, b�
 - Thiết kế khung web **đã duyệt 24/12/2026**: `docs/superpowers/specs/2026-12-24-khung-web-design.md`.
 
 ## Khu 1 — lớp học vui tươi (học sinh tự đánh dấu bảng, sai thì Tí Nghé nhắc)
+Cùng phong cách nhưng không y hệt: vẫn một phòng học, mỗi trò là **một góc phòng khác** với đồ đạc riêng (trò 1 góc bảng xanh, trò 2 góc cửa sổ và kệ sách). Tên trò trên poster chữ trắng viền đỏ, không dùng chữ bong bóng. Bảng kiểm đếm kiểu trang vở ô ly, dùng chung.
+
 | Trò | Số lượt | Huy chương |
 |---|---|---|
 | 1. Vòng Quay May Mắn | đủ 10 | Mỗi lần trúng ô may mắn +1, tối đa 3 |
-| 2. Bốc Banh Hên Xui | tối đa 10, trả banh lại sau mỗi lượt | Xanh, đỏ, tím mỗi màu giấu 1; mỗi huy chương nhận 1 lần |
+| 2. Bốc Banh Hên Xui | đủ 10, trả banh lại sau mỗi lượt | Xanh, đỏ, tím mỗi màu giấu 1; mỗi huy chương nhận 1 lần |
 | 3. Nhà Vô Địch Cuộc Đua Thỏ | đích 5 bước, nhiều nhất 9 lượt **(đề xuất)** | Đoán đúng thỏ thắng: 3 |
 | 4. Xí Ngầu Bí Ẩn | tối đa 10 | Chọn 1 số trước, mỗi lần ra số đó +1, tối đa 3 |
 | 5. Vua Muôn Loài | **đích 5 bước, không giới hạn lượt tung** | Con chạm 5 trước thắng; đoán đúng: 3 |

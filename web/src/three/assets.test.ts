@@ -24,6 +24,11 @@ test('vòng quay còn đủ các nút mà mã chuyển động gọi theo tên, 
   const names = json('wheel').nodes.map(n => n.name)
   for (const n of ['spin', 'pointer', 'bulb_a', 'bulb_b', 'medal', 'cannon_l', 'cannon_r', 'plane_1', 'plane_2']) expect(names).toContain(n)
 })
+test('máy bốc banh còn đủ các nút mà mã chuyển động gọi theo tên, dưới 1 MB', () => {
+  expect(statSync(file('balls')).size).toBeLessThan(1_000_000)
+  const names = json('balls').nodes.map(n => n.name)
+  for (const n of ['may', 'lid', 'knob', 'bulb_a', 'bulb_b', 'medal', 'cannon_l', 'cannon_r', 'star_1', 'star_2', 'ngoai', 'dq_out', 'kk_out']) expect(names).toContain(n)
+})
 test('trang chủ còn đủ chữ, trò chơi và đồ dùng học tập, dưới 1 MB', () => {
   expect(statSync(file('home')).size).toBeLessThan(1_000_000)
   const names = json('home').nodes.map(n => n.name)

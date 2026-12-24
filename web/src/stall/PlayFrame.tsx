@@ -10,16 +10,19 @@ type Props = {
   action: ReactNode
   map: ReactNode
   coach: ReactNode
+  /** Đáy cảnh là chỗ em phải bấm: điện thoại dọc thấp thì lời nhắc thay cho lời dặn ở `action`, khỏi che. */
+  busy?: boolean
 }
 /** Bố cục màn chơi cho laptop, điện thoại dọc và điện thoại ngang. */
-export function PlayFrame({ view, info, board, action, map, coach }: Props) {
+export function PlayFrame({ view, info, board, action, map, coach, busy }: Props) {
   return (
-    <div className={css.frame}>
-      <div className={css.view} data-tut="canh">{view}{coach && <div className={css.coach}>{coach}</div>}</div>
+    <div className={css.frame} data-busy={busy || undefined}>
+      <div className={css.view} data-tut="canh">{view}</div>
       {info && <div className={css.info}>{info}</div>}
       {board && <div className={css.tab}>{board}</div>}
       <div className={css.act}>{action}</div>
       <div className={css.map}>{map}</div>
+      {coach && <div className={css.coach}>{coach}</div>}
     </div>
   )
 }

@@ -8,7 +8,7 @@ export function Bubbly({ text, className = '' }: { text: string; className?: str
   return (
     <span className={`${css.bubbly} ${className}`}>
       <span className="sr">{text}</span>
-      <span aria-hidden="true">{text.split(' ').map((word, i) => <span key={i} className={css.word}>{[...word].map(ch => { const k = n++; return <i key={k} style={{ color: CANDY[k % 7], '--n': k } as React.CSSProperties}>{ch}</i> })}</span>)}</span>
+      <span aria-hidden="true">{text.split(' ').map((word, i) => <span key={i} className={css.word}>{[...word].map(ch => { const k = n++; return <i key={k} data-v={/v/i.test(ch) || undefined} style={{ color: CANDY[k % 7], '--n': k } as React.CSSProperties}>{ch}</i> })}</span>)}</span>
     </span>
   )
 }

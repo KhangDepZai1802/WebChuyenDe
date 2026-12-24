@@ -18,16 +18,16 @@ type Props = {
   onGuess(row: number, by: 1 | -1): void
 }
 
-/** Bảng kiểm đếm: em tự gạch vạch, cuối trò tự đổi vạch thành số. */
+/** Bảng kiểm đếm trên trang vở ô ly: em tự gạch vạch, cuối trò tự đổi vạch thành số. */
 export function TallyBoard({ head, rows, tally, mode, guess, checked, missed, misses, onMark, onGuess }: Props) {
   return (
-    <table className={css.board} data-mode={mode} data-tut={mode === 'mark' || mode === 'fill' ? 'buoc-ke' : undefined}>
+    <table className={css.board} data-mode={mode} data-rows={rows.length} data-tut={mode === 'mark' || mode === 'fill' ? 'buoc-ke' : undefined}>
       <thead><tr><th>{head}</th><th>Vạch đếm</th><th>Số lần</th></tr></thead>
       <tbody>
         {rows.map((r, i) => (
-          <tr key={r.name} data-tut={`hang-${i}`} data-ok={mode === 'done' ? true : checked[i] ?? undefined}>
+          <tr key={r.name} data-tut={`hang-${i}`} data-ok={mode === 'done' ? true : checked[i] ?? undefined} style={{ '--k': r.color, '--d': r.deep, '--t': r.ink ?? '#fff' } as CSSProperties}>
             <td>
-              <button className={css.chip} data-tut={`o-${i}`} data-miss={missed === i ? misses % 2 : undefined} disabled={mode !== 'mark'} style={{ '--k': r.color, '--d': r.deep, '--t': r.ink ?? '#fff' } as CSSProperties} onClick={() => onMark(i)}><span>{r.name}</span></button>
+              <button className={css.chip} data-tut={`o-${i}`} data-miss={missed === i ? misses % 2 : undefined} disabled={mode !== 'mark'} onClick={() => onMark(i)}><span><i aria-hidden="true" />{r.name}</span></button>
             </td>
             <td><Marks n={tally[i]} /></td>
             <td>
@@ -37,7 +37,7 @@ export function TallyBoard({ head, rows, tally, mode, guess, checked, missed, mi
                   <output aria-label={`Số lần ${r.name}`}>{guess[i]}</output>
                   <button aria-label={`${r.name} thêm 1`} onClick={() => onGuess(i, 1)}>+</button>
                 </div>
-              ) : mode === 'done' && <output aria-label={`Số lần ${r.name}`}>{tally[i]}</output>}
+              ) : mode === 'done' ? <output aria-label={`Số lần ${r.name}`}>{tally[i]}</output> : <span className={css.blank} aria-hidden="true">?</span>}
             </td>
           </tr>
         ))}

@@ -1,0 +1,12 @@
+.pile { animation: shake .8s }
+.pile[data-open] > g { cursor: pointer }
+.mark { fill: #fff; font-weight: 800; font-size: 24px; text-anchor: middle }
+.out { animation: out .5s cubic-bezier(.3, 1.4, .5, 1) }
+.tint { animation: tint .55s .45s backwards }
+.hang { display: flex; justify-content: center; gap: 6px; margin-top: 6px }
+.hang i { width: 26px; height: 26px; border-radius: 50%; background: radial-gradient(circle at 34% 28%, #fff 0 12%, #fff0 30%), var(--c); box-shadow: inset -3px -4px 5px #0003 }
+@keyframes shake { 20% { transform: translate(-7px, -16px) rotate(-7deg) } 40% { transform: translate(8px, -4px) rotate(8deg) } 60% { transform: translate(-6px, -12px) rotate(-5deg) } 80% { transform: translate(5px, -3px) rotate(4deg) } }
+@keyframes out { from { opacity: 0; transform: translateY(-50px) scale(.3) } }
+@keyframes tint { from { clip-path: inset(100% 0 0 0) } to { clip-path: inset(0) } }
+@media (prefers-reduced-motion: reduce) { .pile, .out { animation: none } }
+@media (max-height: 480px) and (min-aspect-ratio: 1/1) { .hang { margin-top: 2px } .hang i { width: 18px; height: 18px } }

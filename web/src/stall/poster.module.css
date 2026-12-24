@@ -3,7 +3,7 @@
 .top, .bot { display: grid; justify-items: center; gap: 14px }
 .no { display: grid; place-items: center; width: 62px; height: 62px; margin-bottom: -6px; border-radius: 50%; background: var(--c); color: #fff; border: 5px solid #fff; font-weight: 800; font-size: 2rem; line-height: 1 }
 .txt h1 { font-weight: 800; line-height: .98; color: #fff; paint-order: stroke; -webkit-text-stroke: 10px var(--red); text-shadow: 0 7px 0 #a81f33; text-wrap: balance }
-.bot p { padding: 10px 20px; border-radius: 22px; background: #fff; font-weight: 700; font-size: 1.2rem; max-width: 24em }
+.rule { padding: 10px 20px; border-radius: 22px; background: #fff; font-weight: 700; font-size: 1.2rem; max-width: 24em }
 .actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; pointer-events: auto }
 .actions :global(.btn.main) { font-size: 1.35rem; font-weight: 800; min-height: 56px; padding: 6px 44px; border-radius: 30px }
 @media (min-aspect-ratio: 1/1) {
@@ -20,6 +20,6 @@
   .top, .bot { gap: 6px }
   .no { width: 44px; height: 44px; font-size: 1.4rem }
   .txt h1 { font-size: 2.5rem; -webkit-text-stroke-width: 8px }
-  .bot p { font-size: 1rem; padding: 6px 14px }
+  .rule { font-size: 1rem; padding: 6px 14px }
   .actions :global(.btn.main) { min-height: 48px; font-size: 1.15rem }
 }
