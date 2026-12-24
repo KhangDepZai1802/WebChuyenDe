@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Duyệt Tí Nghé bản 2</title>
+<style>
+  * { box-sizing: border-box; margin: 0 }
+  html, body { height: 100% }
+  body { font-family: "Baloo 2", system-ui, sans-serif; color: #2f3566; overflow: hidden;
+         background: #bfe5fb }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab }
+  canvas:active { cursor: grabbing }
+  header { position: fixed; top: 0; left: 0; right: 0; padding: 14px 20px; text-align: center; pointer-events: none }
+  h1 { font-size: clamp(1.5rem, 5vw, 2.4rem); font-weight: 800; line-height: 1.1 }
+  header p { font-weight: 500 }
+  .row { position: fixed; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(94vw, 560px);
+         display: flex; flex-wrap: wrap; gap: 10px 8px; justify-content: center }
+  button { font: inherit; font-weight: 700; cursor: pointer; border: 0; min-height: 46px; padding: 6px 16px; border-radius: 23px; background: #fff; color: #2f3566;
+           box-shadow: 0 4px 0 #7fae68; transition: transform .1s, box-shadow .1s }
+  button:active { transform: translateY(3px); box-shadow: 0 1px 0 #7fae68 }
+  button[aria-pressed=true] { background: #ffd23f; box-shadow: 0 4px 0 #d79b12 }
+  button:focus-visible { outline: 3px solid #f2404e; outline-offset: 2px }
+  #err { position: fixed; inset: 0; display: none; place-items: center; padding: 24px; text-align: center; font-size: 1.2rem; font-weight: 700 }
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Mô hình 3D Tí Nghé, kéo để xoay"></canvas>
+<header><h1>Tí Nghé</h1><p>Kéo để xoay, chạm vào Tí Nghé để chọc bạn ấy</p></header>
+<div id="err">Thiết bị này chưa hiện được phần 3D.</div>
+<div class="row" id="acts">
+  <button data-clip="Idle">Đứng chờ</button>
+  <button data-clip="Wave">Vẫy tay</button>
+  <button data-clip="Walk">Đi bộ</button>
+  <button data-clip="Cheer">Ăn mừng</button>
+</div>
+<script>setTimeout(() => { if (!window.ready) document.getElementById('err').style.display = 'grid' }, 15000)</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+const phone = matchMedia('(pointer: coarse)').matches || innerWidth < 600;
+const SHELLS = phone ? 14 : 24, FURMAX = .07;
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.NeutralToneMapping;
+renderer.toneMappingExposure = 1.08;
+const scene = new THREE.Scene();
+{ // nền trời vẽ sẵn, không phụ thuộc nền trang
+  const c = document.createElement('canvas'); c.width = 64; c.height = 512; const g = c.getContext('2d'), l = g.createLinearGradient(0, 0, 0, 512);
+  l.addColorStop(0, '#7cc6f5'); l.addColorStop(.62, '#dff3ff'); l.addColorStop(.74, '#e9f8d8'); l.addColorStop(1, '#a9dc8a');
+  g.fillStyle = l; g.fillRect(0, 0, 64, 512);
+  scene.background = new THREE.CanvasTexture(c); scene.background.colorSpace = THREE.SRGBColorSpace;
+}
+
+// môi trường phản chiếu: trời, cỏ và hai ô cửa sổ sáng (tạo đốm sáng trong mắt)
+{
+  const env = new THREE.Scene();
+  env.add(new THREE.Mesh(new THREE.SphereGeometry(20, 32, 32), new THREE.ShaderMaterial({ side: THREE.BackSide,
+    vertexShader: 'varying vec3 d; void main(){ d=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+    fragmentShader: 'varying vec3 d; void main(){ float y=normalize(d).y; vec3 c=mix(vec3(.62,.80,1.),vec3(1.,.97,.9),smoothstep(.5,.0,y)); c=mix(c,vec3(.50,.62,.36),smoothstep(.02,-.25,y)); gl_FragColor=vec4(c*.95,1.); }' })));
+  const win = (x, y, z, s, k) => { const m = new THREE.Mesh(new THREE.CircleGeometry(s, 40), new THREE.MeshBasicMaterial({ color: new THREE.Color(k, k * .97, k * .9), side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); env.add(m) };
+  win(-7, 9, 9, 3.4, 9); win(9, 5, 6, 2, 3); win(0, 8, -11, 4, 5);
+  scene.environment = new THREE.PMREMGenerator(renderer).fromScene(env, .015).texture;
+  scene.environmentIntensity = .62;
+}
+const sun = new THREE.DirectionalLight(0xfff0d6, 2.0);
+sun.position.set(-2.6, 4.6, 4.2);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.radius = 7; sun.shadow.normalBias = .035; sun.shadow.bias = -.0004;
+Object.assign(sun.shadow.camera, { left: -1.7, right: 1.7, top: 2.4, bottom: -1.4, near: 1, far: 12 });
+const back = new THREE.DirectionalLight(0xbfe0ff, 1.5); back.position.set(2.5, 3, -4);
+const fill = new THREE.DirectionalLight(0xffd9e4, .45); fill.position.set(4, 1.5, 3);
+scene.add(sun, back, fill);
+
+const stage = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.2, .14, 72), new THREE.MeshStandardMaterial({ color: 0xffe9bd, roughness: .85 }));
+stage.position.y = -.07; stage.receiveShadow = true;
+const ring = new THREE.Mesh(new THREE.TorusGeometry(1.17, .06, 16, 80), new THREE.MeshStandardMaterial({ color: 0xff7f96, roughness: .45 }));
+ring.rotation.x = Math.PI / 2; ring.position.y = -.09;
+scene.add(stage, ring);
+
+const camera = new THREE.PerspectiveCamera(26, 1, .1, 50);
+const controls = new OrbitControls(camera, canvas);
+controls.target.set(0, .98, 0);
+controls.enableDamping = true; controls.enablePan = false; controls.maxPolarAngle = 1.62;
+function resize() {
+  renderer.setSize(innerWidth, innerHeight, false);
+  camera.aspect = innerWidth / innerHeight;
+  const d = Math.max(7.2, 5.1 / camera.aspect);
+  controls.minDistance = d * .35; controls.maxDistance = d * 1.4;
+  const dir = camera.position.lengthSq() ? camera.position.clone().sub(controls.target).normalize() : new THREE.Vector3(.16, .10, 1).normalize();
+  camera.position.copy(controls.target).addScaledVector(dir, d);
+  camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize); resize();
+
+// ---------- lông tơ: nhiều lớp vỏ, mỗi lớp giữ lại các đốm là lát cắt của sợi lông ----------
+function strandTexture(size = 512, cells = 60) {
+  const h = new Float32Array(size * size), id = new Float32Array(size * size), cs = size / cells;
+  let seed = 9; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < cells; i++) for (let j = 0; j < cells; j++) {
+    const cx = (i + .15 + .7 * rnd()) * cs, cy = (j + .15 + .7 * rnd()) * cs, top = .5 + .5 * rnd(), k = rnd(), R = cs * .82;
+    for (let x = Math.floor(cx - R); x <= cx + R; x++) for (let y = Math.floor(cy - R); y <= cy + R; y++) {
+      const v = top * (1 - (Math.hypot(x + .5 - cx, y + .5 - cy) / R) ** 1.6), p = ((y + size) % size) * size + (x + size) % size;
+      if (v > h[p]) { h[p] = v; id[p] = k }
+    }
+  }
+  const data = new Uint8Array(size * size * 4);
+  for (let i = 0; i < h.length; i++) { data[i * 4] = h[i] * 255; data[i * 4 + 1] = id[i] * 255; data[i * 4 + 3] = 255 }
+  const t = new THREE.DataTexture(data, size, size);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter;
+  t.generateMipmaps = true; t.anisotropy = 8; t.needsUpdate = true;
+  return t;
+}
+const strands = strandTexture(), wind = { value: 0 };
+function furMaterial(h) {
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .92, envMapIntensity: .62 });
+  m.onBeforeCompile = s => {
+    Object.assign(s.uniforms, { uH: { value: h }, uFur: { value: strands }, uT: wind });
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uH, uT; varying vec2 vFur; varying float vLen;')
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+        vFur = uv; vLen = color.a * ${FURMAX};
+        vec3 comb = vec3(.10 * sin(uT * 1.7 + position.y * 5.), -1., -.25);
+        comb -= objectNormal * dot(comb, objectNormal);
+        transformed += (objectNormal * uH + comb * uH * uH * .62) * vLen;`);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uH; uniform sampler2D uFur; varying vec2 vFur; varying float vLen;')
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        vec2 st = texture2D(uFur, vFur).rg;
+        float fade = smoothstep(.002, .012, vLen);
+        // nhìn xa, sợi lông nhỏ hơn một điểm ảnh thì hòa về màu trung bình để không lấm tấm
+        float far = smoothstep(.25, .75, length(fwidth(vFur)) * 60.);
+        diffuseColor.rgb *= mix(1., mix(mix(.62, 1.06, uH) * (.90 + .20 * st.g), .93, far * .9), fade);
+        diffuseColor.a = 1.;
+        if (uH > 0.) {
+          if (vLen < .0025) discard;
+          if (st.r < uH) discard;
+        }`)
+      .replace('#include <opaque_fragment>', `
+        float rim = pow(1. - saturate(dot(normal, normalize(vViewPosition))), 2.6);
+        outgoingLight += diffuseColor.rgb * rim * (.10 + .30 * uH) * fade;
+        #include <opaque_fragment>`);
+  };
+  m.customProgramCacheKey = () => 'fur' + (h > 0);
+  return m;
+}
+
+const bytes = Uint8Array.from(atob('__GLB__'), c => c.charCodeAt(0));
+const gltf = await new GLTFLoader().parseAsync(bytes.buffer, '');
+const model = gltf.scene, bones = {}, furry = [], solid = [];
+model.traverse(o => { if (o.isBone) bones[o.name] = o; if (o.isMesh) solid.push(o) });
+for (const o of solid) {
+  o.castShadow = o.receiveShadow = true; o.frustumCulled = false;
+  const n = o.material.name;
+  if (n === 'Fur' || n === 'Wool') { furry.push([o, n === 'Fur' ? SHELLS : Math.ceil(SHELLS / 3)]); continue }
+  const base = { vertexColors: true, roughness: o.material.roughness, metalness: o.material.metalness };
+  o.material = n === 'Eye' ? new THREE.MeshPhysicalMaterial({ ...base, roughness: .3, clearcoat: 1, clearcoatRoughness: .02 })
+    : n === 'Wet' ? new THREE.MeshPhysicalMaterial({ ...base, roughness: .42, clearcoat: .8, clearcoatRoughness: .18 })
+    : n === 'Hoof' ? new THREE.MeshPhysicalMaterial({ ...base, roughness: .5, clearcoat: .6, clearcoatRoughness: .3 })
+    : n === 'Glint' ? new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false })
+    : new THREE.MeshStandardMaterial(base);
+  o.material.name = n;
+  if (n === 'Glint') o.castShadow = false;
+}
+for (const [o, count] of furry) {
+  o.material = furMaterial(0);
+  for (let i = 1; i <= count; i++) {
+    const s = new THREE.SkinnedMesh(o.geometry, furMaterial(i / count));
+    s.bind(o.skeleton, o.bindMatrix); s.receiveShadow = true; s.frustumCulled = false; s.renderOrder = i; s.raycast = () => {};
+    o.parent.add(s);
+  }
+}
+scene.add(model);
+
+const mixer = new THREE.AnimationMixer(model), actions = {};
+for (const c of gltf.animations) actions[c.name] = mixer.clipAction(c);
+let current, back2, frozen = false;
+function play(name, once) {
+  frozen = false;
+  clearTimeout(back2);
+  const next = actions[name];
+  if (next !== current) { next.reset().fadeIn(.22).play(); current?.fadeOut(.22); current = next }
+  for (const b of document.querySelectorAll('[data-clip]')) b.setAttribute('aria-pressed', b.dataset.clip === name);
+  if (once) back2 = setTimeout(() => play('Idle'), next.getClip().duration * 1000 - 150);
+}
+document.getElementById('acts').onclick = e => e.target.dataset.clip && play(e.target.dataset.clip);
+
+let down; const ptr = new THREE.Vector2(), look = new THREE.Vector2(), ray = new THREE.Raycaster();
+addEventListener('pointermove', e => ptr.set(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2));
+canvas.addEventListener('pointerdown', e => down = [e.clientX, e.clientY]);
+canvas.addEventListener('pointerup', e => {
+  if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return;
+  ray.setFromCamera(new THREE.Vector2(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2), camera);
+  if (ray.intersectObject(model).length) play('Cheer', true);
+});
+play('Wave', true);
+const clock = new THREE.Clock();
+function frame() {
+  const dt = Math.min(clock.getDelta(), .1);
+  if (!frozen) { mixer.update(dt); wind.value += dt;
+    look.lerp(ptr, 1 - Math.exp(-dt * 5));
+    bones.head.rotation.y += look.x * .28; bones.head.rotation.x -= look.y * .14; }
+  controls.update(); renderer.render(scene, camera);
+}
+renderer.setAnimationLoop(frame);
+window.ready = true;
+window.debug = { scene, sun, info: renderer.info, clips: gltf.animations.map(a => a.name),
+  pose(name, t, ang = 0, dist = 7.2, y = .98, up = .1) {
+    frozen = true; clearTimeout(back2); mixer.stopAllAction(); const a = actions[name]; a.reset().setEffectiveWeight(1).play(); a.time = t; mixer.update(0); current = a;
+    controls.minDistance = .5; controls.target.set(0, y, 0); camera.position.set(Math.sin(ang) * dist, y + up * dist, Math.cos(ang) * dist) },
+  live() { frozen = false; play('Idle') } };
+</script>
+</body>
+</html>

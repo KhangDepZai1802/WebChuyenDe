@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Duyệt bản đồ Hội chợ Toán học</title>
+<style>
+  * { box-sizing: border-box; margin: 0 }
+  :root { --ink: #2d3368; --k1: #ff8f3c; --k2: #2f9e57; --k3: #2f86e0; --gold: #ffc63a }
+  body { font-family: "Baloo 2", system-ui, sans-serif; color: var(--ink); background: #eaf8ff }
+  #map { position: relative; height: max(440px, min(76svh, 62vw)); overflow: hidden; background: #6fd0ea }
+  canvas { display: block; width: 100%; height: 100%; touch-action: pan-y }
+  h1 { position: absolute; top: 10px; left: 0; right: 0; text-align: center; pointer-events: none; font-weight: 800; line-height: 1; color: #fff;
+       font-size: clamp(1.45rem, 3.4vw, 2.7rem); paint-order: stroke; -webkit-text-stroke: 8px #e3364a; text-shadow: 0 5px 0 #a81f33 }
+  .pin { position: absolute; left: 0; top: 0; will-change: transform; border: 0; background: none; padding: 0; font: inherit; cursor: pointer; display: grid; justify-items: center; color: #fff }
+  .pin b { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; font-size: 1.15rem; font-weight: 800; line-height: 1; border: 3px solid #fff; background: var(--c); box-shadow: 0 3px 0 #0003 }
+  .pin .m { display: flex; margin-top: -5px } .pin .m svg { width: 19px; height: 23px; margin: 0 -1px } .m .off { filter: grayscale(1) brightness(1.25); opacity: .65 }
+  .pin.lock b { background: #8f9bb5 } .pin.lock .m, .pin.now .m { display: none }
+  .pin.now b { width: 46px; height: 46px; font-size: 1.6rem; animation: hop 1s infinite cubic-bezier(.3, 0, .6, 1) }
+  .pin.now::before { content: "Tới lượt!"; font-weight: 800; font-size: .85rem; background: #fff; color: var(--c); padding: 1px 9px; border-radius: 12px; margin-bottom: 3px; white-space: nowrap }
+  .pin:focus-visible b { outline: 4px solid #fff; outline-offset: 2px }
+  @keyframes hop { 50% { transform: translateY(-7px) } }
+  main { max-width: 1180px; margin: 0 auto; padding: 14px 16px 32px }
+  #demo { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; margin-bottom: 14px }
+  #say { flex: 1 1 260px; font-weight: 700; font-size: 1.08rem; min-height: 1.5em; line-height: 1.3 }
+  #demo button { font: inherit; font-weight: 700; min-height: 46px; border: 0; border-radius: 23px; padding: 6px 18px; cursor: pointer; background: #fff; color: var(--ink); box-shadow: 0 4px 0 #b9d6e6 }
+  #demo button:first-of-type { background: var(--gold); box-shadow: 0 4px 0 #d3941a }
+  #demo button:active { transform: translateY(3px); box-shadow: 0 1px 0 #b9d6e6 } #demo button:disabled { opacity: .5; cursor: default }
+  ol { list-style: none; padding: 0; display: grid; gap: 8px; grid-template-columns: repeat(4, 1fr) }
+  li button { width: 100%; font: inherit; text-align: left; display: flex; align-items: center; gap: 10px; min-height: 52px; border: 0; border-radius: 16px; background: #fff; color: var(--ink); padding: 6px 12px 6px 7px; cursor: pointer }
+  li b { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--c); color: #fff; font-weight: 800; font-size: 1.15rem; line-height: 1 }
+  li span { flex: 1; font-weight: 700; line-height: 1.15 } li small { display: block; font-weight: 500; font-size: .85rem; opacity: .75 }
+  li .m { display: flex; flex: none } li .m svg { width: 17px; height: 21px; margin-left: -2px }
+  li.lock { opacity: .62 } li.now button { background: #fff3c9; box-shadow: inset 0 0 0 3px var(--gold) }
+  li button:focus-visible, #demo button:focus-visible { outline: 3px solid #e3364a; outline-offset: 2px }
+  @media (max-width: 1000px) { ol { grid-template-columns: repeat(2, 1fr) } }
+  @media (max-width: 640px) { #map { height: calc(100svh - 74px) } ol { grid-template-columns: 1fr } .pin b { width: 28px; height: 28px; font-size: 1rem; border-width: 2px } .pin .m svg { width: 14px; height: 17px } .pin.now b { width: 38px; height: 38px; font-size: 1.3rem } #say { flex-basis: 100% } h1 { -webkit-text-stroke-width: 6px } }
+  @media (prefers-reduced-motion: reduce) { .pin.now b { animation: none } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="medal" viewBox="0 0 40 48">
+  <path d="M9 0h9l5 15-8 4zM31 0h-9l-5 15 8 4z" fill="#e3364a"/><path d="M13 0h5l4 13-4 2zM27 0h-5l-4 13 4 2z" fill="#ff7f8d"/>
+  <circle cx="20" cy="31" r="16" fill="#e09a14"/><circle cx="20" cy="30" r="15" fill="#ffd04a"/><circle cx="20" cy="30" r="11.5" fill="#ffe487"/>
+  <g fill="#2f9e57"><circle cx="16.4" cy="26.4" r="4.1"/><circle cx="23.6" cy="26.4" r="4.1"/><circle cx="16.4" cy="33.6" r="4.1"/><circle cx="23.6" cy="33.6" r="4.1"/></g><path d="M20 30q1 6 4 8" stroke="#2f9e57" stroke-width="2" fill="none"/></symbol></svg>
+<div id="map"><canvas id="c" aria-label="Bản đồ 3D Khu hội chợ toán học, chạm vào từng gian để xem"></canvas><h1>Khu Hội Chợ Toán Học</h1></div>
+<main>
+  <div id="demo"><p id="say" role="status"></p><button id="win">Giả lập chơi xong</button><button id="all">Mở hết</button><button id="reset">Làm lại từ đầu</button></div>
+  <ol id="list"></ol>
+</main>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+const GAMES = [
+  ['Vòng Quay May Mắn', 1], ['Bốc Banh Hên Xui', 1], ['Nhà Vô Địch Cuộc Đua Thỏ', 1], ['Xí Ngầu Bí Ẩn', 1], ['Vua Muôn Loài', 1],
+  ['Sấp Ngửa Sân Đình', 2], ['Oẳn Tù Tì Cùng Chú Tễu', 2], ['Đĩa Sen Bí Ẩn', 2],
+  ['Cung Thủ Hồng Tâm', 3], ['Loạt Sút Luân Lưu', 3], ['Hội Ném Vòng', 3]];
+// vị trí các gian: [x, z] cho màn ngang và màn dọc; fill là phần đất đệm giữa khu
+const LAYOUT = {
+  wide: { r: 2.25, pos: [[-9.0, 3.6], [-11, -.5], [-8.8, -4.2], [-6.4, -.3], [-4.3, 3.9], [1.1, 3.7], [-.9, -.2], [1.2, -4.0], [6.0, -3.7], [10.1, -1.3], [7.2, 2.9]],
+    fill: [[-8.4, 1.4, 2, 1], [-8.5, -1.7, 1.7, 1], [7.9, -.5, 2.2, 3]], sea: [[-3.2, .4, 'boat'], [3.6, .4, 'swan'], [4.2, 5.4, 'boat'], [-3.3, -2.7, 'swan'], [2.6, -1.7, 'lotus'], [-2.4, 5.6, 'lotus'], [3.1, 3, 'lotus'], [10.9, 4.0, 'boat'], [-2.7, -5, 'lotus']],
+    sky: [[-11.8, 4.2, -6, 'cloud'], [-3.4, 4.6, -8, 'cloud'], [4, 4.6, -8, 'cloud'], [11.4, 4, -6, 'cloud'], [10.6, 1.4, -5.8, 'balloon'], [-11.6, 1.2, -4.6, 'balloon']] },
+  tall: { r: 2.0, pos: [[-2.5, 9.6], [2.3, 9.0], [2.5, 5.4], [-2.4, 5.9], [-2.5, 2.4], [2.5, 1.0], [2.4, -2.7], [-2.4, -1.9], [-2.4, -6.2], [2.4, -6.7], [.1, -9.9]],
+    fill: [[0, 7.4, 2, 1], [.1, -1.2, 1.5, 2], [0, -7.6, 1.8, 3]], sea: [[-4.5, -4.2, 'boat'], [4.5, -2.2, 'swan'], [4.6, 3.3, 'lotus'], [-4.5, .2, 'lotus'], [-4.2, -9.6, 'boat'], [4.3, -9.9, 'swan'], [4.6, -4.8, 'lotus']],
+    sky: [[-4.6, 3.6, -12, 'cloud'], [4.4, 3.4, -12.5, 'cloud'], [-3.9, 1.4, -10.6, 'balloon']] } };
+const $ = id => document.getElementById(id), box = $('map'), canvas = $('c');
+const phone = matchMedia('(pointer: coarse)').matches, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+let ratio = Math.min(devicePixelRatio, phone ? 1.75 : 2);
+renderer.setPixelRatio(ratio);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;
+renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.1;
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#79d3ec');
+{ const env = new THREE.Scene();
+  env.add(new THREE.Mesh(new THREE.SphereGeometry(20, 24, 24), new THREE.ShaderMaterial({ side: THREE.BackSide,
+    vertexShader: 'varying vec3 d; void main(){ d=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+    fragmentShader: 'varying vec3 d; void main(){ float y=normalize(d).y; vec3 c=mix(vec3(.66,.84,1.),vec3(1.,.97,.9),smoothstep(.5,.0,y)); c=mix(c,vec3(.55,.70,.50),smoothstep(.02,-.25,y)); gl_FragColor=vec4(c,1.); }' })));
+  const w = new THREE.Mesh(new THREE.CircleGeometry(3.4, 32), new THREE.MeshBasicMaterial({ color: new THREE.Color(8, 7.8, 7.2), side: THREE.DoubleSide })); w.position.set(-7, 10, 9); w.lookAt(0, 0, 0); env.add(w);
+  scene.environment = new THREE.PMREMGenerator(renderer).fromScene(env, .02).texture; scene.environmentIntensity = .68; }
+const sun = new THREE.DirectionalLight(0xfff0d2, 2.25); sun.castShadow = true; sun.shadow.mapSize.set(phone ? 1024 : 2048, phone ? 1024 : 2048); sun.shadow.normalBias = .04; sun.shadow.bias = -.0005;
+const fillL = new THREE.DirectionalLight(0xcfe6ff, .7); fillL.position.set(6, 5, 8);
+scene.add(sun, sun.target, fillL);
+const camera = new THREE.PerspectiveCamera(28, 1, .5, 200), camBase = new THREE.Vector3(), camLook = new THREE.Vector3();
+
+const load = async b64 => new GLTFLoader().parseAsync(Uint8Array.from(atob(b64), c => c.charCodeAt(0)).buffer, '');
+const [mapG, ngheG] = await Promise.all([load('__GLB__'), load('__GLB2__')]);
+
+// ---------- vật liệu ----------
+function tint(src, uniforms) { // uMute: gian chưa mở thì nhạt màu đi
+  const m = src.name === 'Glass' ? new THREE.MeshStandardMaterial({ color: 0xdff6ff, transparent: true, opacity: .26, roughness: .05, metalness: 0, envMapIntensity: 2.2, depthWrite: false })
+    : new THREE.MeshStandardMaterial({ vertexColors: true, roughness: src.roughness, metalness: src.metalness, side: src.name === 'Soft' ? THREE.DoubleSide : THREE.FrontSide });
+  m.name = src.name;
+  if (uniforms && src.name !== 'Glass') m.onBeforeCompile = s => { s.uniforms.uMute = uniforms.uMute;
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uMute;')
+      .replace('#include <color_fragment>', '#include <color_fragment>\nfloat lum = dot(diffuseColor.rgb, vec3(.3,.55,.15)); diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(lum), vec3(.50,.58,.74), .45) * 1.05 + .05, uMute * .42);') };
+  return m;
+}
+const root = {}; mapG.scene.updateMatrixWorld(true);
+for (const o of [...mapG.scene.children]) root[o.name] = o;
+
+// ---------- các gian ----------
+const stalls = GAMES.map(([name, zone], i) => {
+  const g = new THREE.Group(), model = root['S' + (i + 1)], u = { uMute: { value: 1 } }, parts = {};
+  const cache = {};
+  model.traverse(o => { if (o.isMesh) { o.material = cache[o.material.name] ??= tint(o.material, u); o.castShadow = o.material.name !== 'Glass'; o.receiveShadow = true; o.userData.stall = i }
+    const k = o.name.match(/^S\d+_([a-z]+\d*)$/); if (k && k[1] !== 'm') { parts[k[1]] = o; o.userData.home = o.position.clone() } });
+  if (i === 2) model.rotation.y = -.62;
+  g.add(model); scene.add(g);
+  return { i, name, zone, g, u, parts, kick: 0, pop: 0, medals: null, mute: 1 };
+});
+const dy = (p, y) => p && (p.position.y = p.userData.home.y + y);
+const ANIM = [
+  (p, t, k, s) => { s.spin = (s.spin || 0) + s.dt * (.5 + k * 11); p.spin.rotation.z = -s.spin },
+  (p, t, k) => { for (let i = 0; i < 8; i++) { const b = p['ball' + i], h = b.userData.home, w = 1.6 + k * 5, a = t * w + i * 2.1; const r = .40;
+      b.position.set(Math.cos(a * .7 + i) * r * Math.sin(i * 1.7 + t * .6 * w * .5), 1.38 + Math.sin(a * 1.13 + i * i) * .40, Math.sin(a * .8 + i * 2) * r * Math.cos(i + t * .3 * w * .5)); b.rotation.set(a, a * .6, 0) } },
+  (p, t, k, s) => { [p.a, p.b].forEach((r, i) => { const f = 5 + k * 6, h = Math.abs(Math.sin(t * f * .5 + i * 1.3)); dy(r, h * (.20 + k * .15)); r.position.x = r.userData.home.x + (i ? .22 : -.22) + Math.sin(t * .8 + i * 1.2) * (.16 + k * .12); r.rotation.z = Math.cos(t * f + i * 2.6) * .12 }) },
+  (p, t, k, s) => { s.a = (s.a || 0) + s.dt * (.7 + k * 9); dy(p.die, Math.sin(t * 1.8) * .09 + k * .35); p.die.rotation.set(s.a * .6, s.a, 0); p.stars.rotation.y = -t * .6; dy(p.stars, Math.sin(t * 1.3) * .06) },
+  (p, t, k) => { dy(p.lion, Math.abs(Math.sin(t * (2 + k * 5))) * (.05 + k * .25)); p.lion.rotation.z = Math.sin(t * 2) * .05; p.capy.rotation.z = Math.sin(t * 2.4 + 1) * (.05 + k * .12); p.gira.rotation.z = Math.sin(t * 1.6) * (.06 + k * .12); dy(p.gira, k * .15 * Math.abs(Math.sin(t * 7))) },
+  (p, t, k, s) => { s.a = (s.a || 0) + s.dt * (1.1 + k * 12); p.coin.rotation.y = s.a; dy(p.coin, k * .5 * Math.abs(Math.sin(t * 4)) + Math.sin(t * 1.7) * .04) },
+  (p, t, k) => { p.teu.rotation.z = Math.sin(t * (2.6 + k * 5)) * (.13 + k * .1); p.teu.rotation.y = Math.sin(t * 1.1) * .35; dy(p.teu, Math.sin(t * 3.1) * .05 + k * .2) },
+  (p, t, k) => { const c = Math.max(0, Math.sin(t * .9)) ** 3; dy(p.bowl, .02 + c * .28 + k * .45); p.bowl.rotation.z = c * .22 + k * Math.sin(t * 16) * .15; p.bowl.position.x = k * Math.sin(t * 19) * .05 },
+  (p, t, k) => { const c = (t * .42 + (k > .02 ? .3 : 0)) % 1, f = Math.min(1, c / .16); p.arrow.position.z = p.arrow.userData.home.z + (1 - f) * 2.2; p.arrow.visible = c > .02 && c < .93; p.arrow.rotation.x = f === 1 ? Math.sin(c * 160) * .09 * Math.max(0, 1 - (c - .16) * 5) : 0 },
+  (p, t, k) => { const c = (t * .38) % 1, g = c < .45 ? c / .45 : 1, h = p.ball.userData.home, b = c > .82 ? 1 - (c - .82) / .18 : 1; p.ball.position.set(h.x - .35 * g * b, h.y + (Math.sin(g * 2.6) * .85 * (c < .45) + (c >= .45) * Math.abs(Math.cos((c - .45) * 11)) * .35 * (1 - c)) * b, h.z - .95 * g * b); p.ball.rotation.x = -g * 9 * b },
+  (p, t, k) => { const c = (t * .36) % 1, h = p.ring.userData.home, f = Math.min(1, c / .5); p.ring.visible = c < .94; p.ring.position.set(h.x + .12 * f, h.y + Math.sin(f * Math.PI) * .75 - .25 * f, h.z - .75 * f); p.ring.rotation.set(-.4 * (1 - f), t * 6 * (1 - f), 0) }];
+
+// ---------- đồ trang trí (gộp theo loại) ----------
+const decor = [], D = new THREE.Object3D();
+const DEC = { 1: ['D_tree', 'D_apple', 'D_pencil', 'D_blocks', 'D_flag', 'D_tree'], 2: ['D_bamboo', 'D_dao', 'D_lantern', 'D_bamboo', 'D_dao', 'D_tree'], 3: ['D_tree', 'D_flag', 'D_apple', 'D_tree', 'D_flag'] };
+let world = new THREE.Group(); scene.add(world);
+function putDecor(items) {
+  decor.length = 0; const by = {};
+  for (const it of items) (by[it.type] ??= []).push(it);
+  for (const [type, list] of Object.entries(by)) {
+    const meshes = [];
+    root[type].traverse(o => { if (!o.isMesh) return; const m = new THREE.InstancedMesh(o.geometry, o.userData.mat ??= tint(o.material), list.length); m.castShadow = !/cloud/.test(type); m.receiveShadow = true; m.frustumCulled = false; m.userData.list = list; world.add(m); meshes.push(m) });
+    list.forEach((it, n) => { it.n = n; it.meshes = meshes; it.kick = 0; decor.push(it) });
+  }
+}
+function placeDecor(it, t) {
+  const sea = it.sea, sky = it.sky, k = it.kick, w = Math.sin(t * (sea ? 1.2 : 1.5) + it.x * 1.7 + it.z);
+  D.position.set(it.x + (sky ? Math.sin(t * .12 + it.z) * .5 : sea === 'boat' || sea === 'swan' ? Math.sin(t * .25 + it.x) * .35 : 0), it.y + (sky ? Math.sin(t * .6 + it.x) * .14 : sea ? w * .035 : 0) + Math.abs(Math.sin(k * 9)) * k * .45, it.z);
+  D.rotation.set(sea ? w * .03 : 0, it.r + (it.type === 'D_flag' ? w * .2 : 0) + (sky ? 0 : k * Math.sin(k * 14) * .5), (sea ? w * .05 : sky ? 0 : w * .022) + k * Math.sin(t * 24) * .16);
+  D.scale.setScalar(it.s * (1 + k * .12)); D.updateMatrix(); for (const m of it.meshes) m.setMatrixAt(it.n, D.matrix);
+}
+
+// ---------- đất, nước, đường đi ----------
+const smin = (a, b, k) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - h * h * k / 4 };
+const sstep = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x) };
+const PED_R = .52, PED_H = .30, ring2 = a => new THREE.LatheGeometry(a.map(p => new THREE.Vector2(...p)), 40);
+const PED_RIM = ring2([[.57, -.12], [.57, .09], [.55, .14], [.50, .165], [.45, .15], [.44, .10]]), PED_TOP = ring2([[.45, .08], [.45, .21], [.425, .265], [.37, .294], [.29, .30], [.001, .30]]);
+let pedRim, pedTop, L, path, dashes, shape, seaU = { uT: { value: 0 }, uF: { value: null }, uB: { value: new THREE.Vector4() } };
+const col = h => new THREE.Color(h), ZC = { 1: [col('#c9e86a'), col('#b4dc55')], 2: [col('#86cf62'), col('#74c052')], 3: [col('#6fd6a0'), col('#5cc78f')] }, SAND = col('#ffe7b0'), CLIFF = col('#d9a869');
+function land(x, z) { let d = 9; for (const [a, b, r] of L.disks) d = smin(d, Math.hypot(x - a, z - b) - r, .9); return d + .10 * Math.sin(x * 2.1 + z) + .08 * Math.sin(z * 2.7 - x * .8) }
+function zoneAt(x, z) { let best = 9, zn = 1; for (const [a, b, r, k] of L.disks) { const d = Math.hypot(x - a, z - b) - r; if (d < best) { best = d; zn = k } } return zn }
+
+function build() {
+  world.traverse(o => { if (o.isInstancedMesh) o.dispose() }); scene.remove(world); world = new THREE.Group(); scene.add(world);
+  L = LAYOUT[shape];
+  const front = L.pos.map(([x, z]) => shape === 'tall' && Math.abs(x) > 1 ? new THREE.Vector2(x - Math.sign(x) * 1.35, z + 1.6) : new THREE.Vector2(x, z + 2));
+  L.disks = [...L.pos.map(([x, z], i) => [x, z + .15, L.r, GAMES[i][1]]), ...front.map((f, i) => [f.x, f.y, 1.12, GAMES[i][1]]), ...L.fill];
+  stalls.forEach((s, i) => s.g.position.set(L.pos[i][0], 0, L.pos[i][1]));
+  const xs = L.pos.map(p => p[0]), zs = L.pos.map(p => p[1]), x0 = Math.min(...xs) - 4.5, x1 = Math.max(...xs) + 4.5, z0 = Math.min(...zs) - 4.5, z1 = Math.max(...zs) + 4.5;
+
+  // đường: đi qua trước mặt từng gian, tự né các gian khác
+  const N = 26, pts = [];
+  for (let i = 0; i < 10; i++) {
+    const a = front[i], b = front[i + 1], n = new THREE.Vector2(-(b.y - a.y), b.x - a.x).normalize(), side = i % 2 ? 1 : -1, seg = [];
+    for (let j = 0; j <= N; j++) { const t = j / N; seg.push(a.clone().lerp(b, t).addScaledVector(n, side * Math.sin(t * Math.PI) * .75)) }
+    for (let it = 0; it < 260; it++) for (let j = 1; j < N; j++) {
+      const p = seg[j], m = seg[j - 1].clone().add(seg[j + 1]).multiplyScalar(.5); p.lerp(m, .45);
+      for (const [x, z] of L.pos) { const dx = p.x - x, dz = p.y - z, d = Math.hypot(dx, dz) || .01; if (d < 1.68) { p.x += dx / d * (1.68 - d) * .7; p.y += dz / d * (1.68 - d) * .7 } }
+      front.forEach((f, k) => { if (k === i || k === i + 1) return; const dx = p.x - f.x, dz = p.y - f.y, d = Math.hypot(dx, dz) || .01; if (d < .95) { p.x += dx / d * (.95 - d) * .7; p.y += dz / d * (.95 - d) * .7 } });
+    }
+    pts.push(...(i ? seg.slice(1) : seg));
+  }
+  const curve = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(p.x, 0, p.y))), len = curve.getLength(), M = Math.round(len / .1), P = curve.getSpacedPoints(M);
+  const stops = front.map(f => { let b = 0, bd = 1e9; P.forEach((p, i) => { const d = Math.hypot(p.x - f.x, p.z - f.y); if (d < bd - 1e-6) { bd = d; b = i } }); return b }); stops[0] = 0; stops[10] = M;
+  P.forEach(p => { const d = land(p.x, p.z); p.y = sstep(-.45, -.05, d) * .16; p.wet = d > -.2 });
+  for (let r = 0; r < 8; r++) for (let i = 1; i < M; i++) P[i].y = (P[i - 1].y + P[i].y * 2 + P[i + 1].y) / 4;
+  path = { P, stops, M };
+
+  // đất
+  const cell = .17, nx = Math.ceil((x1 - x0) / cell), nz = Math.ceil((z1 - z0) / cell), pos = [], color = [], idx = [], c = new THREE.Color(), F = new Float32Array((nx + 1) * (nz + 1));
+  for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) {
+    const x = x0 + i * cell, z = z0 + j * cell, d = land(x, z), k = zoneAt(x, z); F[j * (nx + 1) + i] = d;
+    pos.push(x, -.95 * sstep(-.28, .42, d) + .03 * Math.sin(x * 1.3) * Math.sin(z * 1.1) * sstep(0, -1, d), z);
+    const s = k === 1 ? (Math.floor(x / 1.02) + Math.floor(z / 1.02)) & 1 : k === 2 ? Math.sin(d * 9) > 0 : Math.sin((x + z) * 3.1) > 0;
+    c.copy(ZC[k][s ? 1 : 0]).lerp(SAND, sstep(-.52, -.40, d)).lerp(CLIFF, sstep(-.16, .05, d)); color.push(c.r, c.g, c.b);
+    if (i < nx && j < nz) { const a = j * (nx + 1) + i, b = a + 1, e = a + nx + 1; idx.push(a, e, b, b, e, e + 1) }
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(color, 3)); g.setIndex(idx); g.computeVertexNormals();
+  const ground = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95 })); ground.receiveShadow = true; world.add(ground);
+
+  // nước có viền bọt quanh bờ
+  const tex = new THREE.DataTexture(F, nx + 1, nz + 1, THREE.RedFormat, THREE.FloatType); tex.magFilter = tex.minFilter = renderer.extensions.has('OES_texture_float_linear') ? THREE.LinearFilter : THREE.NearestFilter; tex.needsUpdate = true;
+  seaU.uF.value = tex; seaU.uB.value.set(x0, z0, nx * cell, nz * cell);
+  const sea = new THREE.Mesh(new THREE.PlaneGeometry(160, 120).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ uniforms: seaU,
+    vertexShader: 'varying vec2 w; void main(){ vec4 p=modelMatrix*vec4(position,1.); w=p.xz; gl_Position=projectionMatrix*viewMatrix*p; }',
+    fragmentShader: `uniform sampler2D uF; uniform vec4 uB; uniform float uT; varying vec2 w;
+      void main(){ vec2 q=(w-uB.xy)/uB.zw; float inside=step(0.,q.x)*step(q.x,1.)*step(0.,q.y)*step(q.y,1.); float d=mix(5.,texture2D(uF,clamp(q,0.,1.)).r,inside);
+        vec3 c=mix(vec3(.42,.88,.90),vec3(.16,.66,.88),smoothstep(.1,2.4,d));
+        float a=sin(w.x*1.7+uT*.7+sin(w.y*1.3+uT*.5)*1.4)*sin(w.y*2.1-uT*.6+sin(w.x*1.1)*1.2); c+=.09*smoothstep(.62,.95,a);
+        float wob=.05*sin(w.x*5.+uT)+.05*sin(w.y*6.-uT*1.2);
+        float foam=smoothstep(.34,.26,d+wob)+.55*smoothstep(.07,.0,abs(d+wob-.62-.09*sin(uT*1.1)))+.3*smoothstep(.05,.0,abs(d+wob-1.0-.1*sin(uT*.9+1.)));
+        gl_FragColor=vec4(mix(c,vec3(1.),clamp(foam,0.,.92)),1.); #include <colorspace_fragment>
+      }`.replace('#include <colorspace_fragment>', '\n#include <colorspace_fragment>\n') }));
+  sea.position.y = -.36; world.add(sea);
+
+  // nét đứt uốn lượn và ván cầu
+  const inst = (geo, list, mat) => { const m = new THREE.InstancedMesh(geo, mat, list.length); list.forEach((o, i) => { D.position.set(o.x, o.y, o.z); D.rotation.set(0, o.r, 0); D.scale.setScalar(1); D.updateMatrix(); m.setMatrixAt(i, D.matrix) }); m.receiveShadow = true; m.castShadow = true; world.add(m); return m };
+  const angle = i => { const a = P[Math.max(0, i - 2)], b = P[Math.min(M, i + 2)]; return Math.atan2(b.x - a.x, b.z - a.z) };
+  const dl = []; for (let i = 2; i < M; i += 5) if (stops.every(k => Math.hypot(P[i].x - P[k].x, P[i].z - P[k].z) > PED_R + .14)) dl.push({ x: P[i].x, y: P[i].y + .035, z: P[i].z, r: angle(i), at: i });
+  dashes = inst(new THREE.CapsuleGeometry(.075, .17, 4, 10).rotateX(Math.PI / 2).scale(1, .5, 1), dl, new THREE.MeshStandardMaterial({ roughness: .6 })); dashes.userData.list = dl;
+  const planks = [], posts = [];
+  for (let i = 0; i <= M; i += 2) if (P[i].wet) { const r = angle(i); planks.push({ x: P[i].x, y: P[i].y - .06, z: P[i].z, r }); if (i % 8 === 0) for (const s of [-1, 1]) posts.push({ x: P[i].x + Math.cos(r) * .5 * s, y: P[i].y + .06, z: P[i].z - Math.sin(r) * .5 * s, r }) }
+  if (planks.length) { inst(new THREE.BoxGeometry(1.02, .08, .165), planks, new THREE.MeshStandardMaterial({ color: 0xc98a4b, roughness: .85 })); inst(new THREE.CylinderGeometry(.045, .05, .42, 8), posts, new THREE.MeshStandardMaterial({ color: 0xfff1d6, roughness: .8 })) }
+
+  // bệ tròn ở mỗi trạm
+  const at = stops.map(k => ({ x: P[k].x, y: P[k].y, z: P[k].z, r: 0 }));
+  pedRim = inst(PED_RIM, at, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .35 }));
+  pedTop = inst(PED_TOP, at, new THREE.MeshStandardMaterial({ roughness: .28 }));
+  pedRim.userData.ped = pedTop.userData.ped = at; pedRim.frustumCulled = pedTop.frustumCulled = false;
+
+  // rải cây cối, tránh gian và đường
+  let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, items = [], cnt = { 1: 0, 2: 0, 3: 0 };
+  for (let n = 0; n < 5000 && items.length < (shape === 'wide' ? 46 : 34); n++) {
+    const x = x0 + rnd() * (x1 - x0), z = z0 + rnd() * (z1 - z0), d = land(x, z); if (d > -.42) continue;
+    if (L.pos.some(p => Math.hypot(p[0] - x, (p[1] - z)) < 1.62 || (Math.abs(p[0] - x) < 1.25 && z > p[1] && z - p[1] < 2.3))) continue;
+    if (stops.some(k => Math.hypot(P[k].x - x, P[k].z - z) < 1.05)) continue;
+    if (P.some((p, i) => i % 3 === 0 && Math.hypot(p.x - x, p.z - z) < .62) || items.some(o => Math.hypot(o.x - x, o.z - z) < .82)) continue;
+    const k = zoneAt(x, z), type = DEC[k][cnt[k]++ % DEC[k].length]; items.push({ type, x, y: 0, z, r: (rnd() - .5) * .8, s: .62 + rnd() * .2 });
+  }
+  for (const [x, z, t] of L.sea) if (land(x, z) > .45 && P.every(p => Math.hypot(p.x - x, p.z - z) > .95)) items.push({ type: 'D_' + t, x, y: -.36, z, r: t === 'boat' ? .3 : t === 'swan' ? .8 : rnd() * 6, s: t === 'boat' ? .95 : .85, sea: t });
+  for (const [x, y, z, t] of L.sky) items.push({ type: 'D_' + t, x, y, z, r: 0, s: t === 'cloud' ? 1.5 : 1.15, sky: t });
+  putDecor(items); paintPath(); paintPeds(); fit(x0, x1, z0, z1);
+}
+const GOLD = col('#ffb81f'), WHITE = col('#ffffff');
+const PED_COL = { 1: col('#ff8a2b'), 2: col('#2fae5c'), 3: col('#2f8df0') }, PED_OFF = col('#cdbfe0');
+function paintPeds() { if (!pedTop) return; stalls.forEach((s, i) => pedTop.setColorAt(i, s.state === 'done' ? GOLD : s.state === 'now' ? PED_COL[s.zone] : PED_OFF)); pedTop.instanceColor.needsUpdate = true }
+function paintPath(upTo = path.stops[Math.min(cur, 10)]) { dashes.userData.list.forEach((o, i) => dashes.setColorAt(i, o.at <= upTo ? GOLD : WHITE)); dashes.instanceColor.needsUpdate = true }
+
+function fit(x0, x1, z0, z1) {
+  const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, el = shape === 'wide' ? .80 : .93, v = new THREE.Vector3(), pts = [];
+  L.pos.forEach(([x, z]) => { for (const dx of [-1.5, 1.5]) { pts.push([x + dx, 0, z + 2.75], [x + dx, 3.05, z]) } });
+  camera.aspect = box.clientWidth / box.clientHeight;
+  const topRoom = Math.min(.26, 130 / box.clientHeight); let tz = cz, tx = cx, lo = 8, hi = 120;
+  const test = d => { let a = 9, b = -9, l = 9, r = -9; camera.position.set(tx, Math.sin(el) * d, tz + Math.cos(el) * d); camera.lookAt(tx, 0, tz); camera.updateProjectionMatrix(); camera.updateMatrixWorld(); for (const p of pts) { v.set(...p).project(camera); a = Math.min(a, v.y); b = Math.max(b, v.y); l = Math.min(l, v.x); r = Math.max(r, v.x) } return [a, b, l, r] };
+  for (let it = 0; it < 26; it++) { const d = (lo + hi) / 2;
+    for (let k = 0; k < 4; k++) { const [a, b, l, r] = test(d); tz -= ((a + b) / 2 + topRoom / 2) * d * .25; tx += (l + r) / 2 * d * .2 * camera.aspect }
+    const [a, b, l, r] = test(d); b - a < 1.94 - topRoom && r - l < 1.93 ? hi = d : lo = d }
+  test(hi); camBase.copy(camera.position); camLook.set(tx, 0, tz);
+  const S = Math.max(x1 - x0, z1 - z0) / 2 + 1; sun.position.set(cx - 9, 17, cz + 8); sun.target.position.set(cx, 0, cz); sun.target.updateMatrixWorld(); Object.assign(sun.shadow.camera, { left: -S, right: S, top: S, bottom: -S, near: 1, far: 50 }); sun.shadow.camera.updateProjectionMatrix();
+}
+function resize() {
+  const w = box.clientWidth, h = box.clientHeight, s = w / h > 1.05 ? 'wide' : 'tall'; renderer.setSize(w, h, false);
+  if (s !== shape) { shape = s; build(); placeHero() } else { const xs = L.pos.map(p => p[0]), zs = L.pos.map(p => p[1]); fit(Math.min(...xs) - 4.5, Math.max(...xs) + 4.5, Math.min(...zs) - 4.5, Math.max(...zs) + 4.5) }
+}
+
+// ---------- Tí Nghé ----------
+const hero = new THREE.Group(), nghe = ngheG.scene, bones = {}; hero.add(nghe); hero.scale.setScalar(.92); scene.add(hero);
+nghe.traverse(o => { bones[o.name] = o; if (!o.isMesh) return; o.castShadow = o.receiveShadow = true; o.frustumCulled = false; const n = o.material.name;
+  o.material = n === 'White' ? new THREE.MeshBasicMaterial({ toneMapped: false }) : new THREE.MeshStandardMaterial({ color: o.material.color, side: o.material.side, roughness: n === 'Eye' ? .08 : o.material.roughness, metalness: o.material.metalness }) });
+const mixer = new THREE.AnimationMixer(nghe), act = {}; for (const c of ngheG.animations) act[c.name] = mixer.clipAction(c);
+let playing, calmT, at = 0, walk = null, yaw = 0, wantYaw = 0;
+function play(n, back) { clearTimeout(calmT); if (playing !== act[n]) { act[n].reset().fadeIn(.2).play(); playing?.fadeOut(.2); playing = act[n] } if (back) calmT = setTimeout(() => play('Idle'), act[n].getClip().duration * 1000 - 120) }
+function placeHero() { at = path.stops[Math.min(cur, 10)]; const p = path.P[at]; hero.position.copy(p); hero.position.y += PED_H; wantYaw = 0; if (walk) { walk.from = path.stops[cur]; walk.to = path.stops[cur + 1] } }
+
+// ---------- nhãn số, bảng tên ----------
+const medalRow = n => `<div class="m" aria-hidden="true">${[1, 2, 3].map(i => `<svg class="${i > n ? 'off' : ''}"><use href="#medal"/></svg>`).join('')}</div>`;
+stalls.forEach((s, i) => {
+  s.pin = document.createElement('button'); s.pin.style.setProperty('--c', `var(--k${s.zone})`); s.pin.onclick = () => touch(i); box.append(s.pin);
+  s.li = document.createElement('li'); s.li.style.setProperty('--c', `var(--k${s.zone})`); $('list').append(s.li); s.li.onclick = () => { touch(i); if (box.getBoundingClientRect().bottom < 200) box.scrollIntoView({ behavior: 'smooth' }) };
+});
+let cur = 3, busy = false; [2, 3, 0].forEach((m, i) => stalls[i].medals = m);
+function paint() {
+  stalls.forEach((s, i) => { const st = s.medals !== null ? 'done' : i === cur ? 'now' : 'lock', txt = st === 'done' ? `Đã chơi, ${s.medals} huy chương` : st === 'now' ? 'Tới lượt gian này' : 'Chưa mở'; s.state = st;
+    s.pin.className = 'pin ' + st; s.pin.setAttribute('aria-label', `Gian ${i + 1}: ${s.name}. ${txt}`); s.pin.innerHTML = `<b>${i + 1}</b>${medalRow(s.medals || 0)}`;
+    s.li.className = st; s.li.innerHTML = `<button><b>${i + 1}</b><span>${s.name}<small>${txt}</small></span>${st === 'done' ? medalRow(s.medals) : ''}</button>` });
+  $('win').disabled = busy || cur > 10; paintPeds();
+}
+const say = t => $('say').textContent = t;
+function touch(i) { const s = stalls[i]; s.kick = 1; s.pop = 1; burst(s.g.position, s.state === 'lock' ? 10 : 26);
+  say(s.state === 'lock' ? `Gian ${i + 1}: ${s.name}. Chơi xong gian ${cur + 1} trước đã nhé!` : s.state === 'now' ? `Gian ${i + 1}: ${s.name}. Tới lượt em chơi rồi!` : `Gian ${i + 1}: ${s.name}. Em đã được ${s.medals} huy chương.`) }
+
+// ---------- pháo giấy ----------
+const CN = 260, conf = new THREE.InstancedMesh(new THREE.PlaneGeometry(.13, .09), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), CN), bits = Array.from({ length: CN }, () => ({ life: 0 })); conf.frustumCulled = false; scene.add(conf); let nextBit = 0;
+{ const cs = ['#f0414f', '#ffcb2e', '#36b96b', '#3c9cf0', '#ff8db4', '#9a66e0'].map(col); for (let i = 0; i < CN; i++) conf.setColorAt(i, cs[i % 6]) }
+function burst(p, n) { for (let i = 0; i < n; i++) { const b = bits[nextBit++ % CN], a = Math.random() * 6.28, v = 1 + Math.random() * 2; Object.assign(b, { life: 1.7, x: p.x, y: 2.1, z: p.z + .4, vx: Math.cos(a) * v, vy: 3 + Math.random() * 3, vz: Math.sin(a) * v, r: Math.random() * 6 }) } }
+
+// ---------- luồng đi tới gian kế ----------
+async function win(m = Math.floor(Math.random() * 4)) {
+  if (busy || cur > 10) return; busy = true; const s = stalls[cur]; s.medals = m; paint(); touch(cur); burst(s.g.position, 70); play('Cheer');
+  say(m ? `Chúc mừng! Em được ${m} huy chương may mắn ở gian ${s.name}.` : `Em đã chơi xong gian ${s.name}. Gian sau cố lên nhé!`);
+  await new Promise(r => setTimeout(r, 1500));
+  if (cur < 10) { play('Walk'); await new Promise(r => walk = { from: path.stops[cur], to: path.stops[cur + 1], t: 0, done: r }); cur++; const n = stalls[cur]; n.pop = n.kick = 1; burst(n.g.position, 40); say(`Mở gian ${cur + 1}: ${n.name}!`); play('Wave', true) }
+  else { cur = 11; play('Cheer', true); say('Em đã đi hết hội chợ! Giờ em được chơi lại gian nào cũng được để lấy thêm huy chương.') }
+  busy = false; paint();
+}
+$('win').onclick = () => win();
+$('all').onclick = () => { if (busy) return; stalls.forEach((s, i) => s.medals ??= 1 + i % 3); cur = 11; paint(); paintPath(path.M); placeHero(); play('Cheer', true); say('Đây là bản đồ khi em đã chơi xong cả 11 gian.') };
+$('reset').onclick = () => { if (busy) return; stalls.forEach(s => s.medals = null); cur = 0; paint(); paintPath(); placeHero(); play('Wave', true); say('Bắt đầu từ gian 1 nhé!') };
+
+// ---------- chạm vào cảnh ----------
+const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(), soft = new THREE.Vector2(); let down;
+const cast = e => { const r = canvas.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), camera); return ray.intersectObjects([hero, ...stalls.map(s => s.g), world], true)[0] };
+canvas.addEventListener('pointerdown', e => down = [e.clientX, e.clientY]);
+canvas.addEventListener('pointerup', e => { if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 8) return; const h = cast(e); if (!h) return;
+  let o = h.object, up = o; while (up && up !== hero) up = up.parent; if (up === hero) { if (!busy) play('Cheer', true); return }
+  if (o.userData.ped) touch(h.instanceId); else if (o.userData.stall !== undefined) touch(o.userData.stall); else if (o.userData.list && h.instanceId !== undefined && o.userData.list[h.instanceId].meshes) o.userData.list[h.instanceId].kick = 1 });
+let hoverT = 0;
+canvas.addEventListener('pointermove', e => { const r = canvas.getBoundingClientRect(); ptr.set((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2); if (e.pointerType !== 'mouse' || performance.now() - hoverT < 70) return; hoverT = performance.now();
+  const h = cast(e), i = h?.object.userData.stall; canvas.style.cursor = i !== undefined || h?.object.userData.list || h?.object.userData.ped ? 'pointer' : ''; if (i !== undefined) stalls[i].kick = Math.max(stalls[i].kick, .35); else if (h?.object.userData.list?.[h.instanceId]?.meshes) { const d = h.object.userData.list[h.instanceId]; d.kick = Math.max(d.kick, .45) } });
+
+// ---------- vòng lặp ----------
+const clock = new THREE.Clock(), v = new THREE.Vector3(); let T = 0, frame = 0, slow = 0, seen = 0, inView = true, turn = 0;
+new IntersectionObserver(e => inView = e[0].isIntersecting).observe(box);
+function tick() {
+  const raw = clock.getDelta(); if (!inView) return; const dt = Math.min(raw, .06); T += dt; frame++;
+  if (document.hasFocus() && raw < .3) { seen++; if (raw > 1 / 38) slow++; if (seen > 90) { if (slow > 45 && ratio > 1) { ratio = Math.max(1, ratio - .35); renderer.setPixelRatio(ratio); renderer.setSize(box.clientWidth, box.clientHeight, false) } seen = slow = 0 } }
+  for (const s of stalls) { s.dt = dt; s.kick *= Math.exp(-dt * 1.5); if (s.kick < .004) s.kick = 0; s.pop *= Math.exp(-dt * 4); ANIM[s.i](s.parts, T + s.i, s.kick, s);
+    const q = 1 + Math.sin(s.pop * 9) * s.pop * .13 + (s.state === 'now' ? Math.sin(T * 3.2) * .018 : 0); s.g.scale.set(1 + (1 - q) * .5, q, 1 + (1 - q) * .5);
+    s.mute += ((s.state === 'lock' ? 1 : 0) - s.mute) * (1 - Math.exp(-dt * 4)); s.u.uMute.value = s.mute }
+  stalls.forEach((s, i) => { const a = pedTop.userData.ped[i], q = s.state === 'now' && !walk ? 1 + .05 * Math.sin(T * 3.2) : 1 + s.pop * .12 * Math.sin(s.pop * 9); D.position.set(a.x, a.y, a.z); D.rotation.set(0, 0, 0); D.scale.set(q, 1, q); D.updateMatrix(); pedTop.setMatrixAt(i, D.matrix); pedRim.setMatrixAt(i, D.matrix) }); pedTop.instanceMatrix.needsUpdate = pedRim.instanceMatrix.needsUpdate = true;
+  const dirty = new Set(); for (const d of decor) { d.kick *= Math.exp(-dt * 2); placeDecor(d, T); d.meshes.forEach(m => dirty.add(m)) } dirty.forEach(m => m.instanceMatrix.needsUpdate = true);
+  if (walk) { const n = Math.abs(walk.to - walk.from); walk.t = Math.min(1, walk.t + dt * 26 / n); const e = walk.t, f = walk.from + (walk.to - walk.from) * e, i = Math.min(path.M - 1, Math.floor(f)); hero.position.lerpVectors(path.P[i], path.P[i + 1], f - i); { const k = Math.min(f - walk.from, walk.to - f); hero.position.y += PED_H * (1 - sstep(3, 7, k)) + .28 * Math.sin(Math.PI * Math.min(1, Math.max(0, (k - 1) / 7))) } const a = path.P[Math.max(0, i - 2)], b = path.P[Math.min(path.M, i + 4)]; wantYaw = Math.atan2(b.x - a.x, b.z - a.z); paintPath(f); if (e >= 1) { const w = walk; walk = null; wantYaw = 0; w.done() } }
+  yaw += Math.atan2(Math.sin(wantYaw - yaw), Math.cos(wantYaw - yaw)) * (1 - Math.exp(-dt * 9)); hero.rotation.y = yaw;
+  mixer.update(dt); turn += dt * (walk ? 11 : 3.5); bones.spin.rotation.z = turn;
+  for (let i = 0; i < CN; i++) { const b = bits[i]; if (b.life > 0) { b.life -= dt; b.vy -= 7 * dt; b.vx *= .985; b.vz *= .985; b.x += b.vx * dt; b.y = Math.max(.05, b.y + b.vy * dt); b.z += b.vz * dt; b.r += dt * 8; D.position.set(b.x, b.y, b.z); D.rotation.set(b.r, b.r * .7, i); D.scale.setScalar(Math.min(1, Math.max(0, b.life) * 2)) } else D.scale.setScalar(0); D.updateMatrix(); conf.setMatrixAt(i, D.matrix) } conf.instanceMatrix.needsUpdate = true;
+  soft.lerp(calm ? soft : ptr, 1 - Math.exp(-dt * 3)); camera.position.set(camBase.x + soft.x * .55, camBase.y + soft.y * .3, camBase.z); camera.lookAt(camLook); camera.updateMatrixWorld();
+  seaU.uT.value = T; if (frame % (phone ? 4 : 3) === 0) renderer.shadowMap.needsUpdate = true;
+  renderer.render(scene, camera);
+  const w = box.clientWidth, h = box.clientHeight; for (const s of stalls) { v.set(s.g.position.x, s.i === 5 ? 2.7 : 2.75, s.g.position.z).project(camera); s.pin.style.transform = `translate(${(v.x + 1) / 2 * w}px, ${(1 - v.y) / 2 * h}px) translate(-50%, -72%)` }
+}
+paint(); resize(); addEventListener('resize', resize); play('Wave', true); say('Gian 4: Xí Ngầu Bí Ẩn. Tới lượt em chơi rồi!');
+stalls.forEach(s => s.u.uMute.value = s.mute = s.state === 'lock' ? 1 : 0);
+renderer.shadowMap.needsUpdate = true; renderer.setAnimationLoop(tick);
+window.debug = { renderer, scene, camera, stalls, get cur() { return cur }, get ratio() { return ratio }, win, tick, hero };
+</script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+node_modules/
+.next/
+.env*
+!.env.example
+test-results/
+playwright-report/
+supabase/.temp/
+supabase/.branches/
+.superpowers/
+*.tsbuildinfo
+next-env.d.ts
+*.blend1
+__pycache__/
