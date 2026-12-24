@@ -1,0 +1,8 @@
+
+  /* ---------- riêng trò 6 ---------- */
+  .opts.big { margin: 0; flex-wrap: nowrap } .opts.big button { display: flex; align-items: center; gap: 8px; min-height: 56px; padding: 4px 22px 7px 12px; border-radius: 30px; font-size: 1.25rem; white-space: nowrap } .opts.big svg { width: 36px; height: 36px; flex: none }
+  #shout.small { bottom: 34%; font-size: clamp(2rem, 6vw, 3.6rem) }
+  @media (max-aspect-ratio: 1/1) { .opts.big button { padding: 4px 14px 6px 8px; font-size: 1.1rem; min-height: 54px } .opts.big { gap: 7px } }
+  @media (max-width: 400px) { .opts.big button { font-size: 1rem; gap: 5px; padding: 3px 10px 5px 6px } .opts.big svg { width: 28px; height: 28px } .khu2 .dock img { width: 84px; height: 54px } }
+  @media (max-width: 340px) { .khu2 .dock img { width: 62px; height: 44px } .opts.big svg { display: none } .opts.big button { padding: 3px 13px 5px } }
+  @media (max-height: 599px) and (min-aspect-ratio: 1/1) { .opts.big button { min-height: 44px; font-size: 1.02rem; padding: 2px 14px 4px 8px; gap: 5px } .opts.big svg { width: 26px; height: 26px } }

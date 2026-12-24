@@ -35,7 +35,7 @@ set.scene.traverse(o => {
   if (o.material.name === 'Silver') { o.material.metalness = .5; o.material.roughness = .3 }
 });
 scene.add(set.scene);
-const bulbs = ['bulb_a', 'bulb_b'].map(n => { const m = new THREE.MeshStandardMaterial({ color: 0xfff0b8, emissive: 0xffb52e, roughness: .3 }); G[n].traverse(o => { if (o.isMesh) { o.material = m; o.castShadow = false } }); return m });
+const bulbs = ['bulb_a', 'bulb_b'].map(n => { const m = new THREE.MeshStandardMaterial({ color: 0xfff0b8, emissive: 0xffb52e, roughness: .3 }); G[n]?.traverse(o => { if (o.isMesh) { o.material = m; o.castShadow = false } }); return m });
 G.medal.traverse(o => { o.castShadow = false });
 const medals = [0, 1, 2].map(() => { const m = G.medal.clone(); scene.add(m); m.visible = false; return m }); G.medal.visible = false;
 
