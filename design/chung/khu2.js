@@ -50,3 +50,23 @@ function hoiCuoi(info, tally, cau, done) {
   $('act').innerHTML = `<strong>${cau}</strong><div class="opts">${info.map((r, i) => `<button data-hoi="${i}" style="${r.css}">${r.name}</button>`).join('')}<button data-hoi="-1" style="--k:#fff;--d:#d7c08c;--t:#5b3a1c">Bằng nhau</button></div>`;
   $('act').onclick = e => { const b = e.target.closest('[data-hoi]'); if (!b) return; if (+b.dataset.hoi === key) { $('act').onclick = null; document.body.classList.remove('quiz'); done(key) } else { b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); say('Em nhìn cột Số lần trong bảng nhé!', 2600) } };
 }
+/* chụp ảnh nhỏ từ mô hình: con là vật, nhin là điểm nhìn, cao là khung cao bao nhiêu */
+function chup(con, nhin, cao, nen = '#fff3cf', goc = .2) {
+  const s = new THREE.Scene(), l = new THREE.DirectionalLight(0xfff1d8, 2.4), c = new THREE.PerspectiveCamera(20, 1, .1, 40), cha = con.parent, cv = document.createElement('canvas'), old = renderer.getPixelRatio(); s.background = new THREE.Color(nen); s.environment = scene.environment; s.environmentIntensity = .75; l.position.set(-2, 3, 4); s.add(l, con);
+  const d = cao / 2 / Math.tan(10 * D); c.position.set(nhin.x + d * goc, nhin.y + d * .05, nhin.z + d * Math.sqrt(1 - goc * goc)); c.lookAt(nhin); renderer.setPixelRatio(1); renderer.setSize(144, 144, false); renderer.shadowMap.enabled = false; renderer.render(s, c);
+  cv.width = cv.height = 144; cv.getContext('2d').drawImage(canvas, 0, 0); cha?.add(con); renderer.setPixelRatio(old); renderer.shadowMap.enabled = true; return cv.toDataURL('image/webp', .9);
+}
+/* mặt nước hoạt hình: sóng lăn tăn và vệt sáng */
+const nuocT = { value: 0 };
+function matNuoc(w, h, x = 0, z = 0) {
+  const m = new THREE.MeshStandardMaterial({ color: 0x35b9cf, roughness: .22, metalness: .05 });
+  m.onBeforeCompile = s => {
+    s.uniforms.t = nuocT; s.vertexShader = s.vertexShader.replace('void main() {', 'uniform float t; varying vec3 vW; void main() {').replace('#include <begin_vertex>', '#include <begin_vertex>\n vec4 w_ = modelMatrix * vec4(position, 1.); vW = w_.xyz; transformed.z += .025 * sin(w_.x * 2.2 + t * 1.6) + .025 * sin(w_.z * 2.7 - t * 1.3);');
+    s.fragmentShader = s.fragmentShader.replace('void main() {', `uniform float t; varying vec3 vW;
+      float song(vec2 p) { p += .35 * vec2(sin(p.y * 1.7 + t * .7), cos(p.x * 1.5 - t * .6)); vec2 q = abs(fract(p) - .5); float a = max(q.x, q.y); p = mat2(.8, -.6, .6, .8) * p * 1.3 + 3.1; q = abs(fract(p + .15 * sin(p.yx * 2. + t)) - .5); return min(.5 - a, .5 - max(q.x, q.y)); }
+      void main() {`).replace('#include <color_fragment>', `#include <color_fragment>
+      float k_ = song(vW.xz * vec2(.55, .95)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.09, .44, .60), .55 * smoothstep(-1., 1., sin(vW.x * .5 + 1.) + sin(vW.z * .7))); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.62, .93, .95), .55 * smoothstep(.040, .012, k_));`);
+  };
+  const o = new THREE.Mesh(new THREE.PlaneGeometry(w, h, 90, 60), m); o.rotation.x = -Math.PI / 2; o.position.set(x, 0, z); o.receiveShadow = true; scene.add(o); return o;
+}
+function toe(p, n = 26, v = 3) { for (let k = 0; k < (calm ? 4 : n); k++) { const a = Math.random() * 6.3, r = .25 + Math.random() * .8; drops.add({ p: tmp.set(p.x + Math.cos(a) * .18, .05, p.z + Math.sin(a) * .18).clone(), v: new V3(Math.cos(a) * r, v * (.45 + Math.random() * .7), Math.sin(a) * r), g: 7, life: 1.1, s: .03 + Math.random() * .055, c: any(['#ffffff', '#c9f3fa', '#7fdcea']) }) } ringOut(low.set(p.x, .05, p.z), 1.3, 0xe6fbff) }

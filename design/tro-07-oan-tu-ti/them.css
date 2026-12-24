@@ -1,0 +1,11 @@
+
+  /* ---------- riêng trò 7 ---------- */
+  #mine small { font-size: .85em; color: #8a5a20 }
+  .opts.tay { margin: 0; flex-wrap: nowrap; gap: 10px } .opts.tay button { display: grid; justify-items: center; min-height: 0; padding: 5px 16px 7px; border-radius: 22px; font-size: 1.15rem; line-height: 1.05; min-width: 84px } .opts.tay img { width: 52px; height: 52px; border-radius: 50%; border: 3px solid #fff; margin-bottom: 3px }
+  #shout.small { bottom: 40%; font-size: clamp(2.2rem, 7vw, 4rem) }
+  @media (max-aspect-ratio: 1/1) { .opts.tay { gap: 7px } .opts.tay button { min-width: 0; padding: 4px 13px 6px } .opts.tay img { width: 44px; height: 44px } }
+  @media (max-width: 400px) { .khu2 .dock img { width: 84px; height: 54px } .opts.tay button { padding: 4px 10px 5px } }
+  @media (max-width: 340px) { .khu2 .dock img { width: 62px; height: 44px } }
+  @media (max-aspect-ratio: 1/1) and (max-height: 700px) { .opts.tay img { width: 34px; height: 34px; margin-bottom: 1px } .opts.tay button { padding: 3px 11px 4px; font-size: 1.02rem } }
+  @media (max-height: 599px) and (min-aspect-ratio: 1/1) { .opts.tay { gap: 7px } .opts.tay button { display: flex; align-items: center; gap: 5px; min-width: 0; min-height: 40px; padding: 2px 11px 3px 4px; font-size: 1rem } .opts.tay img { width: 32px; height: 32px; margin: 0; border-width: 2px } }
+  @media (max-width: 700px) and (min-aspect-ratio: 1/1) { .opts.tay { gap: 5px } .opts.tay button { padding: 2px 9px 3px 3px; font-size: .95rem } .opts.tay img { width: 28px; height: 28px } }

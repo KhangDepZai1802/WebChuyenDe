@@ -1,0 +1,40 @@
+# Trò 7: Oẳn Tù Tì Cùng Chú Tễu
+
+**Trạng thái: bản nháp 25/12/2026, chờ bạn duyệt.** Bản chơi thử: `design/tro-07-oan-tu-ti/xem-tro-7.html`. Chỗ ghi **(bạn chốt)** là ý của bạn, **(đề xuất)** là mình nghĩ thêm.
+
+## Em học được gì
+Không ai biết trước chú Tễu ra gì, nên thắng hay thua là chuyện may rủi. Em đọc bảng để biết ai thắng nhiều lần hơn và hơn mấy lần. **(đề xuất)**
+
+## Luật
+- Búa đập kéo, kéo cắt bao, bao trùm búa.
+- Chơi đủ 10 lượt. Máy tự ghi bảng. **(bạn chốt)**
+- Thắng 2 lần được 1 huy chương, 4 lần được 2, 8 lần được 3. **(bạn chốt)**
+- Hòa thì ra lại, **không tính vào 10 lượt**; số lần hòa ghi nhỏ bên cạnh. **(đề xuất)**
+- Chú Tễu ra búa, kéo, bao ngẫu nhiên đều nhau, không nhìn trước em chọn gì.
+
+Vì bỏ lượt hòa nên mỗi lượt thắng thua là 50/50, giống trò 6: cứ 100 em thì khoảng 1 em không có huy chương, 16 em được 1, 77 em được 2 và 5 em được đủ 3 (cộng làm tròn).
+
+## Một ván chơi (đề xuất)
+1. Ao làng có **thủy đình múa rối nước**. Chú Tễu là con rối nổi trên mặt nước, ba chỏm tóc, áo gi lê đỏ, khố đỏ.
+2. Ba bàn tay của em đứng trên ba lá sen. Em chạm vào bàn tay trên lá sen hoặc bấm nút "Búa", "Kéo", "Bao".
+3. Bàn tay lặn xuống nước rồi trồi lên trên sào tre như một con rối. Hai bên cùng nhún theo nhịp "Oẳn", "Tù", "Tì!".
+4. Cả hai cùng ra tay, có dòng chữ giải thích: "Búa đập kéo!".
+5. **Em thắng:** tay em vụt tới, chú Tễu ngã tòm xuống ao, nước bắn, cá chép nhảy lên, đèn lồng sáng. Rồi chú trồi lên với lá sen úp trên đầu.
+6. **Em thua:** chú Tễu cười rung rung, không trừ gì.
+7. Đủ 10 lượt, em trả lời một câu đọc bảng: "Ai thắng nhiều lần hơn?" (Em, Chú Tễu, Bằng nhau).
+
+Chạm vào chú Tễu lúc rảnh thì chú cười.
+
+## Phong cách
+Cùng hội làng với trò 6 nhưng ra bờ ao: thủy đình mái ngói hai tầng trên cọc gỗ, mành tre, diềm vải ngũ sắc, đèn lồng, sen và lá sen, đàn vịt, cây đa, bụi tre. Tí Nghé ngồi thuyền thúng cổ vũ.
+
+## Poster
+Chú Tễu và bàn tay của em oẳn tù tì, chú thua ngã tòm xuống ao, cá nhảy lên.
+
+## Chế độ giảm chuyển động
+Bớt nhún, bớt giọt nước, mặt nước gần như đứng yên.
+
+## Tí Nghé hướng dẫn lần đầu (đề xuất, làm khi dựng vào web)
+1. "Búa đập kéo, kéo cắt bao, bao trùm búa."
+2. "Em chọn một bàn tay trên lá sen nhé!" (lượt thử, sắp sẵn cho thắng)
+3. "Hòa thì mình ra lại. Thắng đủ 2, 4, 8 lần là có huy chương."
