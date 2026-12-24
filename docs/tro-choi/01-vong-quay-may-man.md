@@ -1,8 +1,8 @@
 # Trò 1: Vòng Quay May Mắn
 
-**Trạng thái: BẢN NHÁP, chờ duyệt.** Bản xem thử: `design/tro-01-vong-quay/xem-tro-1.html`
+**Trạng thái: ĐÃ DUYỆT ngày 24/12/2026.** Bản xem thử: `design/tro-01-vong-quay/xem-tro-1.html`
 
-**(bạn chốt)** là ý bạn đã nói. **(đề xuất)** là ý Claude thêm vào.
+**(bạn chốt)** là ý bạn đã nói. **(đề xuất)** là ý Claude thêm vào, bạn đã đồng ý.
 
 ## Em học được gì
 Kiểm đếm số lần một sự kiện lặp lại: nhìn kết quả, gạch vạch đếm, đổi vạch thành số. **(đề xuất)**
