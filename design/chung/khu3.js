@@ -1,7 +1,7 @@
 /* ================= riêng khu 3, sân vận động: khán giả, đường chạy 10 lượt, bảng điểm máy tự ghi ================= */
 const TURNS = 10; let turn = 0, right = 0, hist = [];
 /* khán giả thú con trên khán đài. cho: [{x, y, z}] chỗ ngồi; hoLen(n) cho cả khán đài nhảy reo n giây */
-let reo = -9, reoDai = 0; const hoLen = (s = 1.6) => { reo = now; reoDai = s };
+let reo = -9, reoDai = 0; const hoLen = (s = 1.6) => { reo = now; reoDai = s; if (phase !== 'none') phat('reo') };
 let nguoi = [];
 function khanGia(cho, k = 1) {
   const mau = [0xf0535f, 0xffc62e, 0x3fbf75, 0x4aa3f2, 0xff93b8, 0xa578e6, 0xff9d4d, 0xfff3dc, 0x8fd3f7, 0xc98f5b], n = cho.length, mat = (o = {}) => new THREE.MeshStandardMaterial({ roughness: .75, ...o });

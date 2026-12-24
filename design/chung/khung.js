@@ -56,7 +56,7 @@ for (let i = 0; i < N; i++) { paper.setColorAt(i, new THREE.Color([0xf0414f, 0xf
 let kick = 0; const guns = [new V3(-2.55, .65, 2.2), new V3(3.0, .65, 2.75)];
 G.cannon_l.position.set(-2.7, .1, 2.3); G.cannon_r.position.set(3.15, .1, 2.8);
 function boom() {
-  kick = 1;
+  kick = 1; if (phase !== 'none') phat('phao');
   bits.forEach((b, i) => {
     const s = i % 2 ? 1 : -1, g = guns[i % 2];
     b.life = 2.8 + Math.random() * 1.4; b.p.copy(g);
@@ -107,7 +107,7 @@ const medalFrom = new V3(.1, 1, 2.1), medalTo = new V3(.1, 2.3, 2.5);
 function say(text, ms = 0) { $('say').textContent = text; $('say').classList.add('on'); clearTimeout(sayT); if (ms) sayT = setTimeout(() => $('say').classList.remove('on'), ms) }
 const hush = () => { clearTimeout(sayT); $('say').classList.remove('on') };
 function sum(text, cls = '') { sumOn = !!text; $('sum').hidden = !text; $('sum').className = cls; if (text) $('sum').innerHTML = text }
-function shout(text) { const e = $('shout'); e.textContent = text; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on') }
+function shout(text, am = 'dung') { phat(am); const e = $('shout'); e.textContent = text; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on') }
 function strokes(n) {
   let d = ''; for (let i = 0; i < n; i++) { const g = Math.floor(i / 5) * 58, j = i % 5; d += j < 4 ? `<line x1="${g + 9 + j * 11}" y1="5" x2="${g + 9 + j * 11}" y2="35" pathLength="1"/>` : `<line x1="${g + 2}" y1="31" x2="${g + 50}" y2="9" pathLength="1"/>` }
   return `<svg class="marks" viewBox="0 0 ${Math.max(1, Math.ceil(n / 5)) * 58} 40" role="img" aria-label="${n} vạch">${d}</svg>`;

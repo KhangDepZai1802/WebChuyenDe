@@ -63,18 +63,18 @@ function draw(moi = -1) {
 function reset() { newGame(); tally = [0, 0, 0, 0]; last = -1; tro = -1; nemAt = -9; xepLai(); phase = 'ready'; draw(); reframe(true); say('Em muốn ném vào đâu?', 3600) }
 /* ném vòng thứ i vào đích h */
 function nemVong(i, h, trung, xong) {
-  const v = vong[i], d = VAT[h]; nemAt = now; nemH = h; v.mode = 'bay'; v.t0 = now; v.h = h; v.trung = trung; v.from = v.o.position.clone(); v.quay = Math.random() * 6; conLai--;
+  const v = vong[i], d = VAT[h]; nemAt = now; nemH = h; v.mode = 'bay'; if (phase !== 'none') phat('vut'); v.t0 = now; v.h = h; v.trung = trung; v.from = v.o.position.clone(); v.quay = Math.random() * 6; conLai--;
   const cao = Math.max(d.cao, d.nam + d.n * .075);
   if (trung) { v.y = d.p.y + d.nam + d.n * .078; v.ng = h ? [0, 0] : [wild(.12), wild(.12)]; v.dinh = d.p.clone(); v.dinh.y += cao + .16; d.n++ }
   else { const s = Math.random() < .5 ? -1 : 1; v.dinh = d.p.clone().add(new V3(s * .44, cao + .02, .16)); const [x, z] = NAM[truotN % 5]; v.roi = new V3(x, rv + Math.floor(truotN / 5) * .09, z); truotN++; d.lac = s }
-  at(.88, () => { if (!trung) d.nay = now }); at(trung ? 1.16 : 1.0, () => { if (trung) { d.nay = now; ringOut(low.copy(d.p).setY(d.p.y + .06), .95); sparkle(d.p.clone().setY(d.p.y + .6), 18, '#ffc62e', 2.2) } xong(trung) });
+  at(.88, () => { if (!trung) d.nay = now }); at(trung ? 1.16 : 1.0, () => { if (trung) { if (phase !== 'none') phat('keng'); d.nay = now; ringOut(low.copy(d.p).setY(d.p.y + .06), .95); sparkle(d.p.clone().setY(d.p.y + .6), 18, '#ffc62e', 2.2) } xong(trung) });
 }
 function nem(h) {
   if (phase !== 'ready') return; hush(); tro = -1; const trung = Math.random() < (force ? .9 : TILE[h]); phase = 'roll'; draw(); nemVong(turn, h, trung, t => ra(h, t));
 }
 function ra(h, trung) {
   last = trung ? h : 3; tally[last]++; if (trung) right++; hist.push({ i: last }); turn++; phase = 'show'; const m = trung && tally[h] === 1; draw(m ? h : -1);
-  if (trung) { hoLen(m ? 2.2 : 1.2); act('Cheer', 1.8); shout(`Trúng ${TEN[h]}!`); if (m) { boom(); medalN = 1; medalAt = now + .2; medalFrom.copy(VAT[h].p).setY(VAT[h].p.y + .8); medalTo.set(0, 2.0, 1.3) } } else sum('Trượt rồi, ném tiếp nhé!');
+  if (trung) { hoLen(m ? 2.2 : 1.2); act('Cheer', 1.8); shout(`Trúng ${TEN[h]}!`); if (m) { boom(); medalN = 1; medalAt = now + .2; medalFrom.copy(VAT[h].p).setY(VAT[h].p.y + .8); medalTo.set(0, 2.0, 1.3) } } else { phat('hut'); sum('Trượt rồi, ném tiếp nhé!') };
   at(m ? 2.6 : 1.3, () => { sum(''); $('shout').classList.remove('on'); if (turn < TURNS) { phase = 'ready'; draw() } else ket() });
 }
 function ket() {

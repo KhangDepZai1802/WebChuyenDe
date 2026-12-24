@@ -61,7 +61,7 @@ function draw(pop) {
 }
 function calmDown() { teu.fallTo = 0; teu.yTo = 0; em.yTo = -2.2; bup.forEach(d => { d.up = 1 }) }
 function reset() { newGame(); tally = [0, 0]; hoa = 0; me = no = -1; teu.fall = teu.y = 0; em.y = -2.2; teu.hat = 0; hide = false; calmDown(); show(teu, 0); phase = 'ready'; draw(); reframe(true); say('Em chọn búa, kéo hay bao để đấu với chú Tễu nhé!', 4200) }
-function word(t) { const e = $('shout'); e.classList.add('small'); shout(t) }
+function word(t) { const e = $('shout'); e.classList.add('small'); shout(t, 'trong') }
 function choose(k) {
   if (phase !== 'ready') return; me = k; phase = 'roll'; hush(); draw(); no = force && Math.random() < .85 ? (k + 1) % 3 : Math.floor(Math.random() * 3);
   const d = bup[k]; bup.forEach(b => { b.up = 0 }); toe(d.p, 18, 2.4); em.show = teu.show = 0; teu.pop = em.pop = -9; em.yTo = 0; at(.12, () => toe(EM, 26, 2.8));

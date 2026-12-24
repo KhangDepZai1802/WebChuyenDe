@@ -52,7 +52,7 @@ function draw(pop) {
 function reset() { newGame(); tally = [0, 0, 0, 0, 0, 0]; tam = 0; last = -1; arrows.forEach(a => { a.o.visible = false }); keoTo = 1; nt = Math.random() * 20; phase = 'ready'; draw(); reframe(true); say('Vòng ngắm vào giữa bia thì bấm Bắn!', 3600) }
 /* bắn một mũi tới chỗ (x, y) tính theo bán kính bia */
 function phong(a, x, y, xong) {
-  const r = Math.hypot(x, y), truot = r > 1; a.o.visible = true; a.hit = false; bow.updateMatrixWorld(true); nap.getWorldPosition(a.from); a.t0 = now;
+  const r = Math.hypot(x, y), truot = r > 1; a.o.visible = true; a.hit = false; bow.updateMatrixWorld(true); nap.getWorldPosition(a.from); a.t0 = now; if (hist.length || phase === 'roll') phat('cung');
   if (truot) a.to.set(BIA.x + x * RB * 1.12, Math.max(.05, BIA.y + y * RB * 1.12 - .9), BIA.z - 2.6); else a.to.set(BIA.x + x * RB, BIA.y + y * RB, BIA.z - .06); keoTo = 0; giat = now; at(.46, xong);
 }
 function ban() {
@@ -60,7 +60,7 @@ function ban() {
   phase = 'roll'; draw(); const a = arrows[turn]; phong(a, x, y, () => trung(x, y, a));
 }
 function trung(x, y, a) {
-  const r = Math.hypot(x, y), i = r > 1 ? 5 : Math.min(4, Math.floor(r * 5)); last = i; tally[i]++; hist.push({ i }); turn++; phase = 'show'; let m = false; if (i === 0 && tam < 3) { tam++; m = true } won = tam;
+  const r = Math.hypot(x, y); phat(r > 1 ? 'hut' : 'phap'); const i = r > 1 ? 5 : Math.min(4, Math.floor(r * 5)); last = i; tally[i]++; hist.push({ i }); turn++; phase = 'show'; let m = false; if (i === 0 && tam < 3) { tam++; m = true } won = tam;
   if (i < 5) { ringOut(low.copy(a.to).setZ(BIA.z + .06), i === 0 ? 1.3 : .6, i === 0 ? 0xffe14a : 0xffffff); sparkle(a.to.clone().setZ(BIA.z + .15), i === 0 ? 26 : 8, INFO[i].name === '6' ? '#ffffff' : VONG[i], i === 0 ? 2.6 : 1.6) }
   draw(m); if (i) sum(i < 5 ? `<b>${DIEM[i]}</b> điểm` : 'Trượt rồi, bắn tiếp nhé!', i < 5 ? 'ok' : '');
   if (i === 0) { hoLen(2.2); act('Cheer', 2); shout('Hồng tâm! 10 điểm'); if (m) { boom(); medalN = 1; medalAt = now + .2; medalFrom.copy(a.to); medalTo.set(0, 2.1, .8) } } else if (i < 3) hoLen(.9);

@@ -30,7 +30,7 @@ def ghep(here, so, ten, luat, glb, cot="Màu", hang=6, khu=1):
     sub('<div class="dots" id="dots"></div>', '<div id="mine"></div>')
     a, z = s.index("<table>"), s.index("</table>") + 8
     s = s[:a] + f'<div class="tab"><div id="pick"></div>{"<ol id=den></ol>" if khu > 1 else ""}<table class="board" id="board" data-rows="{hang}"><thead><tr><th>{cot}</th><th>Vạch đếm</th><th>Số lần</th></tr></thead><tbody id="rows"></tbody></table></div>' + s[z:]
-    s = s[:s.index('<script type="module">')] + '<script type="module">\n' + rd(CHUNG / "khung.js") + (rd(CHUNG / "may_quay.js") + rd(CHUNG / f"khu{khu}.js") if khu > 1 else "") + rd(here / "canh.js") + "</script>\n</body>\n</html>\n"
+    s = s[:s.index('<script type="module">')] + '<script type="module">\n' + rd(CHUNG / "khung.js") + rd(CHUNG / "tieng.js") + (rd(CHUNG / "may_quay.js") + rd(CHUNG / f"khu{khu}.js") if khu > 1 else "") + rd(here / "canh.js") + "</script>\n</body>\n</html>\n"
     for a, c in {"__GLB__": b(here / glb), "__HERO__": b(WEB / "public/models/hero.glb"), "__MINI__": b(WEB / "public/images/mini-map-ngang.webp"), "__MEDAL__": svg}.items():
         s = s.replace(a, c)
     (here / f"xem-tro-{so}.html").write_text(s, encoding="utf-8", newline="\n")

@@ -47,3 +47,7 @@ Trò 5: capybara bồn tắm có bánh xe, cá sấu lướt ván, hươu cao c�
 | 9. Cung Thủ Hồng Tâm | điểm 6 đến 10, không trúng, tổng điểm | Mỗi lần trúng hồng tâm +1, tối đa 3 |
 | 10. Loạt Sút Luân Lưu | trúng, không trúng | ghi 3/5/7 bàn |
 | 11. Hội Ném Vòng | vịt, chai, cúp, trượt | Mỗi loại trúng lần đầu +1 |
+
+## Âm thanh (đề xuất, chờ duyệt)
+- Bản thử trò 4 đến 11 có nút **Tiếng**, mặc định tắt. Tiếng ngắn cho từng việc: bấm nút, trống, bắn cung, sút bóng, ném vòng, khán giả reo, đoán đúng, đoán sai và pháo giấy. Không có nhạc nền, không có giọng nói.
+- Tiếng do trình duyệt tự tạo, không dùng tệp của ai nên không vướng bản quyền: `design/chung/tieng.js`.

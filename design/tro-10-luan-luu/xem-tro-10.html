@@ -263,6 +263,8 @@
   @media (min-aspect-ratio: 1/1) and (min-height: 481px) and (max-height: 700px) { body.six[data-view=play] #app { gap: 5px 8px; grid-template: "bar bar bar" auto "view left left" auto "view tab tab" auto "view act dock" 1fr / minmax(0, 1.2fr) minmax(0, 1fr) auto } .six .dock { align-self: end } }
   @media (min-aspect-ratio: 1/1) and (min-height: 481px) and (max-height: 599px) { body.six[data-view=play] #app { grid-template-columns: minmax(0, .8fr) minmax(0, 1fr) auto } }
   @media (max-aspect-ratio: 1/1) and (max-height: 700px) { .board[data-rows='6'][data-mode='wait'] td:first-child, .board[data-rows='6'][data-mode='mark'] td:first-child { width: auto } }
+  /* thanh xem thử đủ một hàng ở điện thoại hẹp */
+  @media (max-width: 480px) { #demo { gap: 4px; padding-left: 6px; padding-right: 6px; flex-wrap: nowrap } #demo button { padding-left: 7px; padding-right: 7px; font-size: .74rem; white-space: nowrap } }
   /* ---------- khu 3: sân vận động, đường chạy đỏ, bảng điểm xanh đậm ---------- */
   body { background: #bfe892 } body[data-view=play] #app { background: repeating-linear-gradient(100deg, #c3ea97 0 84px, #d2f2ab 84px 168px) }
   .bar b, #poster .no { background: #1f6fd6 }
@@ -401,7 +403,7 @@ for (let i = 0; i < N; i++) { paper.setColorAt(i, new THREE.Color([0xf0414f, 0xf
 let kick = 0; const guns = [new V3(-2.55, .65, 2.2), new V3(3.0, .65, 2.75)];
 G.cannon_l.position.set(-2.7, .1, 2.3); G.cannon_r.position.set(3.15, .1, 2.8);
 function boom() {
-  kick = 1;
+  kick = 1; if (phase !== 'none') phat('phao');
   bits.forEach((b, i) => {
     const s = i % 2 ? 1 : -1, g = guns[i % 2];
     b.life = 2.8 + Math.random() * 1.4; b.p.copy(g);
@@ -452,7 +454,7 @@ const medalFrom = new V3(.1, 1, 2.1), medalTo = new V3(.1, 2.3, 2.5);
 function say(text, ms = 0) { $('say').textContent = text; $('say').classList.add('on'); clearTimeout(sayT); if (ms) sayT = setTimeout(() => $('say').classList.remove('on'), ms) }
 const hush = () => { clearTimeout(sayT); $('say').classList.remove('on') };
 function sum(text, cls = '') { sumOn = !!text; $('sum').hidden = !text; $('sum').className = cls; if (text) $('sum').innerHTML = text }
-function shout(text) { const e = $('shout'); e.textContent = text; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on') }
+function shout(text, am = 'dung') { phat(am); const e = $('shout'); e.textContent = text; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on') }
 function strokes(n) {
   let d = ''; for (let i = 0; i < n; i++) { const g = Math.floor(i / 5) * 58, j = i % 5; d += j < 4 ? `<line x1="${g + 9 + j * 11}" y1="5" x2="${g + 9 + j * 11}" y2="35" pathLength="1"/>` : `<line x1="${g + 2}" y1="31" x2="${g + 50}" y2="9" pathLength="1"/>` }
   return `<svg class="marks" viewBox="0 0 ${Math.max(1, Math.ceil(n / 5)) * 58} 40" role="img" aria-label="${n} vạch">${d}</svg>`;
@@ -529,6 +531,33 @@ $('luck').onclick = () => { force = !force; $('luck').setAttribute('aria-pressed
 $('again').onclick = () => view('play');
 function start() { new ResizeObserver(() => calls.frame()).observe(canvas); document.fonts.ready.then(() => calls.frame()); renderer.setAnimationLoop(loop); view('poster'); window.canhVat = scene; window.ready = true }
 const screenOf = (v, el = canvas) => { const p = v.clone().project(camera), r = el.getBoundingClientRect(); return [r.x + (p.x + 1) / 2 * r.width, r.y + (1 - p.y) / 2 * r.height] };
+/* ---------- âm thanh thử: tự tạo bằng trình duyệt, không cần tải tệp nào. Mặc định tắt, bật bằng nút Tiếng ---------- */
+let loa = null, coTieng = false; try { coTieng = localStorage.getItem('tieng') === '1' } catch { }
+/* mỗi tiếng là một hàm vẽ âm vào ngữ cảnh a, ra cổng o, bắt đầu ở giây t */
+const TIENG = (() => {
+  const not = (a, o, t, f, dai, to = .2, kieu = 'sine', f2 = f) => { const s = a.createOscillator(), g = a.createGain(); s.type = kieu; s.frequency.setValueAtTime(f, t); if (f2 !== f) s.frequency.exponentialRampToValueAtTime(f2, t + dai); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(to, t + .008); g.gain.exponentialRampToValueAtTime(.0008, t + dai); s.connect(g).connect(o); s.start(t); s.stop(t + dai + .02) };
+  const chuong = (a, o, t, f, to = .16) => { not(a, o, t, f, .7, to); not(a, o, t, f * 2.01, .4, to * .35); not(a, o, t, f * 3.02, .2, to * .15) };
+  const xi = (a, o, t, dai, to, f, f2 = f, q = 1, len = .02) => { const n = Math.ceil(a.sampleRate * dai), d = a.createBuffer(1, n, a.sampleRate), x = d.getChannelData(0); for (let i = 0; i < n; i++) x[i] = Math.random() * 2 - 1; const s = a.createBufferSource(), b = a.createBiquadFilter(), g = a.createGain(); s.buffer = d; b.type = 'bandpass'; b.Q.value = q; b.frequency.setValueAtTime(f, t); b.frequency.exponentialRampToValueAtTime(f2, t + dai); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(to, t + len); g.gain.exponentialRampToValueAtTime(.0008, t + dai); s.connect(b).connect(g).connect(o); s.start(t) };
+  return {
+    bam: (a, o, t) => not(a, o, t, 520, .09, .16, 'sine', 900),
+    dung: (a, o, t) => [659, 784, 1047].forEach((f, i) => chuong(a, o, t + i * .085, f)),
+    hut: (a, o, t) => { not(a, o, t, 392, .22, .13, 'triangle', 340); not(a, o, t + .17, 311, .34, .13, 'triangle', 262) },
+    phao: (a, o, t) => { xi(a, o, t, .35, .35, 1800, 500, .7, .004); [523, 659, 784, 1047, 1319].forEach((f, i) => chuong(a, o, t + .06 + i * .10, f, .15)); [523, 659, 784].forEach(f => not(a, o, t + .60, f, .9, .06, 'triangle')) },
+    reo: (a, o, t) => { for (let i = 0; i < 5; i++) xi(a, o, t + i * .13, 1.0, .10, 700 + i * 170, 900 + i * 210, 2.2, .28) },
+    trong: (a, o, t) => { not(a, o, t, 150, .55, .55, 'sine', 62); xi(a, o, t, .08, .22, 900, 400, .8, .002) },
+    da: (a, o, t) => { not(a, o, t, 210, .16, .5, 'sine', 70); xi(a, o, t, .06, .25, 1500, 700, .7, .002) },
+    cung: (a, o, t) => { not(a, o, t, 300, .22, .22, 'triangle', 190); xi(a, o, t, .30, .16, 2600, 900, 1.4, .01) },
+    phap: (a, o, t) => { not(a, o, t, 170, .12, .45, 'sine', 90); xi(a, o, t, .05, .2, 2200, 1200, .9, .001) },
+    vut: (a, o, t) => xi(a, o, t, .55, .18, 500, 1700, 1.6, .2),
+    keng: (a, o, t) => { chuong(a, o, t, 1175, .13); chuong(a, o, t + .07, 1568, .10) },
+  };
+})();
+function phat(ten) {
+  if (!coTieng || document.hidden || (document.body.dataset.view !== 'play' && ten !== 'bam' && ten !== 'dung')) return; // poster thì im lặng
+  try { loa ??= new AudioContext(); if (loa.state === 'suspended') loa.resume(); if (!loa.cong) { const n = loa.createDynamicsCompressor(), g = loa.createGain(); g.gain.value = .75; g.connect(n).connect(loa.destination); loa.cong = g } (window.daPhat ??= {})[ten] = (window.daPhat[ten] ?? 0) + 1; TIENG[ten]?.(loa, loa.cong, loa.currentTime + .005) } catch { }
+}
+{ const n = document.createElement('button'), ve = () => { n.setAttribute('aria-pressed', coTieng); n.textContent = 'Tiếng'; n.title = coTieng ? 'Đang bật tiếng' : 'Đang tắt tiếng' }; n.id = 'tieng'; $('demo').append(n); ve(); n.onclick = () => { coTieng = !coTieng; try { localStorage.setItem('tieng', +coTieng) } catch { } ve(); phat('dung') } }
+document.addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.id !== 'tieng') phat('bam') });
 /* ================= chung cho khu 2 và khu 3: trời, vật tự sáng, tia sao, máy quay tự canh khung, ảnh nhỏ, câu hỏi cuối ván ================= */
 { // nền trời chuyển màu
   const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = 4; c.height = 256; const g = x.createLinearGradient(0, 0, 0, 256);
@@ -575,7 +604,7 @@ function hoiCuoi(info, tally, cau, done) {
 /* ================= riêng khu 3, sân vận động: khán giả, đường chạy 10 lượt, bảng điểm máy tự ghi ================= */
 const TURNS = 10; let turn = 0, right = 0, hist = [];
 /* khán giả thú con trên khán đài. cho: [{x, y, z}] chỗ ngồi; hoLen(n) cho cả khán đài nhảy reo n giây */
-let reo = -9, reoDai = 0; const hoLen = (s = 1.6) => { reo = now; reoDai = s };
+let reo = -9, reoDai = 0; const hoLen = (s = 1.6) => { reo = now; reoDai = s; if (phase !== 'none') phat('reo') };
 let nguoi = [];
 function khanGia(cho, k = 1) {
   const mau = [0xf0535f, 0xffc62e, 0x3fbf75, 0x4aa3f2, 0xff93b8, 0xa578e6, 0xff9d4d, 0xfff3dc, 0x8fd3f7, 0xc98f5b], n = cho.length, mat = (o = {}) => new THREE.MeshStandardMaterial({ roughness: .75, ...o });
@@ -698,7 +727,7 @@ function reset() { newGame(); tally = [0, 0]; last = -1; tro = -1; daAt = -9; tm
 /* sút hướng h, thủ môn bay hướng g (0 trái, 1 giữa, 2 phải) */
 function daBong(h, g, xong) {
   const d = h - 1, vao = h !== g; daAt = now;
-  at(.32, () => { b.mode = 'bay'; b.t0 = now; b.vao = vao; b.sx = d; tm.d = g - 1; tm.che = !vao; at(.08, () => { tm.t0 = now });
+  at(.32, () => { b.mode = 'bay'; b.t0 = now; b.vao = vao; if (phase !== 'none') phat('da'); b.sx = d; tm.d = g - 1; tm.che = !vao; at(.08, () => { tm.t0 = now });
     if (vao) { b.to.set(d ? d * (1.45 + Math.random() * .6) : wild(.5), .5 + Math.random() * 1.0, 0); b.to.z = GZ - sauZ(b.to.y) + .16 } else b.to.set(d * 1.84, d ? .84 : 1.02, d ? GZ + .52 : GZ + .82);
     sparkle(BONG.clone().setY(.2), 6, '#d9f5a8', 1.2); at(.52, () => { ringOut(low.copy(b.to).setZ(b.to.z + .1), vao ? 1.1 : .7, vao ? 0xffe14a : 0xff8a5c); sparkle(b.to.clone(), vao ? 20 : 12, vao ? '#ffc62e' : '#ff8a5c', 2.2); xong(vao) }) });
 }
@@ -708,7 +737,7 @@ function sut(h) {
 }
 function trung(vao) {
   last = vao ? 0 : 1; tally[last]++; right = tally[0]; hist.push({ i: last }); turn++; phase = 'show'; const m = vao && MOC.includes(tally[0]); draw(m);
-  if (vao) { hoLen(m ? 2.4 : 1.6); act('Cheer', 1.8); shout('Vào!'); if (m) { boom(); medalN = 1; medalAt = now + .2; medalFrom.copy(b.to); medalTo.set(0, 1.75, 1.2) } } else sum('Gấu trúc chặn được rồi!');
+  if (vao) { hoLen(m ? 2.4 : 1.6); act('Cheer', 1.8); shout('Vào!'); if (m) { boom(); medalN = 1; medalAt = now + .2; medalFrom.copy(b.to); medalTo.set(0, 1.75, 1.2) } } else { phat('hut'); sum('Gấu trúc chặn được rồi!') };
   at(m ? 2.6 : 1.5, () => { sum(''); $('shout').classList.remove('on'); datBong(); if (turn < TURNS) { phase = 'ready'; draw() } else ket() });
 }
 function ket() {

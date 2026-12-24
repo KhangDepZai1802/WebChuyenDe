@@ -12,7 +12,7 @@ function drawMoc(pop) {
   $('medals').innerHTML = MOC.map((m, i) => `<figure class="${i < won ? '' : 'off'}"><svg viewBox="0 0 40 48" class="${i < won ? (pop && i === won - 1 ? 'pop' : '') : 'off'}">${MEDAL}</svg><figcaption>đúng ${m}</figcaption></figure>`).join('');
 }
 /* ghi một lượt, trả về true nếu vừa đạt mốc huy chương */
-function ghi(i, ok) { hist.push({ i, ok }); turn++; if (ok) right++; const k = ok ? MOC.indexOf(right) : -1; if (k >= 0) won = k + 1; return k >= 0 }
+function ghi(i, ok) { hist.push({ i, ok }); turn++; if (ok) right++; else phat('hut'); const k = ok ? MOC.indexOf(right) : -1; if (k >= 0) won = k + 1; return k >= 0 }
 const newGame = () => { turn = right = won = 0; hist = [] };
 /* mặt nước hoạt hình: sóng lăn tăn và vệt sáng */
 const nuocT = { value: 0 };

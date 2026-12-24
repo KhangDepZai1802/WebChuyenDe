@@ -75,7 +75,7 @@ function hit(i) {
   if (phase !== 'ready') return; phase = 'roll'; guess = i; hush(); draw(); side = force && Math.random() < .85 ? i : Math.random() < .5 ? 0 : 1;
   strike(i, () => { if (!calm) shoutSmall('Tùng!'); launch(side, () => { xu.want = 1; at(.42, reveal) }) });
 }
-function shoutSmall(t) { const e = $('shout'); e.classList.add('small'); shout(t); at(1, () => e.classList.remove('small', 'on')) }
+function shoutSmall(t) { const e = $('shout'); e.classList.add('small'); shout(t, 'trong'); at(1, () => e.classList.remove('small', 'on')) }
 function reveal() {
   const ok = side === guess, m = ghi(side, ok); tally[side]++; phase = 'show'; draw(m); sum(`Mặt <b style="color:${KC[side]}">${INFO[side].name.toLowerCase()}</b>`);
   if (ok) { glowTo = 1.5; act('Cheer', 1.6); drums[side].hit = now; sparkle(xu.pos.clone(), 26, '#ffd23a', 2.8); if (m) { boom(); medalN = 1; medalAt = now + .1; medalFrom.copy(xu.pos); medalTo.set(0, 2.55, 2.0); shout("Thêm 1 huy chương!") } else shout('Đoán đúng rồi!'); if (canvas.clientHeight < 260) sum('') }

@@ -84,7 +84,7 @@ function reset() { newGame(); tally = [0, 0]; last = -1; tro = -1; daAt = -9; tm
 /* sút hướng h, thủ môn bay hướng g (0 trái, 1 giữa, 2 phải) */
 function daBong(h, g, xong) {
   const d = h - 1, vao = h !== g; daAt = now;
-  at(.32, () => { b.mode = 'bay'; b.t0 = now; b.vao = vao; b.sx = d; tm.d = g - 1; tm.che = !vao; at(.08, () => { tm.t0 = now });
+  at(.32, () => { b.mode = 'bay'; b.t0 = now; b.vao = vao; if (phase !== 'none') phat('da'); b.sx = d; tm.d = g - 1; tm.che = !vao; at(.08, () => { tm.t0 = now });
     if (vao) { b.to.set(d ? d * (1.45 + Math.random() * .6) : wild(.5), .5 + Math.random() * 1.0, 0); b.to.z = GZ - sauZ(b.to.y) + .16 } else b.to.set(d * 1.84, d ? .84 : 1.02, d ? GZ + .52 : GZ + .82);
     sparkle(BONG.clone().setY(.2), 6, '#d9f5a8', 1.2); at(.52, () => { ringOut(low.copy(b.to).setZ(b.to.z + .1), vao ? 1.1 : .7, vao ? 0xffe14a : 0xff8a5c); sparkle(b.to.clone(), vao ? 20 : 12, vao ? '#ffc62e' : '#ff8a5c', 2.2); xong(vao) }) });
 }
@@ -94,7 +94,7 @@ function sut(h) {
 }
 function trung(vao) {
   last = vao ? 0 : 1; tally[last]++; right = tally[0]; hist.push({ i: last }); turn++; phase = 'show'; const m = vao && MOC.includes(tally[0]); draw(m);
-  if (vao) { hoLen(m ? 2.4 : 1.6); act('Cheer', 1.8); shout('Vào!'); if (m) { boom(); medalN = 1; medalAt = now + .2; medalFrom.copy(b.to); medalTo.set(0, 1.75, 1.2) } } else sum('Gấu trúc chặn được rồi!');
+  if (vao) { hoLen(m ? 2.4 : 1.6); act('Cheer', 1.8); shout('Vào!'); if (m) { boom(); medalN = 1; medalAt = now + .2; medalFrom.copy(b.to); medalTo.set(0, 1.75, 1.2) } } else { phat('hut'); sum('Gấu trúc chặn được rồi!') };
   at(m ? 2.6 : 1.5, () => { sum(''); $('shout').classList.remove('on'); datBong(); if (turn < TURNS) { phase = 'ready'; draw() } else ket() });
 }
 function ket() {
