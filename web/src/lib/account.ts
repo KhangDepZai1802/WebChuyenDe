@@ -1,6 +1,7 @@
 const MAX = 20
 
-const plain = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').replace(/[đĐ]/g, 'd').toLowerCase()
+/** Bỏ dấu và đổi sang chữ thường. */
+export const plain = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').replace(/[đĐ]/g, 'd').toLowerCase()
 
 export const normalizeUsername = (s: string) => plain(s).replace(/\s+/g, '')
 
