@@ -2,15 +2,19 @@
 const KC = ['#f0384a', '#ff8a2b', '#ffc21f', '#2fb563', '#2f86ee', '#9355e6'], DK = ['#b51d33', '#c65a08', '#c98a00', '#1c8246', '#1c55a8', '#6a2fc0'];
 const TEN = ['Capybara', 'Cá sấu', 'Hươu cao cổ', 'Khỉ đột', 'Sư tử', 'Rắn'], XE = ['bồn tắm bốn bánh', 'ván lướt sóng', 'xe đạp một bánh', 'xe chuối', 'mô tô', 'ván trượt'];
 const LANE = .90, STEP = .78, END = 5, TILT = 29 * D, START = new V3(0, 0, -.75), TRAY = new V3(0, 0, 4.55);
-const RB = [[.10, .10, .10, .10], [], [.25], [.135, .135, .135, .135], [.195, .205], [.075, .075, .075, .075]], CROWN = [[0, 1.245, -.03], [0, 1.10, 0], [0, 1.50, -.03], [0, 1.225, -.06], [0, 1.30, -.06], [0, 1.175, -.045]];
+const RB = [[.10, .10, .10, .10], [], [.25], [.135, .135, .135, .135], [.195, .205], [.075, .075, .075, .075]], CROWN = [[0, 1.405, -.02], [0, 1.19, 0], [0, 1.60, -.03], [0, 1.33, -.06], [0, 1.37, -.06], [0, 1.22, -.045]];
+/* lông nhung: sáng dịu ở viền, không bóng như nhựa */
+const nhung = new Map(), NHUNG = m => { if (m.name !== 'Nhung') return m; if (!nhung.has(m)) nhung.set(m, new THREE.MeshPhysicalMaterial({ name: 'Nhung', vertexColors: true, roughness: .82, metalness: 0, sheen: 1, sheenRoughness: .42, sheenColor: new THREE.Color(0xffe9d2).multiplyScalar(.55) })); return nhung.get(m) };
 await document.fonts.load('800 80px "Baloo 2"', '123456').catch(() => {});
 let shift = 0; const FOV = 19; camera.fov = FOV;
 const racers = KC.map((k, i) => {
   const o = G[`v${i + 1}`], xe = G[`v${i + 1}_xe`], than = G[`v${i + 1}_than`], dau = G[`v${i + 1}_dau`], mat = G[`v${i + 1}_mat`];
   scene.add(o); o.position.set(0, 0, 0); o.updateMatrixWorld(true);
   const wheels = RB[i].map((r, j) => { const b = G[`v${i + 1}_b${j + 1}`]; xe.attach(b); return { b, r } });
-  const keep = n => ({ n, y: n.position.y });
-  return { i, o, xe: keep(xe), than: keep(than), dau: keep(dau), mat, wheels, k, at: 0, z: 0, step: 0, t: 9, from: 0, to: 0, trick: -9, blink: 1 + Math.random() * 3, phase: i * 1.7, top: new V3(...CROWN[i]) };
+  o.traverse(m => { if (m.isMesh) m.material = NHUNG(m.material) });
+  const keep = n => ({ n, y: n.position.y }), part = n => G[`v${i + 1}_${n}`], limb = n => { const q = part(n); return q && { n: q, r: q.rotation.clone(), y: q.position.y } };
+  const parts = { tay: [limb('tay_l'), limb('tay_r')], tai: [limb('tai_l'), limb('tai_r')], duoi: limb('duoi'), top: limb(['cam', '', 'khan', 'toc', 'bom', 'luoi'][i]) };
+  return { i, o, xe: keep(xe), than: keep(than), dau: keep(dau), mat, wheels, k, ...parts, lag: 0, lagV: 0, at: 0, z: 0, step: 0, t: 9, from: 0, to: 0, trick: -9, blink: 1 + Math.random() * 3, phase: i * 1.7, crownAt: new V3(...CROWN[i]) };
 });
 /* ---------- ảnh nhỏ khuôn mặt từng con, chụp ngay từ mô hình, dùng cho bảng và nút chọn ---------- */
 const faces = racers.map((r, i) => {
@@ -68,7 +72,17 @@ function pose(r, dt) {
   r.than.n.position.y = r.than.y + body + (idle + 1) * .006 + (i === 1 ? idle * .012 : 0); r.than.n.rotation.z = i === 1 ? idle * .05 : i === 5 ? Math.sin(now * 1.9) * .03 * !calm : 0;
   const cheer = r === crownOn && !calm ? Math.sin(now * 7) : 0;
   r.dau.n.rotation.z = (calm ? 0 : Math.sin(now * 1.5 + r.phase) * .06) + cheer * .08; r.dau.n.rotation.x = (moving && r.t < 9 ? -.08 : 0) + idle * .02;
-  if (now > r.blink) r.blink = now + 2 + Math.random() * 3; const b = r.blink - now; r.mat.scale.y = b < .13 && !calm ? .12 : 1;
+  if (now > r.blink) r.blink = now + 1.6 + Math.random() * 2.8; const b = r.blink - now; r.mat.scale.y = b < .13 && !calm ? .12 : 1;
+  /* thân thở phập phồng; đầu, tai, đuôi, tay trễ theo đà chạy như lò xo */
+  if (calm) { r.lag = 0; return } const run = moving && r.t < 9, wantLag = run ? -.30 * Math.cos(go * Math.PI) : 0; for (let n = 0, h = Math.min(dt, .05) / 3; n < 3; n++) { r.lagV += ((wantLag - r.lag) * 170 - r.lagV * 9) * h; r.lag += r.lagV * h }
+  const beat = now * 5.2 + r.phase, br = Math.sin(beat) * .022 + (on ? Math.sin(tk * 15) * .05 * (1 - tk / 1.25) : 0), L = r.lag, joy = on || cheer ? 1 : 0, wave = r === racers[front] && phase === 'pick' || joy;
+  r.than.n.scale.set(1 - br * .55, 1 + br, 1 - br * .55); r.dau.n.rotation.x += L * .55; r.dau.n.rotation.z += Math.sin(beat * .5) * .035; r.dau.n.position.y = r.dau.y + Math.sin(beat - .7) * .010;
+  r.tai.forEach((q, n) => { if (q) { const s = n ? -1 : 1; q.n.rotation.z = s * (Math.max(0, Math.sin(now * 1.9 + r.phase + n * .35) - .82) * 2.4 + L * .5 + joy * Math.sin(now * 13) * .16); q.n.rotation.x = L * .9 } });
+  if (r.duoi) { r.duoi.n.rotation.y = Math.sin(now * (joy ? 11 : 3.4) + r.phase) * (joy ? .45 : .26); r.duoi.n.rotation.x = L * .6 }
+  if (i === 1 || i === 2) r.tay.forEach((q, n) => { const s = n ? 1 : -1; q.n.rotation.z = s * (Math.sin(now * (wave ? 9 : 3) + n * 1.4) * (wave ? .34 : .10) + (wave ? .30 : 0) + L * .5) });
+  else r.tay.forEach((q, n) => { if (q) q.n.rotation.x = Math.sin(beat * (i === 3 ? 1.6 : .8) + n * Math.PI) * (i === 3 ? .09 : .04) - (joy && n ? Math.max(0, Math.sin(Math.min(1, tk / 1.2) * Math.PI)) * (i === 0 ? 1.5 : i === 4 ? .9 : .5) : 0) });
+  const t = r.top; if (t && i === 0) { t.n.position.y = t.y + Math.abs(Math.sin(beat * .5)) * .012 + Math.max(0, L) * .30 + joy * Math.abs(Math.sin(tk * 9)) * .13 * (1 - Math.min(1, tk / 1.25)); t.n.rotation.z = Math.sin(beat * .5) * .10 }
+  if (t && i === 2) t.n.rotation.x = -.10 - Math.abs(L) * 1.6 + Math.sin(beat) * .08; if (t && i === 3) { t.n.rotation.z = Math.sin(beat) * .14; t.n.rotation.x = L * 1.4 } if (t && i === 4) { t.n.rotation.z = Math.sin(now * 1.7) * .05; const g = 1 + br * 1.6 + joy * .05; t.n.scale.set(g, g, 1) } if (t && i === 5) { const g = Math.sin(now * 2.2 + 1) > .55 || joy ? 1 : .35; t.n.scale.z += (g - t.n.scale.z) * Math.min(1, dt * 16); t.n.rotation.y = joy * Math.sin(now * 26) * .18 }
 }
 
 /* ---------- xí ngầu tung vào khay màu ---------- */
@@ -121,9 +135,9 @@ function frame() {
   scaleRun = play ? .95 : 1.05; racers.forEach(r => { r.tag.visible = play && !pick && !champ }); G.xi.visible = G.khay.visible = !pick && !champ; G.cannon_l.visible = G.cannon_r.visible = !pick;
   if (pick) {
     const o = canvas.getBoundingClientRect(), a = $('act').getBoundingClientRect(), b = $('pick').getBoundingClientRect(), low = h < 420, dx = Math.min(1.7, 1.0 + (w / h - .6) * 1.1);
-    fit([new V3(-dx, .45, 2.1), new V3(dx, .45, 2.1), new V3(0, .25, 3.05), new V3(-.55, 2.28, 2.1), new V3(.55, 2.28, 2.1)], 10 * D, 0, { top: Math.max(8, a.bottom - o.y + 4), b: Math.max(8, o.bottom - b.y + 4) });
+    fit([new V3(-dx, .45, 2.1), new V3(dx, .45, 2.1), new V3(0, .25, 3.05), new V3(-.55, 2.36, 2.1), new V3(.55, 2.36, 2.1)], 10 * D, 0, { top: Math.max(8, a.bottom - o.y + 4), b: Math.max(8, o.bottom - b.y + 4) });
   } else if (champ) {
-    const c = champ.o.position; fit([P(c.x - shift - 1.25, 0, 3.6), P(c.x - shift + 1.25, 0, 3.6), P(c.x - shift, champ.top.y * scaleRun + 1.12, 3.0)], 14 * D, -c.x * .06, play ? { top: 14, b: 26 } : wide ? { l: w * .46, top: 30, b: 50 } : posterInset());
+    const c = champ.o.position; fit([P(c.x - shift - 1.25, 0, 3.6), P(c.x - shift + 1.25, 0, 3.6), P(c.x - shift, champ.crownAt.y * scaleRun + 1.12, 3.0)], 14 * D, -c.x * .06, play ? { top: 14, b: 26 } : wide ? { l: w * .46, top: 30, b: 50 } : posterInset());
   } else if (play) fit(trackPts(), TILT, 0, { top: 8, b: 4 });
   else fit(wide ? [P(-2.5, 0, .4), P(2.7, 0, .4), P(-2.2, 1.5, .9), P(4.0, 0, .9), P(3.7, 2.0, .5), P(-2.5, 0, 3.2), P(2.5, 0, 3.2), P(0, 0, 4.9), P(0, 1.95, .6)] : [P(-2.6, 1.3, .6), P(2.6, 1.3, .6), P(-2.75, 0, 4), P(2.75, 0, 4), P(0, 0, 5.3), P(0, 1.95, .4)], (wide ? 17 : 24) * D, wide ? .30 : 0, wide ? { l: w * .37, r: 24, top: 40, b: 10 } : posterInset());
   hero.position.set(!play && !wide ? 2.5 : wide ? 3.7 : 2.2, 0, wide ? .4 : -1.75); if (!play && wide) hero.position.set(3.6, 0, .5); hero.rotation.y = -Math.sign(hero.position.x) * .4;
@@ -135,14 +149,14 @@ function tick(dt) {
   if (!calm) for (let i = 1; i <= 4; i++) { G['la' + i].rotation.z = Math.sin(now * .8 + i * 1.4) * .05; G['la' + i].rotation.x = Math.cos(now * .7 + i) * .03 }
   const pick = picking(); spin += (spinTo - spin) * (1 - Math.exp(-dt * (calm ? 60 : 8))); G.mam.rotation.y = spin;
   racers.forEach(r => {
-    if (pick) { const a = spin + r.i * 60 * D, f = clamp((Math.cos(a) - .5) * 2); r.face = a - .42 * f; r.o.position.set(Math.sin(a) * 1.55, .465, .6 + Math.cos(a) * 1.55); r.s = .82 + .28 * f * f * (3 - 2 * f) }
+    if (pick) { const a = spin + r.i * 60 * D, f = clamp((Math.cos(a) - .5) * 2); r.face = a - .42 * f; r.o.position.set(Math.sin(a) * 1.55, .465, .6 + Math.cos(a) * 1.55); r.s = (.82 + .28 * f * f * (3 - 2 * f)) * (r.i === 2 ? .92 : 1) }
     else { r.face = 0; r.o.position.set(homeX(r), .075, START.z + r.z); r.s = scaleRun }
     pose(r, dt);
     if (!pick) { r.tag.position.set(r.o.position.x, .20, r.o.position.z + .55)}
   });
-  const c = pick ? racers[front] : champ; spot.intensity += ((c ? 60 : 0) - spot.intensity) * (1 - Math.exp(-dt * 5)); if (c) { spot.target.position.copy(c.o.position); spot.position.set(c.o.position.x * .6, 6.5, c.o.position.z + 2.6) }
+  const c = pick ? racers[front] : champ; spot.intensity += ((c ? 26 : 0) - spot.intensity) * (1 - Math.exp(-dt * 5)); if (c) { spot.target.position.copy(c.o.position); spot.position.set(c.o.position.x * .6, 6.5, c.o.position.z + 2.6) }
   const dim = pick ? .42 : champ ? .30 : 0; sun.intensity += (2.1 * (1 - dim) - sun.intensity) * e; scene.environmentIntensity += (.6 * (1 - dim * .8) - scene.environmentIntensity) * e;
-  crown.visible = !!crownOn; if (crownOn) { const t = clamp((now - crownAt) / .55), b = calm ? 1 : t < 1 ? 1 - (1 - t) ** 2 : 1; crown.position.copy(crownOn.top); crown.position.y += (1 - b) * 1.5; crownOn.o.localToWorld(crown.position); crown.quaternion.copy(crownOn.o.quaternion); crown.rotateY((1 - b) * 9); crown.scale.setScalar(crownOn.s * 1.05) }
+  crown.visible = !!crownOn; if (crownOn) { const t = clamp((now - crownAt) / .55), b = calm ? 1 : t < 1 ? 1 - (1 - t) ** 2 : 1; crown.position.copy(crownOn.crownAt); crown.position.y += (1 - b) * 1.5; crownOn.o.localToWorld(crown.position); crown.quaternion.copy(crownOn.o.quaternion); crown.rotateY((1 - b) * 9); crown.scale.setScalar(crownOn.s * 1.05) }
   moveDie(dt); if (sumOn) { low.copy(shown); low.y -= .62; spotOf(low, $('sum')) }
 }
 
@@ -187,7 +201,7 @@ function mark(i, el) {
 }
 function finish(r) {
   champ = r; champI = r.i; phase = 'win'; draw(); reframe(); const ok = r.i === guess;
-  at(.35, () => { crownOn = r; crownAt = now }); at(.9, () => { boom(); trick(r); sparkle(r.o.position.clone().setY(1.6), 26, '#ffd23a', 2.8); shout(ok ? 'Em đoán đúng rồi!' : `${TEN[r.i]} vô địch!`); if (ok) { won = 3; medalN = 3; medalAt = now + .2; medalFrom.copy(r.o.position).setY(1.1); medalTo.set(r.o.position.x * .9, r.top.y * scaleRun + .62, r.o.position.z + .3); drawMedals(true) } });
+  at(.35, () => { crownOn = r; crownAt = now }); at(.9, () => { boom(); trick(r); sparkle(r.o.position.clone().setY(1.6), 26, '#ffd23a', 2.8); shout(ok ? 'Em đoán đúng rồi!' : `${TEN[r.i]} vô địch!`); if (ok) { won = 3; medalN = 3; medalAt = now + .2; medalFrom.copy(r.o.position).setY(1.1); medalTo.set(r.o.position.x * .9, r.crownAt.y * scaleRun + .62, r.o.position.z + .3); drawMedals(true) } });
   at(ok ? 4.3 : 3, () => { champ = null; phase = 'fill'; draw(); reframe(); act('Wave', 2); say(ok ? `Em được 3 huy chương! Giờ đếm vạch rồi điền số lần nhé.` : `Lần này ${small(r.i)} nhanh hơn ${small(guess)} mất rồi. Em đếm vạch rồi điền số lần nhé.`) });
 }
 wireBoard({ mark, count: () => count, tally: () => tally, max: 9, bad: i => say(`Em đếm lại vạch của số ${i + 1} nhé!`), good() { phase = 'end'; draw(); boom(); act('Cheer', 3); trick(racers[champI]); say(`${tally.join(' + ')} = ${turn}. Bảng đúng hết rồi!`) } });
@@ -208,7 +222,7 @@ function tap(e) {
 /* ---------- poster: cuộc đua gay cấn, capybara chậm mà chắc về nhất ---------- */
 function posterLoop() {
   guess = 0; champ = crownOn = null; phase = 'none'; [3, 2, 3, 2, 4, 1].forEach((s, i) => { const r = racers[i]; r.step = s; r.z = s * STEP; r.t = 9 }); die.want = die.lift = 0; reframe(true); act('Wave', 2.4); const R = [6, 1, 4, 2, 6, 1];
-  const next = k => { launch(R[k], () => { die.want = 1; at(.55, () => { die.want = 0; const r = racers[R[k] - 1]; run(r); r.then = () => { if (r.step >= END) { champ = r; reframe(); at(.3, () => { crownOn = r; crownAt = now }); at(.9, () => { boom(); trick(r); act('Cheer', 2.6); medalN = 3; medalAt = now + .2; medalFrom.copy(r.o.position).setY(1.1); medalTo.set(r.o.position.x, r.top.y * scaleRun + .62, r.o.position.z + .3) }); at(5, posterLoop) } else at(.25, () => next(k + 1)) } }) }) }; at(.9, () => next(0));
+  const next = k => { launch(R[k], () => { die.want = 1; at(.55, () => { die.want = 0; const r = racers[R[k] - 1]; run(r); r.then = () => { if (r.step >= END) { champ = r; reframe(); at(.3, () => { crownOn = r; crownAt = now }); at(.9, () => { boom(); trick(r); act('Cheer', 2.6); medalN = 3; medalAt = now + .2; medalFrom.copy(r.o.position).setY(1.1); medalTo.set(r.o.position.x, r.crownAt.y * scaleRun + .62, r.o.position.z + .3) }); at(5, posterLoop) } else at(.25, () => next(k + 1)) } }) }) }; at(.9, () => next(0));
 }
 Object.assign(calls, { frame: () => reframe(true), tick, poster: posterLoop, reset, clear() { die.toss = null; die.want = die.lift = 0; champ = crownOn = null; racers.forEach(r => { r.then = null; r.t = 9; r.trick = -9 }) } });
 document.body.classList.add('six'); start();
