@@ -132,7 +132,7 @@ function frame() {
   renderer.setSize(w, h, false); camera.aspect = w / h;
   const wide = w >= h, play = document.body.dataset.view === 'play', pick = picking();
   shift = !play && wide ? 0 : 0; G.duong.visible = G.khay.visible = G.xi.visible = !pick; G.mam.visible = pick; G.mam.position.set(0, .42, .6);
-  G.duong.position.set(shift, 0, START.z); TRAY.x = shift; hero.visible = !pick; hero.scale.setScalar(.95);
+  G.duong.position.set(shift, 0, START.z); TRAY.x = shift; TRAY.z = play ? 5.72 : 6.75; hero.visible = !pick; hero.scale.setScalar(.95);
   scaleRun = play ? .95 : 1.05; racers.forEach(r => { r.tag.visible = play && !pick && !champ }); G.xi.visible = G.khay.visible = !pick && !champ; G.cannon_l.visible = G.cannon_r.visible = !pick;
   if (pick) {
     const o = canvas.getBoundingClientRect(), a = $('act').getBoundingClientRect(), b = $('pick').getBoundingClientRect(), low = h < 420, dx = Math.min(1.7, 1.0 + (w / h - .6) * 1.1);
@@ -140,7 +140,7 @@ function frame() {
   } else if (champ) {
     const c = champ.o.position; fit([P(c.x - shift - 1.25, 0, 3.6), P(c.x - shift + 1.25, 0, 3.6), P(c.x - shift, champ.crownAt.y * scaleRun + 1.12, 3.0)], 14 * D, -c.x * .06, play ? { top: 14, b: 26 } : wide ? { l: w * .46, top: 30, b: 50 } : posterInset());
   } else if (play) fit(trackPts(), TILT, 0, { top: 8, b: 4 });
-  else fit(wide ? [P(-2.5, 0, .4), P(2.7, 0, .4), P(-2.2, 1.5, .9), P(4.0, 0, .9), P(3.7, 2.0, .5), P(-2.75, 0, 4.2), P(2.5, 0, 3.2), P(0, 0, 6.2), P(0, 1.95, .6)] : [P(-2.6, 1.3, .6), P(2.6, 1.3, .6), P(-2.75, 0, 4), P(2.75, 0, 4), P(0, 0, 6.3), P(0, 1.95, .4)], (wide ? 17 : 24) * D, wide ? .30 : 0, wide ? { l: w * .40, r: 24, top: 40, b: 10 } : posterInset());
+  else fit(wide ? [P(-2.5, 0, .4), P(2.7, 0, .4), P(-2.2, 1.5, .9), P(4.0, 0, .9), P(3.7, 2.0, .5), P(-2.75, 0, 4.2), P(2.5, 0, 3.2), P(0, 0, 7.3), P(0, 1.95, .6)] : [P(-2.6, 1.3, .6), P(2.6, 1.3, .6), P(-2.75, 0, 4), P(2.75, 0, 4), P(0, 0, 7.1), P(0, 1.95, .4)], (wide ? 17 : 24) * D, wide ? .30 : 0, wide ? { l: w * .40, r: 24, top: 40, b: 10 } : posterInset());
   hero.position.set(!play && !wide ? 2.5 : wide ? 3.7 : 2.2, 0, wide ? .4 : -1.75); if (!play && wide) hero.position.set(3.6, 0, .5); hero.rotation.y = -Math.sign(hero.position.x) * .4;
 }
 function posterInset() { const o = canvas.getBoundingClientRect(), q = $('poster'); return { l: 4, r: 4, top: q.querySelector('h1').getBoundingClientRect().bottom - o.y + 6, b: o.bottom - q.querySelector('p').getBoundingClientRect().y + 6 } }
