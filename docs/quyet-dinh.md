@@ -28,7 +28,7 @@ Cùng phong cách nhưng không y hệt: vẫn một phòng học, mỗi trò l�
 |---|---|---|
 | 1. Vòng Quay May Mắn | đủ 10 | Mỗi lần trúng ô may mắn +1, tối đa 3 |
 | 2. Bốc Banh Hên Xui | đủ 10, trả banh lại sau mỗi lượt | Xanh, đỏ, tím mỗi màu giấu 1; mỗi huy chương nhận 1 lần |
-| 3. Nhà Vô Địch Cuộc Đua Thỏ | đích 5 bước, nhiều nhất 9 lượt **(đề xuất)** | Đoán đúng thỏ thắng: 3 |
+| 3. Nhà Vô Địch Cuộc Đua Thỏ | đích 5 bước, nhiều nhất 9 lượt | Đoán đúng thỏ thắng: 3 |
 | 4. Xí Ngầu Bí Ẩn | tối đa 10 | Chọn 1 số trước, mỗi lần ra số đó +1, tối đa 3 |
 | 5. Vua Muôn Loài | **đích 5 bước, không giới hạn lượt tung** | Con chạm 5 trước thắng; đoán đúng: 3 |
 
@@ -38,8 +38,8 @@ Trò 5: capybara bồn tắm có bánh xe, cá sấu lướt ván, hươu cao c�
 | Trò | Cách chơi | Mốc 1/2/3 huy chương |
 |---|---|---|
 | 6. Sấp Ngửa Sân Đình | Đoán sấp hay ngửa | đúng 2/4/8 |
-| 7. Oẳn Tù Tì Cùng Chú Tễu | Hòa thì ra lại, không tính lượt **(đề xuất)** | thắng 2/4/8 |
-| 8. Đĩa Sen Bí Ẩn | 4 cánh sen hai mặt, đoán số mặt đỏ chẵn hay lẻ **(đề xuất)** | đúng 2/4/8 |
+| 7. Oẳn Tù Tì Cùng Chú Tễu | Hòa thì ra lại, không tính lượt | thắng 2/4/8 |
+| 8. Đĩa Sen Bí Ẩn | 5 cánh sen hai mặt, đoán đỏ hay trắng nhiều hơn | đúng 2/4/8 |
 
 ## Khu 3 — thể thao (máy tự thống kê, chơi đủ 10 lượt)
 | Trò | Bảng | Huy chương |
@@ -47,6 +47,8 @@ Trò 5: capybara bồn tắm có bánh xe, cá sấu lướt ván, hươu cao c�
 | 9. Cung Thủ Hồng Tâm | điểm 6 đến 10, không trúng, tổng điểm | Mỗi lần trúng hồng tâm +1, tối đa 3 |
 | 10. Loạt Sút Luân Lưu | trúng, không trúng | ghi 3/5/7 bàn |
 | 11. Hội Ném Vòng | vịt, chai, cúp, trượt | Mỗi loại trúng lần đầu +1 |
+
+Người dùng duyệt sáng 25/12/2026: trò 3, trò 6 (giữ mốc 2/4/8), trò 8 (bản đỏ hay trắng nhiều hơn), trò 10 chọn độ khó dễ. Trò 9 và 11 phải canh lực, canh góc bằng cách kéo ngược; trò 9 thêm hướng gió và khoảng cách ngẫu nhiên; độ khó vừa sức lớp 4.
 
 ## Âm thanh (đề xuất, chờ duyệt)
 - Bản thử trò 4 đến 11 có nút **Tiếng**, mặc định tắt. Tiếng ngắn cho từng việc: bấm nút, trống, bắn cung, sút bóng, ném vòng, khán giả reo, đoán đúng, đoán sai và pháo giấy. Không có nhạc nền, không có giọng nói.

@@ -1,6 +1,6 @@
 # Trò 5: Vua Muôn Loài
 
-**Trạng thái: bản nháp 25/12/2026, chờ bạn duyệt.** Bản chơi thử: `design/tro-05-vua-muon-loai/xem-tro-5.html`. Chỗ ghi **(bạn chốt)** là ý của bạn, **(đề xuất)** là mình nghĩ thêm.
+**Trạng thái: bản làm lại 25/12/2026 theo góp ý, chờ bạn duyệt. Cách chọn nhân vật giữ nguyên vì bạn đã ưng.** Bản chơi thử: `design/tro-05-vua-muon-loai/xem-tro-5.html`. Chỗ ghi **(bạn chốt)** là ý của bạn, **(đề xuất)** là mình nghĩ thêm.
 
 ## Em học được gì
 Kiểm đếm 6 kết quả của xí ngầu. Sáu con vật có cơ hội thắng như nhau vì mỗi mặt xí ngầu có cơ hội ra như nhau, nên không có con nào "mạnh" hơn. **(đề xuất)**
@@ -22,6 +22,9 @@ Một ván thường mất khoảng 15 lần tung, ít nhất 5, nhiều nhất 
 | 4 | Khỉ đột | Xe chuối | Xe nảy tưng tưng, sao vàng bay |
 | 5 | Sư tử | Mô tô xanh | Bốc đầu, khói bánh sau |
 | 6 | Rắn đội mũ lưỡi trai | Ván trượt | Nhảy lên cho ván lộn một vòng |
+
+## Nhân vật làm lại
+Đầu to, mắt tròn bóng, má hồng, bụng tròn, da mịn như thú nhồi bông. Đầu, tay, tai, đuôi, mắt là các phần rời nên con nào cũng tự thở, chớp mắt, nghiêng đầu, vẫy tai; lúc chạy hay phanh thì đầu và đuôi đung đưa theo đà chứ không đứng đơ. Capybara đội quả cam, cá sấu mặc quần bơi, hươu quàng khăn đỏ, khỉ đột có chỏm tóc, sư tử bờm như cánh hoa, rắn đội mũ và thè lưỡi.
 
 ## Một ván chơi (đề xuất)
 1. **Sân khấu tròn xoay** chở cả sáu con. Em vuốt, bấm mũi tên hoặc bấm khuôn mặt để xoay; con ra trước lớn lên, được chiếu đèn và biểu diễn trò riêng. Bấm "Chọn sư tử".

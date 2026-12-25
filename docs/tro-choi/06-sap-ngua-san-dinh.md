@@ -1,6 +1,6 @@
 # Trò 6: Sấp Ngửa Sân Đình
 
-**Trạng thái: bản nháp 25/12/2026, chờ bạn duyệt.** Bản chơi thử: `design/tro-06-sap-ngua/xem-tro-6.html`. Chỗ ghi **(bạn chốt)** là ý của bạn, **(đề xuất)** là mình nghĩ thêm.
+**Trạng thái: ĐÃ DUYỆT 25/12/2026, giữ mốc 2, 4, 8.** Bản chơi thử: `design/tro-06-sap-ngua/xem-tro-6.html`. Chỗ ghi **(bạn chốt)** là ý của bạn, **(đề xuất)** là mình nghĩ thêm.
 
 ## Em học được gì
 Đồng xu có 2 mặt với cơ hội ra như nhau, nhưng tung 10 lần không nhất thiết ra 5 và 5. Em đọc bảng để biết mặt nào ra nhiều hơn. **(đề xuất)**

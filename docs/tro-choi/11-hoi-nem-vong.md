@@ -1,6 +1,6 @@
 # Trò 11: Hội Ném Vòng
 
-**Trạng thái: bản nháp 25/12/2026, chờ bạn duyệt.** Bản chơi thử: `design/tro-11-nem-vong/xem-tro-11.html`. Chỗ ghi **(bạn chốt)** là ý của bạn, **(đề xuất)** là mình nghĩ thêm.
+**Trạng thái: bản làm lại 25/12/2026 theo góp ý, chờ bạn duyệt.** Bản chơi thử: `design/tro-11-nem-vong/xem-tro-11.html`. Chỗ ghi **(bạn chốt)** là ý của bạn, **(đề xuất)** là mình nghĩ thêm.
 
 ## Em học được gì
 Có việc dễ xảy ra, có việc khó xảy ra: vịt ở gần nên ném trúng nhiều, cúp ở xa nên trượt nhiều. Nhìn bảng là thấy. **(đề xuất)**
@@ -8,25 +8,28 @@ Có việc dễ xảy ra, có việc khó xảy ra: vịt ở gần nên ném tr
 ## Luật
 - Ném đủ 10 vòng. Máy tự ghi bốn kết quả: vịt, chai, cúp, trượt. **(bạn chốt)**
 - Trúng mỗi loại lần đầu tiên được 1 huy chương, đủ ba loại được 3. **(bạn chốt)**
-- Mỗi lượt em chọn ném vào đâu. **(đề xuất)**
-- Cứ 10 lần ném thì vịt trúng khoảng 6, chai khoảng 4, cúp khoảng 2. **(đề xuất)**
+- Em **giữ chiếc vòng rồi kéo ngược**, thả ra để ném. **(bạn chốt canh lực, canh góc)**
+- **Canh lực:** kéo dài thì vòng bay xa. Vịt ở bậc gần, chai ở giữa, cúp ở bậc xa nhất. Thước lực có 10 nấc.
+- **Canh góc:** kéo lệch trái thì vòng bay sang phải và ngược lại.
+- Có **ba con vịt, hai cái chai và một chiếc cúp**. Vịt dễ vì gần và nhiều. Cúp khó nhất vì xa, chỉ có một và chạy qua chạy lại. **(đề xuất)**
 
 ## Mốc huy chương dễ hay khó
+Vòng lọt vào món nào là do em ném, máy không bốc thăm. Mình cho máy chơi thử hàng nghìn ván với bốn kiểu tay:
 
-| Số huy chương | Em ném lung tung | Em chuyển đích sau khi trúng |
-|---|---|---|
-| 0 | khoảng 1% | khoảng 0% |
-| 1 | khoảng 15% | khoảng 2% |
-| 2 | khoảng 52% | khoảng 29% |
-| 3 | khoảng 32% | khoảng 69% |
+| Kiểu tay | 0 | 1 | 2 | 3 huy chương |
+|---|---|---|---|---|
+| Khéo | 0% | 0% | 0% | 100% |
+| Khá | 0% | 1% | 15% | 84% |
+| Vừa | 1% | 14% | 42% | 42% |
+| Vụng | 13% | 42% | 35% | 11% |
 
-Em nào nhìn bảng, thấy loại nào chưa có thì ném vào đó, sẽ được nhiều huy chương hơn hẳn. Đây là chỗ bảng thống kê giúp em chơi giỏi hơn.
+Lần ném đầu, chấm sáng chỉ gần hết đường bay cho em làm quen; các lần sau chỉ chỉ nửa đầu.
 
 ## Một ván chơi (đề xuất)
-1. Quầy mái bạt đỏ trắng. Ba bục cao dần: vịt cao su, chai nước cam, cúp vàng. Mười chiếc vòng sọc xếp trên cọc cạnh Tí Nghé.
-2. Em chạm vào món muốn ném hoặc bấm nút có hình món đó.
-3. Tí Nghé quay người ném. Vòng xoay bay lên rồi rơi xuống.
-4. Trúng: vòng nằm lại trên món đó, chồng lên các vòng trước. Trượt: vòng văng ra, nằm lại trên cỏ. Nhìn cảnh là đếm lại được, khớp với bảng.
+1. Quầy mái bạt đỏ trắng, ba bậc cao dần: vịt cao su, chai nước cam, cúp vàng. Mười chiếc vòng sọc xếp trên cọc.
+2. Vòng bay từ cọc vào tay em. Em kéo ngược để canh lực và hướng, rồi thả.
+3. Vòng xoay bay lên rồi rơi xuống.
+4. Trúng: vòng lọt vào món đó và nằm lại. Trượt: vòng nảy ra, nằm trên bậc hoặc trên cỏ. Nhìn cảnh là đếm lại được, khớp với bảng.
 5. Trúng loại mới: pháo giấy và huy chương mang tên loại đó.
 6. Đủ 10 vòng, em trả lời "Kết quả nào xảy ra nhiều lần nhất?" (nếu có hai kết quả bằng nhau thì hỏi "Em ném trượt mấy lần?").
 
@@ -40,6 +43,6 @@ Tí Nghé ném lần lượt vào vịt, chai, cúp, tới cúp thì pháo giấ
 Vòng bay nhưng xoay ít, khán giả ngồi yên, mũi tên chỉ đích không nhún.
 
 ## Tí Nghé hướng dẫn lần đầu (đề xuất, làm khi dựng vào web)
-1. "Em muốn ném vào đâu? Chạm vào đó nhé!"
-2. "Vịt ở gần thì dễ trúng, cúp ở xa thì khó hơn."
+1. "Em giữ chiếc vòng, kéo xuống rồi thả ra nhé!" (lượt thử, ném vịt)
+2. "Vịt ở gần thì kéo ngắn, cúp ở xa thì kéo dài."
 3. "Trúng đủ ba loại là được 3 huy chương!"

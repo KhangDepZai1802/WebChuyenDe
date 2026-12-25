@@ -1,8 +1,6 @@
 # Trò 10: Loạt Sút Luân Lưu
 
-**Trạng thái: bản nháp 25/12/2026, chờ bạn duyệt.** Bản chơi thử: `design/tro-10-luan-luu/xem-tro-10.html`. Chỗ ghi **(bạn chốt)** là ý của bạn, **(đề xuất)** là mình nghĩ thêm.
-
-**Có hai độ khó để bạn chọn** ở trang duyệt. Bản dễ: gấu trúc chặn 1 trong 3 quả, khoảng 56 trên 100 ván đủ 3 huy chương. Bản khó (`?ban=2`): chặn một nửa số quả, khoảng 17 trên 100 ván đủ 3 huy chương. **(đề xuất)**
+**Trạng thái: đã chốt bản dễ; thủ môn làm lại 25/12/2026, chờ bạn duyệt.** Bản chơi thử: `design/tro-10-luan-luu/xem-tro-10.html`. Chỗ ghi **(bạn chốt)** là ý của bạn, **(đề xuất)** là mình nghĩ thêm.
 
 ## Em học được gì
 Mỗi cú sút có hai kết quả: vào lưới hoặc bị chặn. Sau 10 cú, em so hai số trong bảng xem kết quả nào xảy ra nhiều hơn. **(đề xuất)**
@@ -10,7 +8,7 @@ Mỗi cú sút có hai kết quả: vào lưới hoặc bị chặn. Sau 10 cú,
 ## Luật
 - Sút đủ 10 quả, máy tự ghi vào lưới và bị chặn. **(bạn chốt)**
 - Được 3 bàn: huy chương thứ nhất. 5 bàn: thứ hai. 7 bàn: thứ ba. **(bạn chốt)**
-- Mỗi quả em chọn sút trái, giữa hay phải. Thủ môn gấu trúc bay ngẫu nhiên một trong ba phía, bay trúng hướng em sút thì chặn được, bay sai thì bóng vào lưới. **(đề xuất)**
+- Mỗi quả em chọn sút trái, giữa hay phải. Thủ môn gấu trúc bay ngẫu nhiên một trong ba phía, bay trúng hướng em sút thì chặn được, bay sai thì bóng vào lưới. **(bạn chốt bản dễ)**
 
 ## Mốc huy chương dễ hay khó
 Gấu trúc đoán đúng 1 trong 3 hướng nên mỗi quả có 2 phần 3 cơ hội vào. Đủ 10 quả:
@@ -22,7 +20,10 @@ Gấu trúc đoán đúng 1 trong 3 hướng nên mỗi quả có 2 phần 3 cơ
 | 2 (5 hoặc 6 bàn) | khoảng 36% |
 | 3 (từ 7 bàn) | khoảng 56% |
 
-Vậy hơn nửa số ván sẽ được đủ 3 huy chương, dễ hơn các trò ở khu 2. Nếu bạn muốn khó hơn, mình cho gấu trúc nhanh tay hơn (đoán sai hướng vẫn có lúc với tới).
+Hơn nửa số ván sẽ được đủ 3 huy chương.
+
+## Thủ môn làm lại
+Gấu trúc bông đầu to, má hồng, áo vàng số 1, quần xanh, găng đỏ, mầm trúc trên đầu. Mỗi mảng màu là một khối riêng nên viền sắc nét, không bị nhem. Lúc chờ thì nhún, vẫy găng, chớp mắt, liếc theo bóng; bị thủng lưới thì cúi đầu; chặn được thì nhảy mừng.
 
 ## Một ván chơi (đề xuất)
 1. Khung thành trước khán đài. Gấu trúc đeo găng nhún qua nhún lại. Ba vòng tròn sáng trong khung thành là ba hướng sút.
