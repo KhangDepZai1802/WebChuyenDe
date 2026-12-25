@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
+import { ownCopy } from './copy'
 import { disposeAll } from './dispose'
 import { loadModel } from './loader'
 import { watchLost } from './lost'
@@ -32,7 +33,7 @@ export async function createHero(canvas: HTMLCanvasElement, onLost: () => void):
   Object.assign(sun.shadow.camera, { left: -2, right: 2, top: 3, bottom: -2 })
   const floor = new THREE.Mesh(new THREE.CircleGeometry(1.6, 40).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ opacity: 0.22 }))
   floor.receiveShadow = true
-  const model = gltf.scene.clone(true)
+  const model = ownCopy(gltf.scene)
   model.traverse(o => { if ((o as THREE.Mesh).isMesh) o.castShadow = o.receiveShadow = true })
   scene.add(sun, floor, model)
 

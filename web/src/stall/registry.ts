@@ -4,6 +4,7 @@ import type { GameModule } from './types'
 export const registry: Partial<Record<number, () => Promise<{ default: GameModule }>>> = {
   1: () => import('@/games/vong-quay'),
   2: () => import('@/games/boc-banh'),
+  3: () => import('@/games/dua-tho'),
   6: () => import('@/games/sap-ngua'),
   8: () => import('@/games/dia-sen'),
 }

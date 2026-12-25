@@ -39,3 +39,6 @@
   .act :global(.btn.main) { min-width: 0; min-height: 48px; font-size: 1.15rem }
   .map { padding-bottom: 6px }
 }
+.frame[data-full] { grid-template: 'view' minmax(0, 1fr) / minmax(0, 1fr) }
+.frame[data-full] .view { margin: 0 10px 10px }
+.frame[data-full] > :is(.info, .tab, .act, .map) { display: none }

@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { createActor } from '@/three/actor'
+import { ownCopy } from '@/three/copy'
 import { disposeAll } from '@/three/dispose'
 import { loadModel } from '@/three/loader'
 import { watchLost } from '@/three/lost'
@@ -133,7 +134,7 @@ export async function createDiorama(host: HTMLElement, opt: Options) {
   sun.shadow.radius = 5
   sun.shadow.normalBias = 0.03
   Object.assign(sun.shadow.camera, { left: -5.5, right: 5.5, top: 6, bottom: -4.5 })
-  const set = file.scene.clone(true), hero = createActor(heroFile), paper = createPaper(scene, opt.paper)
+  const set = ownCopy(file.scene), hero = createActor(heroFile), paper = createPaper(scene, opt.paper)
   scene.add(sun, set, hero.model)
   const node = (name: string) => {
     const o = set.getObjectByName(name)

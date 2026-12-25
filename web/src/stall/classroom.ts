@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { createActor } from '@/three/actor'
+import { ownCopy } from '@/three/copy'
 import { disposeAll } from '@/three/dispose'
 import { loadModel } from '@/three/loader'
 import { watchLost } from '@/three/lost'
@@ -11,13 +12,17 @@ import type { Look } from './view'
 
 const TAN = Math.tan(15 * Math.PI / 180)
 /** Vùng phải thấy (rộng, cao, tâm x, tâm y) và chỗ Tí Nghé đứng (x, z, cỡ, góc xoay). */
-export type Framing = { see: [w: number, h: number, x: number, y: number]; hero: [x: number, z: number, size: number, turn: number] }
+export type Framing = { see: [w: number, h: number, x: number, y: number]; hero: [x: number, z: number, size: number, turn: number]; /** Góc nhìn từ trên xuống riêng cho màn này. */ lift?: number }
 type Options = {
   model: keyof typeof MODELS
   onLost(): void
   framing(look: Look, aspect: number, height: number): Framing
   /** Máy quay nhìn từ trên xuống bao nhiêu. */
   lift: number
+  /** Máy quay nhắm vào mặt phẳng z này. */
+  depth?: number
+  /** Khoảng cách từ giữa tới mỗi ống pháo giấy. */
+  paper?: number
   /** Poster màn dọc: chiều cao và tâm của phần phải lọt giữa tên trò và khung chữ. */
   tall: [span: number, middle: number]
   /** Đường huy chương bay ra, `k` từ 0 tới 1. */
@@ -52,7 +57,7 @@ export async function createClassroom(host: HTMLElement, opt: Options) {
   sun.shadow.radius = 5
   sun.shadow.normalBias = 0.03
   Object.assign(sun.shadow.camera, { left: -5, right: 5, top: 6, bottom: -4 })
-  const set = file.scene.clone(true), paper = createPaper(scene, 1.85), hero = createActor(heroFile)
+  const set = ownCopy(file.scene), paper = createPaper(scene, opt.paper ?? 1.85), hero = createActor(heroFile)
   scene.add(sun, set, hero.model)
   const node = (name: string) => {
     const o = set.getObjectByName(name)
@@ -73,14 +78,14 @@ export async function createClassroom(host: HTMLElement, opt: Options) {
   eachMesh(medal, m => { m.castShadow = false })
 
   // ---------- góc máy ----------
-  const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 60)
+  const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 60), { depth = 0.3 } = opt
   let look: Look = 'poster', words: Element[] = []
   function frame() {
     const w = host.clientWidth, h = host.clientHeight
     if (!w || !h) return
     renderer.setSize(w, h, false)
     camera.aspect = w / h
-    const wide = w >= h, { see: [W, H, cx, cy], hero: [hx, hz, size, turn] } = opt.framing(look, w / h, h)
+    const wide = w >= h, { see: [W, H, cx, cy], hero: [hx, hz, size, turn], lift = opt.lift } = opt.framing(look, w / h, h)
     let d = Math.max(H / 2 / TAN, W / 2 / TAN / camera.aspect), x = cx, y = cy
     if (look === 'poster' && wide) x = -d * TAN * camera.aspect * 0.25 // trò chơi bên phải, chữ bên trái
     if (look === 'poster' && !wide && words.length === 2) {
@@ -90,8 +95,8 @@ export async function createClassroom(host: HTMLElement, opt: Options) {
         y = opt.tall[1] - (0.5 - (top + bottom) / 2 / h) * 2 * TAN * d
       }
     }
-    camera.position.set(x + 0.22, y + d * opt.lift, d + 0.3)
-    camera.lookAt(x, y, 0.3)
+    camera.position.set(x + 0.22, y + d * lift, d + depth)
+    camera.lookAt(x, y, depth)
     camera.updateProjectionMatrix()
     camera.updateMatrixWorld()
     hero.model.position.set(hx, 0, hz)
@@ -105,8 +110,8 @@ export async function createClassroom(host: HTMLElement, opt: Options) {
   // ---------- chuyển động ----------
   let now = 0, kick = 0, medalAt = -1, party = false
   const clock = new THREE.Clock(), unwatch = watchLost(canvas, opt.onLost)
-  /** `tick` trả về true khi máy đang chạy, đèn chớp nhanh hơn. */
-  function run(tick: (dt: number, now: number) => boolean) {
+  /** `tick` trả về true khi máy đang chạy, đèn chớp nhanh hơn. `other` là cảnh khác được chiếu thay lớp học lúc này. */
+  function run(tick: (dt: number, now: number) => boolean, other?: () => readonly [THREE.Scene, THREE.Camera] | null) {
     renderer.setAnimationLoop(() => {
       const real = clock.getDelta(), dt = Math.min(real, 0.05)
       quality.sample(real)
@@ -125,7 +130,7 @@ export async function createClassroom(host: HTMLElement, opt: Options) {
       }
       paper.tick(dt)
       hero.tick(dt)
-      renderer.render(scene, camera)
+      renderer.render(...other?.() ?? [scene, camera] as const)
     })
   }
   function boom(secs: number) {
@@ -135,7 +140,7 @@ export async function createClassroom(host: HTMLElement, opt: Options) {
     hero.act('Cheer', secs)
   }
   return {
-    canvas, scene, set, camera, node, run,
+    canvas, scene, set, sun, camera, node, run,
     maxAnisotropy: renderer.capabilities.getMaxAnisotropy(),
     /** Đổi góc máy và dọn hiệu ứng của màn trước. */
     show(next: Look) {
@@ -156,14 +161,15 @@ export async function createClassroom(host: HTMLElement, opt: Options) {
     },
     cheer: () => boom(3),
     wave: (s: number) => hero.act('Wave', s),
-    dispose() {
+    /** `more` là các cảnh phụ. */
+    dispose(...more: THREE.Object3D[]) {
       unwatch() // dọn dẹp cũng làm mất cảnh, không tính
       renderer.setAnimationLoop(null)
       size.disconnect()
       hero.dispose()
       env.dispose()
       sun.shadow.map?.dispose()
-      disposeAll(renderer, scene)
+      disposeAll(renderer, scene, ...more)
       canvas.remove()
     },
   }

@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { GAMES } from '@/lib/games'
 import { MEDAL_SHAPE, MEDAL_VIEWBOX } from '@/ui/medalShape'
+import { ownCopy } from './copy'
 import { disposeAll } from './dispose'
 import { boundsOf, buildLand, LAYOUT, PED_H, sstep, type DecorItem, type Land, type Shape } from './fairLand'
 import { ANIM, createStalls, tint } from './fairStalls'
@@ -53,7 +54,7 @@ export async function createFairMap(host: HTMLElement, opts: { state: MapState; 
   const camera = new THREE.PerspectiveCamera(28, 1, .5, 200), camBase = new THREE.Vector3(), camLook = new THREE.Vector3()
 
   // ---------- các gian ----------
-  const mapScene = mapG.scene.clone(true), root = new Map([...mapScene.children].map(o => [o.name, o]))
+  const mapScene = ownCopy(mapG.scene), root = new Map([...mapScene.children].map(o => [o.name, o]))
   const stalls = createStalls(root)
   stalls.forEach(s => scene.add(s.group))
   let state = opts.state, cur = 0, shape: Shape | undefined, land: Land, world = new THREE.Group()
@@ -169,7 +170,7 @@ export async function createFairMap(host: HTMLElement, opts: { state: MapState; 
   }
 
   // ---------- Tí Nghé ----------
-  const hero = new THREE.Group(), body = heroG.scene.clone(true)
+  const hero = new THREE.Group(), body = ownCopy(heroG.scene)
   hero.add(body)
   hero.scale.setScalar(.92)
   hero.visible = !opts.hideHero

@@ -1,6 +1,7 @@
 // Cảnh 3D trang đăng nhập: cổng hội chợ lúc hoàng hôn lên đèn, Tí Nghé đứng gác cổng.
 import * as THREE from 'three'
 import { createBits } from './bits'
+import { ownCopy } from './copy'
 import { disposeAll } from './dispose'
 import { tint } from './fairStalls'
 import type { HeroClip } from './hero'
@@ -71,7 +72,7 @@ export async function createGate(host: HTMLElement, opts: Opts): Promise<GateVie
   const camera = new THREE.PerspectiveCamera(FOV, 1, .1, 160)
 
   // ---------- model ----------
-  const roots = [gateG, homeG, fairG].map(g => g.scene.clone(true)), store = new Map<string, THREE.Object3D>(), mats = new Map<string, THREE.Material>()
+  const roots = [gateG, homeG, fairG].map(g => ownCopy(g.scene)), store = new Map<string, THREE.Object3D>(), mats = new Map<string, THREE.Material>()
   const own = (o: THREE.Object3D) => o.traverse(x => {
     const m = x as THREE.Mesh
     if (!m.isMesh) return
@@ -261,7 +262,7 @@ export async function createGate(host: HTMLElement, opts: Opts): Promise<GateVie
   }
 
   // ---------- Tí Nghé ----------
-  const hero = new THREE.Group(), body = heroG.scene.clone(true), skin = new Map<THREE.Material, THREE.Material>()
+  const hero = new THREE.Group(), body = ownCopy(heroG.scene), skin = new Map<THREE.Material, THREE.Material>()
   hero.add(body)
   hero.position.copy(NGHE)
   hero.scale.setScalar(1.42)

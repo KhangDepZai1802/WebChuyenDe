@@ -40,3 +40,18 @@ test('cổng hội chợ còn đủ cửa, chữ, chỗ gắn bóng đèn, dư�
   for (const n of ['GDoorL', 'GDoorR', 'GWheel', 'GFence', 'GCarpet', 'GBalloon', 'L00', 'L12', 'L23', 'L32']) expect(names).toContain(n)
   expect(nodes.find(n => n.name === 'GGate')!.extras!.bulbs!.length % 3).toBe(0)
 })
+test('cảnh đua thỏ còn đủ hai thỏ với từng bộ phận, xí ngầu và đường đua, dưới 1 MB', () => {
+  expect(statSync(file('race')).size).toBeLessThan(1_000_000)
+  const names = json('race').nodes.map(n => n.name), parts = ['', '_dau', '_mat', '_tai_l', '_tai_r', '_tay_l', '_tay_r', '_chan_l', '_chan_r']
+  for (const n of ['duong', 'ruy', 'khay', 'xi', 'medal', 'bulb_a', 'bulb_b', 'cannon_l', 'cannon_r', 'tho_b_kinh', ...parts.flatMap(p => [`tho_a${p}`, `tho_b${p}`])]) expect(names).toContain(n)
+})
+test('sân đình còn đủ trống, dùi, đồng xu, dưới 1 MB', () => {
+  expect(statSync(file('coin')).size).toBeLessThan(1_000_000)
+  const names = json('coin').nodes.map(n => n.name)
+  for (const n of ['trong_l', 'trong_r', 'mat_l', 'mat_r', 'dui_l', 'dui_r', 'dong', 'xu', 'co1', 'co4', 'ga1', 'ga3', 'medal', 'cannon_l', 'cannon_r']) expect(names).toContain(n)
+})
+test('đầm sen còn đủ ếch, cánh sen, lá, chuồn chuồn, dưới 1 MB', () => {
+  expect(statSync(file('lotus')).size).toBeLessThan(1_000_000)
+  const names = json('lotus').nodes.map(n => n.name)
+  for (const n of ['ech', 'ech_mat', 'la_ech', 'sen', 'canhsen', 'canh_h', 'canh_v', 'nhuy', 'thuyen', 'chuon1', 'chuon2', 'canh1l', 'canh2r', 'medal', 'cannon_l', 'cannon_r']) expect(names).toContain(n)
+})

@@ -1,0 +1,55 @@
+/* Trò 3: phép cộng trên cảnh, và sân khấu chọn thỏ. --k (nền), --d (đậm) là màu của từng thỏ. */
+.mine { line-height: 1.2 }
+.mine b { display: inline-block; padding: 1px 10px 2px; border-radius: 12px; background: var(--k); color: #fff }
+.sum { position: absolute; z-index: 2; left: 50%; bottom: 12px; translate: -50% 0; padding: 2px 18px 4px; border-radius: 20px; background: #fff; font-weight: 800; font-size: clamp(1.25rem, 2.4vw, 2rem); line-height: 1.4; white-space: nowrap; box-shadow: 0 5px 0 #0d5a7a22; pointer-events: none }
+.sum[style] { bottom: auto }
+.sum b { color: var(--red) }
+.sum[data-ok] b { color: #1c8e49 }
+.sum[data-hep] span { display: none }
+/* chừa phía trên cho lời Tí Nghé */
+.stage { position: absolute; inset: 21% 10px 10px; pointer-events: none }
+.no { color: #c4203a; animation: no .4s }
+
+.ask { position: absolute; z-index: 2; left: 50%; top: 12px; translate: -50%; display: grid; justify-items: center; width: max-content; max-width: calc(100% - 20px); text-align: center; line-height: 1.15; font-weight: 700; pointer-events: none }
+.ask[data-hide] { visibility: hidden }
+.ask strong { padding: 5px 22px 7px; border-radius: 30px; background: #fff; font-size: clamp(1.35rem, 2.9vw, 2.1rem); font-weight: 800; line-height: 1.1; box-shadow: 0 5px 0 #2d336833 }
+.ask span { margin-top: 3px; padding: 3px 16px 4px; border-radius: 0 0 18px 18px; background: var(--gold) }
+.names { position: absolute; z-index: 2; left: 50%; bottom: 20px; translate: -50%; display: grid; grid-template-columns: 1fr 1fr; max-width: calc(100% - 16px); outline: 0; pointer-events: none }
+.names button { justify-self: center; pointer-events: auto; display: grid; align-content: center; min-width: min(220px, 40vw); min-height: 64px; padding: 6px 20px 9px; border: 4px solid #fff; border-radius: 40px; background: linear-gradient(#fff4, #fff0 55%) var(--k); color: #fff; box-shadow: 0 6px 0 var(--d), 0 12px 24px #0003; font-size: 1.05rem; font-weight: 700; line-height: 1.12; white-space: nowrap; cursor: pointer; transition: transform .16s }
+.names button:hover, .names button:focus-visible { transform: translateY(-3px) scale(1.05) }
+.names button:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--d) }
+.names strong { font-size: 1.6rem; font-weight: 800; line-height: 1.05 }
+.name { position: absolute; z-index: 3; left: 0; right: 0; bottom: 5%; text-align: center; font-weight: 800; line-height: .98; font-size: clamp(2.6rem, 9vw, 5.4rem); color: #fff; paint-order: stroke; -webkit-text-stroke: 12px var(--d); text-shadow: 0 7px 0 #2d336855; pointer-events: none; animation: name 2.4s both }
+/* vệt sáng quét ngang lúc vào đường đua, phủ cả màn hình */
+.wipe { position: fixed; z-index: 9; inset: -5% -60%; pointer-events: none; background: linear-gradient(105deg, #0000 12%, #ffd23a 12% 17%, #fff 17% 20%, var(--k) 20% 80%, #fff 80% 83%, #ffd23a 83% 88%, #0000 88%); animation: wipe .72s linear both }
+@keyframes wipe { 0% { opacity: 1; transform: translateX(-100%) } 99% { opacity: 1; transform: translateX(100%) } 100% { opacity: 0; transform: translateX(100%) } }
+@keyframes name { 0% { opacity: 0; transform: scale(.3) } 14% { opacity: 1; transform: scale(1.12) } 22% { transform: none } }
+@keyframes no { 25% { transform: translateX(-7px) } 75% { transform: translateX(7px) } }
+
+.flatRace { grid-area: 1 / 1; display: grid; justify-items: center; gap: 4%; width: 92% }
+.flatRace > svg { width: 100%; max-height: 60% }
+.flatBunny { transition: transform .6s cubic-bezier(.5, 0, .3, 1.2) }
+.flatDice { display: flex; gap: 14px; padding: 8px 18px; border: 0; border-radius: 22px; background: #7fc46b; cursor: pointer }
+.flatDice svg { width: clamp(44px, 9vw, 76px); animation: roll 1.1s }
+.flatDuel { grid-area: 1 / 1; display: grid; grid-template-columns: 1fr 1fr; width: 100%; height: 100% }
+.flatDuel button { display: grid; place-items: center; border: 0; cursor: pointer }
+.flatDuel svg { width: 60%; max-width: 200px; max-height: 60%; transition: scale .2s }
+.flatDuel [data-hot] svg { scale: 1.15 }
+@keyframes roll { 0% { transform: none } 40% { transform: translateY(-50px) rotate(300deg) } 80% { transform: rotate(700deg) } 100% { transform: rotate(720deg) } }
+
+@media (min-aspect-ratio: 1/1) {
+  .name { bottom: 42%; font-size: clamp(2rem, 6vw, 5.4rem) }
+  .name[data-side='0'] { left: 46%; right: 20% }
+  .name[data-side='1'] { left: 20%; right: 46% }
+}
+@media (max-width: 420px) { .names button { min-height: 60px; padding: 5px 10px 8px; font-size: .95rem } .names strong { font-size: 1.35rem } }
+@media (max-width: 350px) { .ask strong { padding: 4px 14px 6px; font-size: 1.15rem } .ask span { font-size: .92rem } .names button { padding: 5px 8px 8px; font-size: .86rem } }
+@media (max-height: 599px) and (min-aspect-ratio: 1/1) {
+  .ask { top: 6px; grid-auto-flow: column; align-items: center; gap: 12px; font-size: .95rem }
+  .ask strong { padding: 2px 16px 3px; font-size: 1.25rem }
+  .ask span { margin: 0; border-radius: 16px }
+  .names { bottom: 14px }
+  .names button { min-height: 50px; padding: 2px 16px 5px; font-size: .92rem }
+  .names strong { font-size: 1.25rem }
+}
+@media (prefers-reduced-motion: reduce) { .wipe { display: none } .name, .no, .flatDice svg { animation: none } .names button, .flatBunny { transition: none } }

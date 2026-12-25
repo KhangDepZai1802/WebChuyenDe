@@ -1,6 +1,7 @@
 // Cảnh 3D của trang chủ. Màn 1: chữ bong bóng trên hòn đảo hội chợ giữa trời. Màn 2: lớp học ngoài trời có bảng phấn.
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
+import { ownCopy } from './copy'
 import { disposeAll } from './dispose'
 import { ANIM, createStalls, tint } from './fairStalls'
 import { createLetters, hop, spring, wave, type Letter } from './letters'
@@ -103,7 +104,7 @@ export async function createLanding(host: HTMLElement, opts: Opts): Promise<Land
   const camera = new THREE.PerspectiveCamera(FOV, 1, .5, 120)
 
   // ---------- kho model ----------
-  const homeScene = home.scene.clone(true), fairScene = fair.scene.clone(true), store = new Map<string, THREE.Object3D>()
+  const homeScene = ownCopy(home.scene), fairScene = ownCopy(fair.scene), store = new Map<string, THREE.Object3D>()
   const mats = new Map<string, THREE.Material>()
   const paint = (o: THREE.Object3D) => o.traverse(x => {
     const m = x as THREE.Mesh
