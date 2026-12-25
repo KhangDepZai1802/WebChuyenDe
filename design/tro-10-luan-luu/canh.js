@@ -1,5 +1,4 @@
 /* ================= trò 10: chọn hướng sút, thủ môn gấu trúc bay ngẫu nhiên một trong ba phía ================= */
-const KHO = new URLSearchParams(location.search).get('ban') === '2'; // bản 2 để so sánh: gấu trúc đoán trúng hướng một nửa số lần
 const W = 2.45, H = 2.15, GZ = -1.6, S = 1.05, BONG = new V3(0, .27, 2.6), TEN = ['Trái', 'Giữa', 'Phải'];
 const mui = a => `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 6l13 14h-7.5v13h-11V20H7z" fill="currentColor" transform="rotate(${a} 20 20)"/></svg>`;
 const bongSvg = (c, x) => `<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#fff"/>${x ? `<circle cx="20" cy="20" r="14.5" fill="#fff" stroke="${c}" stroke-width="2.4"/><path d="M20 12.5l7 5.1-2.7 8.2h-8.6L13 17.6z" fill="${c}"/><path d="M20 12.500V6M27 17.600l6-2M24.300 25.800l3.700 5M15.700 25.800l-3.700 5M13 17.600l-6-2" stroke="${c}" stroke-width="2.2"/>` : `<path d="M11 32V19a3 3 0 0 1 5.300-1.900V11a2.700 2.700 0 0 1 5.400 0v-.6a2.700 2.700 0 0 1 5.400 0V13a2.600 2.600 0 0 1 5 .8V24a9 9 0 0 1-9 9H14" fill="${c}"/>`}</svg>`;
@@ -19,10 +18,10 @@ function luoiTick() {
 }
 /* ba vòng ngắm trong khung thành, chạm vào để sút */
 const dich = [-1.62, 0, 1.62].map((x, i) => {
-  const t = plate('', 256, 256, c => { c.lineCap = 'round'; c.fillStyle = 'rgba(255,238,150,.45)'; c.beginPath(); c.arc(128, 128, 112, 0, 7); c.fill(); c.lineWidth = 34; c.strokeStyle = 'rgba(34,51,107,.55)'; c.setLineDash([38, 30]); c.beginPath(); c.arc(128, 128, 106, 0, 7); c.stroke(); c.lineWidth = 20; c.strokeStyle = '#fff'; c.beginPath(); c.arc(128, 128, 106, 0, 7); c.stroke() }), tx = t.isTexture ? t : t.map ?? t.material?.map;
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(1.24, 1.24), new THREE.MeshBasicMaterial({ map: tx, transparent: true, depthWrite: false, toneMapped: false })); m.position.set(x, 1.08, i === 1 ? -.95 : -1.5); m.renderOrder = 9; scene.add(m); return m;
+  const t = plate('', 256, 256, c => { c.lineCap = 'round'; c.fillStyle = 'rgba(255,238,150,.22)'; c.beginPath(); c.arc(128, 128, 112, 0, 7); c.fill(); c.lineWidth = 34; c.strokeStyle = 'rgba(34,51,107,.55)'; c.setLineDash([38, 30]); c.beginPath(); c.arc(128, 128, 106, 0, 7); c.stroke(); c.lineWidth = 20; c.strokeStyle = '#fff'; c.beginPath(); c.arc(128, 128, 106, 0, 7); c.stroke() }), tx = t.isTexture ? t : t.map ?? t.material?.map;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(1.24, 1.24), new THREE.MeshBasicMaterial({ map: tx, transparent: true, depthWrite: false, toneMapped: false })); m.position.set(x, i === 1 ? .62 : 1.08, i === 1 ? -.80 : -1.5); m.renderOrder = 9; scene.add(m); return m;
 }); let tro = -1;
-const gau = G.gau, mat = G.gau_mat, bong = G.bong, matGoc = mat.position.clone();
+const gau = G.gau, mat = G.gau_mat, bong = G.bong, matGoc = mat.position.clone(), gd = G.gau_dau, tayG = [G.gau_tay_l, G.gau_tay_r], taiG = [G.gau_tai_l, G.gau_tai_r]; let nhay = 2;
 /* thủ môn: bay về phía d (-1, 0, 1); buon: cúi xuống khi thua */
 const tm = { d: 0, t0: -9, che: false, ve: -9 };
 function gauTick() {
@@ -34,6 +33,11 @@ function gauTick() {
     if (!tm.che && !tm.d) sy -= clamp((t - .8) / .3) * .10; if (tm.che && !tm.d && t > .8) y += Math.abs(Math.sin((t - .8) * 7)) * .22 * w * clamp((2.6 - t) / .5);
     const v = clamp((now - tm.ve) / .45); if (tm.ve > tm.t0 && v > 0) { const e = ease(v); x *= 1 - e; r *= 1 - e; y = y * (1 - e) + Math.sin(e * Math.PI) * .25; if (v >= 1) tm.t0 = -99 }
   }
+  /* tay, đầu, tai cử động riêng: chờ thì vẫy găng, bay thì vươn dài, thua thì cúi đầu */
+  const cho = t < 0 || t > 90, vuon = cho ? 0 : out3(clamp(t / .3)) * (1 - clamp((t - .9) / .5)), thua = cho || tm.che ? 0 : clamp((t - .9) / .4) * (1 - clamp((now - tm.ve) / .4) * (tm.ve > tm.t0)), vui = !cho && tm.che && t > .9 ? 1 : 0;
+  tayG.forEach((o, i) => { const k = i ? 1 : -1; o.rotation.z = k * ((Math.sin(now * 4.2 + i * 1.2) * .16 + (vui ? Math.sin(now * 13) * .20 : 0)) * w + vuon * .42 - thua * 1.15); o.rotation.x = Math.sin(now * 2.1 + i) * .08 * w });
+  gd.rotation.set(thua * .34 + Math.sin(now * 4.2) * .02 * w, 0, Math.sin(now * 2.1 + .5) * .07 * w - r * .28); taiG.forEach((o, i) => { o.rotation.z = (i ? -1 : 1) * Math.max(0, Math.sin(now * 2.7 + i * .5) - .75) * 1.1 * w });
+  if (now > nhay) nhay = now + 1.8 + Math.random() * 2.6; mat.scale.y = nhay - now < .13 && !calm ? .1 : 1;
   gau.position.set(x, y, GZ + .30); gau.rotation.z = r; gau.scale.set(2 - sy, sy, 2 - sy).multiplyScalar(.97); mat.position.x = matGoc.x + Math.max(-.018, Math.min(.018, (bong.position.x - x) * .02));
 }
 /* bóng: bay tới đích, rồi rơi trong lưới hoặc nảy ra */
@@ -60,7 +64,7 @@ const RAY = new THREE.Raycaster(), pt = new THREE.Vector2(), mpGon = new THREE.P
 function huongTai(e) { const r = canvas.getBoundingClientRect(); pt.set((e.clientX - r.x) / r.width * 2 - 1, 1 - (e.clientY - r.y) / r.height * 2); RAY.setFromCamera(pt, camera); if (!RAY.ray.intersectPlane(mpGon, diem) || Math.abs(diem.x) > W + .3 || diem.y < -.1 || diem.y > H + .4) return -1; return diem.x < -.8 ? 0 : diem.x > .8 ? 2 : 1 }
 function tick(dt) {
   camTick(dt); denTick(dt); khanTick(); gauTick(); bongTick(dt); luoiTick(); heroTick(); const w = calm ? 0 : 1, on = phase === 'ready';
-  dich.forEach((m, i) => { m.visible = on; const h = tro === i; m.scale.setScalar(1 + (h ? .10 : 0) + Math.sin(now * 3.4 - i * .7) * .04 * w); m.rotation.z = now * .35 * w; m.material.opacity = h ? 1 : .82; m.material.color.set(h ? 0xffe14a : 0xffffff) });
+  dich.forEach((m, i) => { m.visible = on; const h = tro === i; m.scale.setScalar((i === 1 ? .84 : 1) + (h ? .10 : 0) + Math.sin(now * 3.4 - i * .7) * .04 * w); m.rotation.z = now * .35 * w; m.material.opacity = h ? 1 : .82; m.material.color.set(h ? 0xffe14a : 0xffffff) });
   for (let i = 1; i <= 2; i++) { const o = G['co' + i]; o.scale.x = i === 1 ? -1 : 1; o.visible = document.body.dataset.view === 'play' || i === 2; o.rotation.y = Math.sin(now * 1.9 + i) * .30 * w }
   if (sumOn) { low.set(.25, .02, 2.9); spotOf(low, $('sum')) }
 }
@@ -90,7 +94,7 @@ function daBong(h, g, xong) {
     sparkle(BONG.clone().setY(.2), 6, '#d9f5a8', 1.2); at(.52, () => { ringOut(low.copy(b.to).setZ(b.to.z + .1), vao ? 1.1 : .7, vao ? 0xffe14a : 0xff8a5c); sparkle(b.to.clone(), vao ? 20 : 12, vao ? '#ffc62e' : '#ff8a5c', 2.2); xong(vao) }) });
 }
 function sut(h) {
-  if (phase !== 'ready') return; hush(); tro = -1; let g = Math.floor(Math.random() * 3); if (KHO) g = Math.random() < .5 ? h : (h + 1 + Math.floor(Math.random() * 2)) % 3; if (force && Math.random() < .8) g = (h + 1 + Math.floor(Math.random() * 2)) % 3;
+  if (phase !== 'ready') return; hush(); tro = -1; let g = Math.floor(Math.random() * 3); if (force && Math.random() < .8) g = (h + 1 + Math.floor(Math.random() * 2)) % 3;
   phase = 'roll'; draw(); daBong(h, g, trung);
 }
 function trung(vao) {
