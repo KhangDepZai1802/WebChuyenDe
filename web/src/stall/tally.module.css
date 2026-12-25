@@ -24,6 +24,11 @@
 /* vạch thẳng hàng từ lề trái, nhìn là biết hàng nào nhiều hơn */
 .marks { display: block; height: 38px; max-width: 100%; margin-left: 4px }
 .marks line { stroke: var(--d); stroke-width: 5; stroke-linecap: round; stroke-dasharray: 1 }
+/* nước dâng tới đâu, vạch tới đó */
+.marks rect { fill: var(--k); opacity: .26 }
+.chip :is(svg, img) { flex: none; display: block; width: 1.7em; height: 1.7em }
+.chip img { width: calc(var(--chip) - 6px); height: calc(var(--chip) - 6px); margin-left: -6px; border: 2px solid #fff; border-radius: 50%; background: #fff }
+.board tr[data-mine] td { background: #fff3c4b3 }
 .marks line:last-child { animation: draw .3s }
 /* ô chờ điền số */
 .blank { display: inline-grid; place-items: center; width: 38px; height: 38px; border: 2.5px dashed #d9c48f; border-radius: 12px; background: #fff; color: #cdb678; font-weight: 800; font-size: 1.15rem; line-height: 1 }
@@ -82,6 +87,68 @@
 }
 /* màn 320: bỏ quả banh nhỏ trong nhãn */
 @media (max-width: 340px) { .chip i { display: none } .chip span { justify-content: center; padding: 0 9px 3px } }
+/* ---------- bảng 6 hàng ---------- */
+.board[data-rows='6'] { --row: 43px; --chip: 36px }
+.board[data-rows='6'] .chip { font-size: 1.05rem }
+.board[data-rows='6'] .marks { height: 32px }
+.board[data-rows='6'] .step button { width: 40px; height: 40px }
+.board[data-rows='6'] .blank { width: 32px; height: 32px }
+.board[data-rows='6'][data-mode='done'] output { height: 34px; font-size: 1.4rem }
+@media (min-aspect-ratio: 1/1) and (min-height: 600px) {
+  .board[data-rows='6'] { --row: 56px; --chip: 44px }
+  .board[data-rows='6'] .chip { font-size: 1.2rem }
+  .board[data-rows='6'] .marks { height: 38px }
+  .board[data-rows='6'] .blank { width: 38px; height: 38px }
+}
+@media (min-aspect-ratio: 1/1) and (min-height: 600px) and (max-height: 760px) {
+  .board[data-rows='6'] { --row: 49px; --chip: 39px }
+}
+@media (min-aspect-ratio: 1/1) and (min-height: 600px) and (max-height: 660px) {
+  .board[data-rows='6'] { --row: 43px; --chip: 35px }
+  .board[data-rows='6'] .step button { width: 38px; height: 38px }
+}
+@media (max-aspect-ratio: 1/1) and (min-width: 600px) and (min-height: 900px) { .board[data-rows='6'] { --row: 56px; --chip: 46px } }
+@media (max-aspect-ratio: 1/1) and (max-height: 700px) {
+  .board[data-rows='6'] { --row: 37px; --chip: 32px }
+  .board[data-rows='6'] thead { display: none }
+  .board[data-rows='6'] .step button { width: 35px; height: 35px }
+  .board[data-rows='6'] .marks { height: 28px }
+  .board[data-rows='6'] .blank { width: 27px; height: 27px }
+  .board[data-rows='6'][data-mode='done'] output { height: 30px }
+}
+@media (max-aspect-ratio: 1/1) and (max-height: 600px) {
+  .board[data-rows='6']:is([data-mode='fill'], [data-mode='done']) { --row: 34px; --chip: 30px }
+  .board[data-rows='6'] .step button { width: 33px; height: 33px }
+  .board[data-rows='6'][data-mode='done'] output { height: 28px }
+}
+/* máy thấp: hai cột, mỗi cột ba hàng. Màn ngang thì lúc nào cũng vậy, màn dọc thì chỉ lúc tung (lúc điền số cần bề ngang) */
+@media (min-aspect-ratio: 1/1) and (max-height: 599px) {
+  .board[data-rows='6'] { --row: 52px; --chip: 40px; --num: 44px; display: block }
+  .board[data-rows='6'] thead { display: none }
+  .board[data-rows='6'] tbody { display: grid; grid-template: repeat(3, 1fr) / 1fr 1fr; grid-auto-flow: column }
+  .board[data-rows='6'] tr { display: grid; grid-template-columns: auto minmax(0, 1fr) var(--num); align-items: center }
+  .board[data-rows='6'] tr:nth-child(4) td { border-top: 0 }
+  .board[data-rows='6'] tr:nth-child(n + 4) { border-left: 2px solid #f1d79b }
+  .board[data-rows='6'] td { display: grid; align-items: center; justify-items: center; width: auto; padding: 0 3px }
+  .board[data-rows='6'] td:first-child { width: auto; padding: 0 5px }
+  .board[data-rows='6'] td:nth-child(2) { justify-items: start }
+  .board[data-rows='6'][data-mode='fill'] { --num: 102px }
+  .board[data-rows='6'][data-mode='done'] { --num: 56px }
+  .board[data-rows='6'] .step { gap: 0 }
+  .board[data-rows='6'] .step button { width: 36px; height: 36px }
+  .board[data-rows='6'] .step output { min-width: 1em; font-size: 1.3rem }
+  .board[data-rows='6'] .marks { height: 30px; margin: 0 }
+}
+@media (min-aspect-ratio: 1/1) and (max-height: 380px) { .board[data-rows='6'] { --row: 48px; --chip: 38px } }
+@media (max-aspect-ratio: 1/1) and (max-height: 700px) {
+  .board[data-rows='6']:is([data-mode='wait'], [data-mode='mark']) { --row: 42px; --chip: 36px; display: block }
+  .board[data-rows='6']:is([data-mode='wait'], [data-mode='mark']) tbody { display: grid; grid-template: repeat(3, 1fr) / 1fr 1fr; grid-auto-flow: column }
+  .board[data-rows='6']:is([data-mode='wait'], [data-mode='mark']) tr { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center }
+  .board[data-rows='6']:is([data-mode='wait'], [data-mode='mark']) td { display: grid; align-items: center; justify-items: start; width: auto; padding: 0 4px }
+  .board[data-rows='6']:is([data-mode='wait'], [data-mode='mark']) td:last-child { display: none }
+  .board[data-rows='6']:is([data-mode='wait'], [data-mode='mark']) tr:nth-child(4) td { border-top: 0 }
+  .board[data-rows='6']:is([data-mode='wait'], [data-mode='mark']) tr:nth-child(n + 4) { border-left: 2px solid #f1d79b }
+}
 @keyframes beat { 50% { transform: scale(1.05) } }
 @keyframes no { 25% { transform: translateX(-7px) } 75% { transform: translateX(7px) } }
 @keyframes no2 { 25% { transform: translateX(-7px) } 75% { transform: translateX(7px) } }

@@ -46,18 +46,18 @@
 <dialog id="hop"><h3>Ý kiến của bạn</h3><p id="bao">Chép đoạn này rồi dán vào khung chat.</p><textarea id="van" readonly aria-label="Ý kiến đã gom"></textarea><button id="dong">Đóng</button></dialog>
 <script>
 const TRO = [
-  [5, 'tro-05-vua-muon-loai', 'Vua Muôn Loài', 'Vừa sửa', 'Khay xí ngầu dời ra hẳn phía trước đường đua, thấy đủ số từ 1 tới 6. Tung xong, xí ngầu quay mặt chấm về phía em ngay trên khay.', ''],
-  [7, 'tro-07-oan-tu-ti', 'Oẳn Tù Tì Cùng Chú Tễu', 'Vừa sửa', 'Chú Tễu làm lại từ đầu: mắt to, má hồng, cười tươi, ba búi tóc buộc nơ, áo đỏ viền vàng. Màu sắc nét, không còn lem.', ''],
-  [9, 'tro-09-cung-thu', 'Cung Thủ Hồng Tâm', 'Vừa sửa', 'Bia luôn đứng cách 15 m, kéo tới khi kim đỏ chỉ số 15. Gió nhẹ hơn, mạnh nhất 2 vòng. Tổng điểm đủ 20, 40, 80 thì được huy chương.', 'Bạn có muốn giữ gió không?'],
-  [11, 'tro-11-nem-vong', 'Hội Ném Vòng', 'Vừa sửa', 'Có vòng đỏ chỉ chỗ sẽ rơi: kéo cho vòng đỏ nằm dưới chai hay cúp rồi thả tay. Vòng lọt vào chai và cúp dễ hơn, cúp chạy chậm lại.', 'Chai và cúp giờ đã vừa tay chưa?'],
   [3, 'tro-03-dua-tho', 'Nhà Vô Địch Cuộc Đua Thỏ', 'Đã duyệt', 'Bạn đã duyệt bản này.', ''],
   [4, 'tro-04-xi-ngau', 'Xí Ngầu Bí Ẩn', 'Đã duyệt', 'Bạn đã duyệt bản này.', ''],
+  [5, 'tro-05-vua-muon-loai', 'Vua Muôn Loài', 'Đã duyệt', 'Bạn đã duyệt bản này.', ''],
   [6, 'tro-06-sap-ngua', 'Sấp Ngửa Sân Đình', 'Đã duyệt', 'Bạn đã duyệt bản này, giữ mốc 2, 4, 8.', ''],
+  [7, 'tro-07-oan-tu-ti', 'Oẳn Tù Tì Cùng Chú Tễu', 'Đã duyệt', 'Bạn đã duyệt bản này.', ''],
   [8, 'tro-08-dia-sen', 'Đĩa Sen Bí Ẩn', 'Đã duyệt', 'Bạn đã duyệt bản đỏ hay trắng nhiều hơn.', '', null, '?ban=2'],
+  [9, 'tro-09-cung-thu', 'Cung Thủ Hồng Tâm', 'Đã duyệt', 'Bạn đã duyệt bản này.', ''],
   [10, 'tro-10-luan-luu', 'Loạt Sút Luân Lưu', 'Đã duyệt', 'Bạn đã duyệt bản này, mốc 3, 5, 7 bàn.', ''],
+  [11, 'tro-11-nem-vong', 'Hội Ném Vòng', 'Đã duyệt', 'Bạn đã duyệt bản này.', ''],
 ];
 const CO = { lap: [1366, 700], doc: [390, 844], ngang: [844, 390] }, $ = i => document.getElementById(i), KEY = 'duyet-tro-3';
-let y = {}; try { y = JSON.parse(localStorage.getItem(KEY)) ?? {} } catch {} for (const n of [3, 4, 6, 8, 10]) y[n] ??= { v: 'ok', g: '' }; let dang = TRO[0], co = innerWidth <= 820 ? 'doc' : 'lap', f;
+let y = {}; try { y = JSON.parse(localStorage.getItem(KEY)) ?? {} } catch {} for (const n of [3, 4, 5, 6, 7, 8, 9, 10, 11]) y[n] ??= { v: 'ok', g: '' }; let dang = TRO[0], co = innerWidth <= 820 ? 'doc' : 'lap', f;
 const luu = () => { try { localStorage.setItem(KEY, JSON.stringify(y)) } catch {} }, cua = n => y[n] ??= { v: '', g: '' };
 function danhSach() {
   let k = ''; $('ds').innerHTML = TRO.map(t => { const c = cua(t[0]), h = t[3] !== k ? `<h2>${k = t[3]}</h2>` : ''; return `${h}<button class="muc" data-n="${t[0]}" data-y="${c.v}" aria-current="${t === dang}"><img src="bia-${t[0]}.webp" alt=""><span><b>${t[0]}. ${t[2]}</b><i>${c.v === 'ok' ? 'Duyệt' : c.v === 'sua' ? 'Cần sửa' : 'Chưa xem'}</i></span></button>` }).join('');

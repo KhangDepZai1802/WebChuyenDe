@@ -16,32 +16,45 @@ type Props<T> = {
   game: GameProps
   rules: AutoRules<T>
   sides: readonly [Side, Side]
+  /** Các nút em chọn khi khác với hai hàng của bảng. */
+  picks?: readonly Side[]
   words: {
     /** Tên cột đầu của bảng. */
     head: string
     first: string
     /** Lời dặn trong lúc chờ kết quả. */
     going(guess: number): string
-    result(got: T): ReactNode
+    result(got: T, guess: number): ReactNode
     quiz: string
     /** Đơn vị ở dòng cộng cuối trò. */
     unit: string
+    /** Chữ cho trò mà "đúng" nghĩa là thắng. */
+    win?: Partial<Win>
   }
   /** Ra một kết quả; `guess` có mặt khi là lượt thử, kết quả phải đúng ý em. */
   deal(guess?: number): T
   toResult(s: AutoState<T>): GameResult
   stage(onView: (v: GuessView<T> | null) => void): ReactNode
 }
-const SHOW = { medal: 2700, ok: 1700, miss: 1500 }, READ_SUM = 4000
+const SHOW = { medal: 2700, ok: 1700, miss: 1500, again: 1400 }, READ_SUM = 4000
+const WIN = {
+  /** Đứng trước số lần, và dưới mỗi huy chương. */
+  count: 'Đoán đúng', goal: 'đúng', praise: 'Đoán đúng rồi!',
+  ok: 'đoán đúng', no: 'chưa đúng',
+  /** Tên hai bên trong câu đọc bảng. */
+  names: null as readonly [string, string] | null,
+  more: 'ra nhiều hơn', same: 'cùng ra',
+}
+type Win = typeof WIN
 
 export const Icon = ({ svg }: { svg: string }) => <span className={css.icon} aria-hidden="true" dangerouslySetInnerHTML={{ __html: svg }} />
 const paint = (s: TallyRow) => ({ '--k': s.color, '--d': s.deep, '--t': s.ink ?? '#fff' }) as CSSProperties
 
 /** Màn chơi chung của khu 2: em đoán, máy ra kết quả và tự ghi bảng, đủ 10 lượt thì đọc bảng. */
-export function GuessGame<T>({ game: { script, tutorial, map, coach, onFinish }, rules, sides, words, deal, toResult, stage }: Props<T>) {
+export function GuessGame<T>({ game: { script, tutorial, map, coach, onFinish }, rules, sides, picks = sides, words, deal, toResult, stage }: Props<T>) {
   const [s, send] = useReducer(rules.step, rules.start), [view, setView] = useState<GuessView<T> | null>(null)
   const [cry, setCry] = useState<{ n: number; text: string } | null>(null), [told, setTold] = useState<string | null>(null)
-  const rolling = s.phase === 'roll', showing = s.phase === 'show', ready = s.phase === 'ready', over = s.phase === 'done', guided = !!script || !!coach
+  const rolling = s.phase === 'roll', showing = s.phase === 'show', ready = s.phase === 'ready', over = s.phase === 'done', again = s.phase === 'again', win = { ...WIN, ...words.win }, guided = !!script || !!coach
 
   function go(side: number) {
     if (!ready || !view) return
@@ -68,6 +81,15 @@ export function GuessGame<T>({ game: { script, tutorial, map, coach, onFinish },
   useEffect(() => { if (rolling && view) onRoll(view) }, [rolling, view])
 
   const last = s.hist.at(-1)
+  const onAgain = useEffectEvent(() => {
+    view?.rest()
+    send({ type: 'next' })
+  })
+  useEffect(() => {
+    if (!again) return
+    const t = setTimeout(() => onAgain(), SHOW.again)
+    return () => clearTimeout(t)
+  }, [again])
   const onShow = useEffectEvent(() => {
     view?.react({ ...last!, medal: s.won })
     tutorial.emit('hien')
@@ -98,14 +120,14 @@ export function GuessGame<T>({ game: { script, tutorial, map, coach, onFinish },
     return () => clearTimeout(t)
   }, [over])
 
-  const [a, b] = s.tally, low = (i: number) => sides[i].name.toLowerCase()
+  const [a, b] = s.tally, low = (i: number) => sides[i].name.toLowerCase(), names = win.names ?? [sides[0].name, sides[1].name], lowName = (i: number) => (win.names ? names[i][0].toLowerCase() + names[i].slice(1) : low(i))
   function speech(): string | null {
     if (ready) return s.turn || guided ? null : words.first
-    if (s.phase === 'quiz') return s.wrong ? 'Em nhìn cột Số lần trong bảng nhé!' : guided ? null : s.medals ? `Em đoán đúng ${s.right} lần, được ${s.medals} huy chương!` : `Em đoán đúng ${s.right} lần. Mình đọc bảng nhé!`
-    if (over) return a === b ? `Đúng rồi! ${sides[0].name} và ${low(1)} cùng ra ${a} lần.` : `Đúng rồi! ${sides[a > b ? 0 : 1].name} ra nhiều hơn ${Math.abs(a - b)} lần.`
+    if (s.phase === 'quiz') return s.wrong ? 'Em nhìn cột Số lần trong bảng nhé!' : guided ? null : `Em ${win.ok.replace(/^em /, '')} ${s.right} lần${s.medals ? `, được ${s.medals} huy chương!` : '. Mình đọc bảng nhé!'}`
+    if (over) return a === b ? `Đúng rồi! ${names[0]} và ${lowName(1)} ${win.same} ${a} lần.` : `Đúng rồi! ${names[a > b ? 0 : 1]} ${win.more} ${Math.abs(a - b)} lần.`
     return null
   }
-  const said = speech(), result = showing && s.got !== null ? words.result(s.got) : null, praise = showing && last!.ok ? (s.won ? 'Thêm 1 huy chương!' : 'Đoán đúng rồi!') : null
+  const said = speech(), result = (showing || again) && s.got !== null ? words.result(s.got, s.guess) : null, praise = showing && last!.ok ? (s.won ? 'Thêm 1 huy chương!' : win.praise) : null
   return (
     <PlayFrame map={map} coach={coach} coachTop wide={s.phase === 'quiz'} busy
       view={<>
@@ -117,14 +139,14 @@ export function GuessGame<T>({ game: { script, tutorial, map, coach, onFinish },
       </>}
       info={
         <div className={css.info}>
-          <div><strong>{s.turn >= TURNS && !showing ? 'Xong 10 lượt' : `Lượt ${showing ? s.turn : s.turn + 1} / ${TURNS}`}</strong><p>Đoán đúng <b>{s.right}</b></p></div>
-          <div className={css.medals} role="img" aria-label={`${s.medals} trên 3 huy chương`}>{rules.goals.map((g, i) => <figure key={g} data-off={i >= s.medals || undefined}><span key={String(s.won && showing)} data-pop={showing && s.won && i === s.medals - 1 ? true : undefined}><Medal on={i < s.medals} size={30} /></span><figcaption>đúng {g}</figcaption></figure>)}</div>
+          <div><strong>{s.turn >= TURNS && !showing ? 'Xong 10 lượt' : `Lượt ${showing ? s.turn : s.turn + 1} / ${TURNS}`}</strong><p>{win.count} <b>{s.right}</b>{s.draws > 0 && <small> hòa {s.draws}</small>}</p></div>
+          <div className={css.medals} role="img" aria-label={`${s.medals} trên 3 huy chương`}>{rules.goals.map((g, i) => <figure key={g} data-off={i >= s.medals || undefined}><span key={String(s.won && showing)} data-pop={showing && s.won && i === s.medals - 1 ? true : undefined}><Medal on={i < s.medals} size={30} /></span><figcaption>{win.goal} {g}</figcaption></figure>)}</div>
         </div>
       }
       board={<div data-tut="bang">
         <ol className={css.lamps} aria-label="Mười lượt">{Array.from({ length: TURNS }, (_, i) => {
           const h = s.hist[i]
-          return <li key={i} data-is={h ? (h.ok ? 'dung' : 'sai') : i === s.turn && (ready || rolling) ? 'nay' : undefined} aria-label={h ? `Lượt ${i + 1}: ra ${low(h.row)}, ${h.ok ? 'đoán đúng' : 'chưa đúng'}` : `Lượt ${i + 1}`}><Lamp />{h ? <Icon svg={sides[h.row].icon} /> : <span>{i + 1}</span>}</li>
+          return <li key={i} data-is={h ? (h.ok ? 'dung' : 'sai') : i === s.turn && (ready || rolling || again) ? 'nay' : undefined} aria-label={h ? `Lượt ${i + 1}: ${win.names ? '' : `ra ${low(h.row)}, `}${h.ok ? win.ok : win.no}` : `Lượt ${i + 1}`}><Lamp />{h ? <Icon svg={sides[h.row].icon} /> : <span>{i + 1}</span>}</li>
         })}</ol>
         <table className={css.board}>
           <thead><tr><th>{words.head}</th><th>Vạch đếm</th><th>Số lần</th></tr></thead>
@@ -134,10 +156,10 @@ export function GuessGame<T>({ game: { script, tutorial, map, coach, onFinish },
         </table>
       </div>}
       action={
-        ready ? <div className={css.picks} role="group" aria-label={words.first} data-tut="buoc-ke" tabIndex={-1}>{sides.map((r, i) => <button key={r.name} style={paint(r)} disabled={!view} onClick={() => go(i)} onPointerEnter={() => view?.hint(i)} onPointerLeave={() => view?.hint(null)} onFocus={() => view?.hint(i)} onBlur={() => view?.hint(null)}><Icon svg={r.icon} />{r.act ?? r.name}</button>)}</div>
-        : rolling ? <p data-dan>{words.going(s.guess)}</p>
-        : s.phase === 'quiz' ? <div className={css.quiz} data-tut="buoc-ke" tabIndex={-1}><strong>{words.quiz}</strong><div key={s.wrong}>{[...sides.map((r, i) => ({ r, i })), { r: { name: 'Bằng nhau', color: '#fff', deep: '#d7c08c', ink: '#5b3a1c' }, i: -1 }].map(({ r, i }) => <button key={i} style={paint(r)} data-no={s.missed === i || undefined} onClick={() => send({ type: 'answer', row: i })}>{r.name}</button>)}</div></div>
-        : over ? <p data-dan>{`${sides[0].name} ${a} + ${low(1)} ${b} = ${TURNS} ${words.unit}`}</p>
+        ready ? <div className={css.picks} role="group" aria-label={words.first} data-n={picks.length} data-tut="buoc-ke" tabIndex={-1}>{picks.map((r, i) => <button key={r.name} style={paint(r)} disabled={!view} onClick={() => go(i)} onPointerEnter={() => view?.hint(i)} onPointerLeave={() => view?.hint(null)} onFocus={() => view?.hint(i)} onBlur={() => view?.hint(null)}><Icon svg={r.icon} />{r.act ?? r.name}</button>)}</div>
+        : rolling || again ? <p data-dan>{words.going(s.guess)}</p>
+        : s.phase === 'quiz' ? <div className={css.quiz} data-tut="buoc-ke" tabIndex={-1}><strong>{words.quiz}</strong><div key={s.wrong}>{[...sides.map((r, i) => ({ r: { ...r, name: names[i] }, i })), { r: { name: 'Bằng nhau', color: '#fff', deep: '#d7c08c', ink: '#5b3a1c' }, i: -1 }].map(({ r, i }) => <button key={i} style={paint(r)} data-no={s.missed === i || undefined} onClick={() => send({ type: 'answer', row: i })}>{r.name}</button>)}</div></div>
+        : over ? <p data-dan>{`${names[0]} ${a} + ${lowName(1)} ${b} = ${TURNS} ${words.unit}`}</p>
         : null
       } />
   )

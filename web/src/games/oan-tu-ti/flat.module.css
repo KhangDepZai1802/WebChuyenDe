@@ -1,0 +1,10 @@
+.ao { grid-area: 1 / 1; display: grid; gap: 4%; justify-items: center; align-content: center; width: 100%; height: 88% }
+.dau { display: flex; align-items: center; justify-content: center; gap: 5%; width: 100% }
+.dau > span { width: 22%; max-width: 120px; animation: nhun .38s 3 }
+.dau > b { color: #a81f33; font-size: 1.6rem; font-weight: 800 }
+.la { display: flex; justify-content: center; gap: 4%; width: 100% }
+.la button { width: 20%; max-width: 100px; padding: 6px; border: 0; border-radius: 50%; background: #5cb85f; cursor: pointer; transition: scale .2s }
+.la [data-hot] { scale: 1.1 }
+.trong { display: grid; place-items: center; aspect-ratio: 1; border-radius: 50%; background: #fff8; color: #2d3368; font-size: 2rem; font-weight: 800 }
+@keyframes nhun { 50% { transform: translateY(-14px) } }
+@media (prefers-reduced-motion: reduce) { .dau > span { animation: none } .la button { transition: none } }

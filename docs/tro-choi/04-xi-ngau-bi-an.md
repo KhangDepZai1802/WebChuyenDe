@@ -1,6 +1,6 @@
 # Trò 4: Xí Ngầu Bí Ẩn
 
-**Trạng thái: ĐÃ DUYỆT 25/12/2026, chưa dựng vào web.** Bản chơi thử: `design/tro-04-xi-ngau/xem-tro-4.html`. Chỗ ghi **(bạn chốt)** là ý của bạn, **(đề xuất)** là mình nghĩ thêm.
+**Trạng thái: đã duyệt 25/12/2026, đang chạy trên web ở gian 4.** Mã: `web/src/games/xi-ngau`. Bản chơi thử: `design/tro-04-xi-ngau/xem-tro-4.html`. Chỗ ghi **(bạn chốt)** là ý của bạn, **(đề xuất)** là mình nghĩ thêm.
 
 ## Em học được gì
 Kiểm đếm 6 kết quả có thể ra của một xí ngầu. Mỗi mặt có cơ hội ra như nhau, nhưng tung 10 lần thì số lần ra vẫn khác nhau. **(đề xuất)**
@@ -44,8 +44,11 @@ Xí ngầu dấu hỏi bật lên từ bệ lò xo, vỏ tan ra thành số ch�
 
 Máy bật chế độ giảm chuyển động thì bỏ rung, xoay và phần lớn hạt. Âm thanh chưa có.
 
-## Tí Nghé hướng dẫn lần đầu (đề xuất, làm khi dựng vào web)
+## Tí Nghé hướng dẫn lần đầu (một lượt thử, không tính)
 1. "Mỗi ống giữ một con số. Em chọn một ống làm số bí ẩn nhé!"
-2. "Chạm vào xí ngầu để phóng nó lên!" (lượt thử, sắp sẵn cho trúng)
-3. "Xí ngầu ra mấy chấm? Em chạm số đó trong bảng, ống sẽ dâng 1 nấc."
-4. "Ra đúng số bí ẩn là có huy chương. Giờ chơi thật nha!"
+2. "Ống có sao vàng là số bí ẩn của em đó!"
+3. "Chạm vào xí ngầu để phóng nó lên!"
+4. "Xí ngầu đang giấu số. Mình chờ lớp vỏ tan ra nha!"
+5. "Xí ngầu ra mấy chấm? Em chạm số đó trong bảng, ống sẽ dâng 1 nấc."
+6. "Giọt màu bay vào ống rồi kìa!"
+7. "Ra đúng số bí ẩn là có huy chương. Giờ chơi thật nha!"

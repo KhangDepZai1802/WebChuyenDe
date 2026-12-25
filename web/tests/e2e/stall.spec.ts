@@ -2,8 +2,9 @@ import { expect, test, type Page } from '@playwright/test'
 import { admin, playTo } from '../helpers'
 import { newStudent, signInAs } from './util'
 
-/** Trò thử (`src/stall/dev`) đặt ở gian 10 vì trò thật ở đó làm gần cuối; `DONE` là số gian đã xong trước nó. */
+/** Gian chạy trò thử ngắn (`src/stall/dev`) thay cho trò thật; `DONE` là số gian đã xong trước nó. */
 const THU = 10, DONE = 9
+test.beforeEach(({ page }) => page.addInitScript(no => localStorage.setItem('hoi-cho.gian-thu', String(no)), THU))
 const button = (page: Page, name: string | RegExp) => page.getByRole('button', { name })
 const plays = async (id: string) => (await admin.from('plays').select('game, medals, stats').eq('student_id', id).order('game')).data!
 async function student(page: Page, done = 0) {
@@ -127,14 +128,6 @@ test('địa chỉ gian không hợp lệ', async ({ page }) => {
   await expect(page).toHaveURL('/#hoi-cho')
   for (const bad of ['12', 'abc', '0', '1.5']) expect((await page.goto(`/gian/${bad}`))!.status()).toBe(404)
   await expect(page.getByText('không có gian này')).toBeVisible()
-})
-
-test('gian chưa làm thì hẹn lần sau', async ({ page }) => {
-  await student(page, 10)
-  await page.goto('/gian/11')
-  await expect(page.getByText('Gian này đang dựng, hẹn em lần sau nhé')).toBeVisible()
-  await page.getByRole('link', { name: 'Về bản đồ' }).click()
-  await expect(page).toHaveURL('/#hoi-cho')
 })
 
 test('giáo viên chơi thử: bỏ qua được hướng dẫn, không lưu gì', async ({ page }) => {

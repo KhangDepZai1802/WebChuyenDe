@@ -1,6 +1,6 @@
 # Trò 10: Loạt Sút Luân Lưu
 
-**Trạng thái: ĐÃ DUYỆT 25/12/2026 (bản dễ, thủ môn gấu trúc mới), chưa dựng vào web.** Bản chơi thử: `design/tro-10-luan-luu/xem-tro-10.html`. Chỗ ghi **(bạn chốt)** là ý của bạn, **(đề xuất)** là mình nghĩ thêm.
+**Trạng thái: đã duyệt 25/12/2026, bản dễ, thủ môn gấu trúc mới, đang chạy trên web ở gian 10.** Mã: `web/src/games/luan-luu`. Bản chơi thử: `design/tro-10-luan-luu/xem-tro-10.html`. Chỗ ghi **(bạn chốt)** là ý của bạn, **(đề xuất)** là mình nghĩ thêm.
 
 ## Em học được gì
 Mỗi cú sút có hai kết quả: vào lưới hoặc bị chặn. Sau 10 cú, em so hai số trong bảng xem kết quả nào xảy ra nhiều hơn. **(đề xuất)**
@@ -42,7 +42,8 @@ Tí Nghé và gấu trúc thi sút: lúc bóng vào lưới, lúc bị chặn.
 ## Chế độ giảm chuyển động
 Khán giả và gấu trúc đứng yên khi chờ, vòng tròn không quay, lưới rung nhẹ.
 
-## Tí Nghé hướng dẫn lần đầu (đề xuất, làm khi dựng vào web)
-1. "Em chọn một vòng tròn để sút nhé!"
+## Tí Nghé hướng dẫn lần đầu (một lượt thử, không tính)
+1. "Em chọn một hướng để sút nhé!"
 2. "Gấu trúc cũng đoán một hướng. Đoán sai là mình có bàn thắng!"
-3. "Được 3, 5, 7 bàn là có huy chương."
+3. "Vào rồi! Bảng điểm tự thêm một vạch cho em."
+4. "Được 3, 5, 7 bàn là có huy chương. Giờ mình sút thật nha!"

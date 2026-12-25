@@ -1,6 +1,6 @@
 # Trò 9: Cung Thủ Hồng Tâm
 
-**Trạng thái: sửa lần 2 ngày 25/12/2026 theo góp ý, chờ bạn duyệt lại.** Bản chơi thử: `design/tro-09-cung-thu/xem-tro-9.html`. Chỗ ghi **(bạn chốt)** là ý của bạn, **(đề xuất)** là mình nghĩ thêm.
+**Trạng thái: đã duyệt 25/12/2026, đang chạy trên web ở gian 9.** Mã: `web/src/games/cung-thu`. Bản chơi thử: `design/tro-09-cung-thu/xem-tro-9.html`. Chỗ ghi **(bạn chốt)** là ý của bạn, **(đề xuất)** là mình nghĩ thêm.
 
 ## Em học được gì
 Đọc bảng số liệu của chính mình: mức điểm nào ra nhiều nhất, tổng điểm tính bằng phép nhân rồi cộng (10×2 + 9×3 + …). **(đề xuất)**
@@ -50,8 +50,9 @@ Ba mũi tên lần lượt cắm vào bia, mũi cuối trúng hồng tâm, khán
 ## Chế độ giảm chuyển động
 Khán giả ngồi yên, cung và tên không rung, không có vệt gió (vẫn có thẻ ghi hướng gió).
 
-## Tí Nghé hướng dẫn lần đầu (đề xuất, làm khi dựng vào web)
+## Tí Nghé hướng dẫn lần đầu (một lượt thử, không tính)
 1. "Bia cách 15 mét. Em giữ rồi kéo xuống tới khi kim đỏ chỉ số 15."
-2. "Thả tay ra là tên bay!" (lượt thử, lặng gió)
+2. "Kim đỏ tới số 15 thì thả tay ra là tên bay!"
 3. "Có gió đẩy tên sang phải 1 vòng, em ngắm lệch sang trái 1 vòng nhé!"
-4. "Đủ 20, 40 và 80 điểm thì mỗi lần được một huy chương!"
+4. "Điểm mỗi mũi tên tự ghi vào bảng, tổng điểm ở phía trên."
+5. "Đủ 20, 40 và 80 điểm thì mỗi lần được một huy chương!"

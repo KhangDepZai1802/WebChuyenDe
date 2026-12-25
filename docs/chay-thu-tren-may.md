@@ -29,7 +29,7 @@ Muốn `minhan` thành em mới tinh lần nữa: vào Tài khoản, xóa em đ�
 
 ## Cần biết
 
-- **Gian 1 là trò thật** (Vòng Quay May Mắn). Gian 2 đến 10 đang là **gian thử**: một nút Quay, 3 lượt, tự chọn số huy chương. Gian 11 để trống để xem màn "đang dựng". Bản đưa lên mạng không có gian thử.
+- **Cả 11 gian đều là trò thật.** Muốn xem nhanh hết, đăng nhập giáo viên vì tài khoản này mở sẵn mọi gian.
 - Chạy bộ kiểm tra tự động (`npm run test:db`, `npm run e2e`) sẽ **xóa hết tài khoản trên máy**. Chạy lại `npm run tai-khoan-thu` để có lại.
 
 ## Nhờ bạn thử trên điện thoại thật

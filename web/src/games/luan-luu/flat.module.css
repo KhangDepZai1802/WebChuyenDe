@@ -1,0 +1,3 @@
+.goal circle[stroke-dasharray] { cursor: pointer }
+.move { transition: transform .55s cubic-bezier(.3, .8, .5, 1) }
+@media (prefers-reduced-motion: reduce) { .move { transition: none } }

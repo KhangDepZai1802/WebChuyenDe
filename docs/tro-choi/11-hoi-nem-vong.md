@@ -1,6 +1,6 @@
 # Trò 11: Hội Ném Vòng
 
-**Trạng thái: sửa lần 2 ngày 25/12/2026 theo góp ý, chờ bạn duyệt lại.** Bản chơi thử: `design/tro-11-nem-vong/xem-tro-11.html`. Chỗ ghi **(bạn chốt)** là ý của bạn, **(đề xuất)** là mình nghĩ thêm.
+**Trạng thái: đã duyệt 25/12/2026, đang chạy trên web ở gian 11.** Mã: `web/src/games/nem-vong`. Bản chơi thử: `design/tro-11-nem-vong/xem-tro-11.html`. Chỗ ghi **(bạn chốt)** là ý của bạn, **(đề xuất)** là mình nghĩ thêm.
 
 ## Em học được gì
 Có việc dễ xảy ra, có việc khó xảy ra: vịt ở gần nên ném trúng nhiều, cúp ở xa nên trượt nhiều. Nhìn bảng là thấy. **(đề xuất)**
@@ -43,7 +43,9 @@ Tí Nghé ném lần lượt vào vịt, chai, cúp, tới cúp thì pháo giấ
 ## Chế độ giảm chuyển động
 Vòng bay nhưng xoay ít, khán giả ngồi yên, mũi tên chỉ đích không nhún.
 
-## Tí Nghé hướng dẫn lần đầu (đề xuất, làm khi dựng vào web)
-1. "Em giữ chiếc vòng, kéo xuống rồi thả ra nhé!" (lượt thử, ném vịt)
-2. "Vịt ở gần thì kéo ngắn, cúp ở xa thì kéo dài."
-3. "Trúng đủ ba loại là được 3 huy chương!"
+## Tí Nghé hướng dẫn lần đầu (một lượt thử, không tính)
+1. "Em giữ trong cảnh, kéo xuống cho vòng đỏ nằm dưới chân chú vịt nhé!"
+2. "Vòng đỏ nằm đúng chỗ rồi thì thả tay ra!"
+3. "Vịt ở gần thì kéo ngắn, cúp ở xa thì kéo dài."
+4. "Trúng hay trượt, bảng cũng tự ghi cho em."
+5. "Trúng đủ ba loại là được 3 huy chương!"

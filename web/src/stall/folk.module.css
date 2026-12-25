@@ -1,9 +1,11 @@
 /* Khu 2, hội làng: giấy dó khung son, dây đèn lồng 10 lượt. Màu mỗi bên nằm ở --k (nền), --d (đậm), --t (chữ). */
 .icon { display: grid; flex: none }
-.icon svg { display: block; width: 100% }
+.icon :is(svg, img) { display: block; width: 100%; height: auto }
+.icon img { border-radius: 50%; background: #fff6de }
 .info { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-weight: 700 }
 .info strong { font-size: 1.35rem; font-weight: 800; line-height: 1.15; white-space: nowrap }
 .info p { line-height: 1.2 }
+.info small { font-size: .9rem; font-weight: 700; color: #8a5a20 }
 .info b { display: inline-block; min-width: 1.7em; padding: 0 .45em; border-radius: 99px; background: #c8372d; color: #fff; text-align: center }
 .medals { display: flex; gap: 10px }
 .medals figure { display: grid; justify-items: center; margin: 0 }
@@ -74,6 +76,7 @@
 @keyframes no { 25% { transform: translateX(-7px) } 75% { transform: translateX(7px) } }
 
 @media (min-aspect-ratio: 1/1) and (min-height: 600px) { .board { --row: 72px; --chip: 52px } .chip { font-size: 1.22rem } }
+.picks[data-n='3'] button { padding-right: 18px }
 @media (max-width: 420px) { .picks { gap: 7px } .picks button { min-height: 52px; padding: 3px 12px 5px 7px; gap: 5px; font-size: 1.05rem } .picks .icon { width: 28px } }
 @media (max-aspect-ratio: 1/1) and (max-height: 700px) {
   .board { --row: 46px; --chip: 38px }
@@ -112,4 +115,14 @@
   .lamps li > svg { max-width: 24px }
   .lamps .icon { width: 13px }
 }
+/* ba nút nằm cạnh bản đồ nhỏ */
+@media (max-aspect-ratio: 1/1) and (max-width: 480px) {
+  .picks[data-n='3'] { gap: 6px }
+  .picks[data-n='3'] button { flex-direction: column; justify-content: center; gap: 0; min-width: 62px; min-height: 64px; padding: 2px 8px 6px; border-radius: 20px; font-size: 1rem }
+  .picks[data-n='3'] .icon { display: grid; width: 34px }
+}
+@media (max-width: 350px) { .picks[data-n='3'] button { min-width: 54px; padding: 2px 4px 5px } }
+@media (max-height: 599px) and (min-aspect-ratio: 1/1) { .picks[data-n='3'] { gap: 6px } .picks[data-n='3'] button { padding-right: 11px } }
 @media (prefers-reduced-motion: reduce) { .say, .shout, .cry { animation: none } .cry { display: none } }
+@media (min-aspect-ratio: 1/1) and (min-height: 600px) and (max-width: 900px) { .picks[data-n='3'] { gap: 6px } .picks[data-n='3'] button { min-height: 52px; padding: 2px 13px 5px 8px; gap: 5px; font-size: 1.1rem } .picks[data-n='3'] .icon { width: 28px } }
+@media (min-aspect-ratio: 1/1) and (min-height: 600px) and (max-width: 860px) { .chip { padding-right: 10px; font-size: 1.05rem } .board th { padding: 5px 3px; font-size: .92rem } .board td:first-child { padding: 0 6px } .board th:last-child, .board td:last-child { width: 62px } }

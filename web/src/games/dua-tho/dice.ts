@@ -1,14 +1,11 @@
 import * as THREE from 'three'
 import { clamp, UP, V3, wild } from '@/stall/diorama'
+import { faceUp, FLAT, flightOf } from '@/stall/dieFaces'
 import type { Nums } from './rules'
 
-const RX = new V3(1, 0, 0), SMALL = 0.62
-/** Mặt nào ở hướng nào khi xí ngầu chưa xoay. */
-const FACE: Record<number, [number, number, number]> = { 1: [0, 1, 0], 6: [0, -1, 0], 2: [0, 0, 1], 5: [0, 0, -1], 3: [1, 0, 0], 4: [-1, 0, 0] }
-const faceUp = (n: number) => n === 1 ? new THREE.Quaternion() : n === 6 ? new THREE.Quaternion().setFromAxisAngle(RX, Math.PI) : new THREE.Quaternion().setFromUnitVectors(new V3(...FACE[n]), UP)
-const FLAT = new THREE.Quaternion().setFromAxisAngle(RX, Math.PI / 2)
+const SMALL = 0.62
 /** Ba lần nảy: cao bao nhiêu, trong bao lâu. */
-const HOPS = [[2.5, 0.98], [0.62, 0.46], [0.17, 0.25]] as const, FLY = HOPS.reduce((a, h) => a + h[1], 0)
+const HOPS = [[2.5, 0.98], [0.62, 0.46], [0.17, 0.25]] as const, FLY = flightOf(HOPS)
 
 /** Hai xí ngầu trên khay: tung, nảy, rồi giơ ra trước ống kính cho em cộng. */
 export function createDice(scene: THREE.Scene, model: THREE.Object3D, tray: THREE.Vector3, calm: boolean) {

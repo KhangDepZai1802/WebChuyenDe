@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { admin, playTo } from '../helpers'
-import { loseScene, newStudent, signInAs } from './util'
+import { expectLayout, loseScene, newStudent, signInAs } from './util'
 
 test.use({ contextOptions: { reducedMotion: 'reduce' } })
 
@@ -140,22 +140,9 @@ for (const g of GAMES) test.describe(g.title, () => {
   test('không có gì tràn hay đè nhau ở mọi cỡ màn', async ({ page }) => {
     test.setTimeout(120_000)
     await enter(page, g)
-    for (const [w, h] of [[320, 568], [344, 882], [360, 640], [390, 780], [640, 360], [812, 375], [658, 925], [768, 1024], [700, 640], [1024, 500], [1280, 600], [1366, 768]]) {
-      await page.setViewportSize({ width: w, height: h })
-      await expect(async () => { // đổi cỡ xong trình duyệt cần một nhịp mới xếp lại
-        expect(await page.evaluate(() => [innerWidth, innerHeight])).toEqual([w, h])
-        const all = await page.evaluate(() => ['[data-tut=canh]', 'main table', 'main ol', '[data-tut=buoc-ke]', '[data-mini]'].map(sel => {
-          const r = document.querySelector(sel)!.getBoundingClientRect()
-          return { sel, x: r.x, y: r.y, r: r.right, b: r.bottom }
-        }))
-        for (const a of all) {
-          expect(a.x >= 0 && a.y >= 0 && a.r <= w + .5 && a.b <= h + .5, `${w}×${h}: ${JSON.stringify(a)} tràn màn hình`).toBe(true)
-          for (const b of all) if (a !== b) expect(a.r <= b.x + 1 || b.r <= a.x + 1 || a.b <= b.y + 1 || b.b <= a.y + 1, `${w}×${h}: ${a.sel} đè ${b.sel}`).toBe(true)
-        }
-        expect(all[0].b - all[0].y, `cảnh quá thấp ở ${w}×${h}`).toBeGreaterThan(150)
-        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.documentElement.scrollHeight <= innerHeight)).toBe(true)
-        for (const n of g.pick) expect((await button(page, n).boundingBox())!.height).toBeGreaterThanOrEqual(44)
-      }).toPass({ timeout: 5000 })
-    }
+    await expectLayout(page, ['[data-tut=canh]', 'main table', 'main ol', '[data-tut=buoc-ke]', '[data-mini]'], async () => {
+      expect((await page.locator('[data-tut=canh]').boundingBox())!.height, 'cảnh quá thấp').toBeGreaterThan(150)
+      for (const n of g.pick) expect((await button(page, n).boundingBox())!.height).toBeGreaterThanOrEqual(44)
+    })
   })
 })

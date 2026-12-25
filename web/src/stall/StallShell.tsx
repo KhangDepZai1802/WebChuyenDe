@@ -1,5 +1,4 @@
 'use client'
-import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useMemo, useState } from 'react'
 import { GAMES } from '@/lib/games'
@@ -13,9 +12,8 @@ import { markTutorialSeen, tutorialSeen } from '@/tutorial/seen'
 import { createStage } from '@/tutorial/stage'
 import { Tutorial } from '@/tutorial/Tutorial'
 import { Ask } from '@/ui/Ask'
-import { HeroSlot } from '@/ui/HeroSlot'
 import { MiniMap } from './MiniMap'
-import { registry } from './registry'
+import { loadGame } from './registry'
 import { Result } from './Result'
 import css from './stall.module.css'
 import type { GameModule, GameResult } from './types'
@@ -33,12 +31,11 @@ export function StallShell({ no, user, progress }: { no: number; user: User; pro
   const [coach, setCoach] = useState(first), [asking, setAsking] = useState(false)
   const map = useMemo(() => mapState(progress, teacher), [progress, teacher])
 
-  const load = registry[no]
   useEffect(() => {
     let gone = false
-    load?.().then(m => { if (!gone) setMod(m.default) }, e => { console.error(e); if (!gone) setMod('failed') })
+    loadGame(no).then(m => { if (!gone) setMod(m.default) }, e => { console.error(e); if (!gone) setMod('failed') })
     return () => { gone = true }
-  }, [load, attempt])
+  }, [no, attempt])
 
   const real = () => setPhase({ name: 'real', playId: uuid() })
   const practice = () => setPhase({ name: 'practice', canSkip: teacher || !first || tutorialSeen(user.id, no) })
@@ -54,14 +51,6 @@ export function StallShell({ no, user, progress }: { no: number; user: User; pro
   }
   const leave = () => router.push('/#hoi-cho')
 
-  if (!load) return (
-    <main className={css.empty}>
-      <HeroSlot clip="Wave" />
-      <h1>{game.name}</h1>
-      <p className="bubble">Gian này đang dựng, hẹn em lần sau nhé!</p>
-      <Link className="btn main" href="/#hoi-cho">Về bản đồ</Link>
-    </main>
-  )
   const ready = typeof mod === 'object' ? mod : null, poster = ready && phase.name === 'poster'
   const mini = <MiniMap state={map} here={no} />
   return (

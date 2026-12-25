@@ -1,6 +1,6 @@
 # Trò 5: Vua Muôn Loài
 
-**Trạng thái: sửa lần 2 ngày 25/12/2026 theo góp ý, chờ bạn duyệt lại. Cách chọn nhân vật giữ nguyên vì bạn đã ưng.** Bản chơi thử: `design/tro-05-vua-muon-loai/xem-tro-5.html`. Chỗ ghi **(bạn chốt)** là ý của bạn, **(đề xuất)** là mình nghĩ thêm.
+**Trạng thái: đã duyệt 25/12/2026, cách chọn nhân vật giữ nguyên vì bạn đã ưng, đang chạy trên web ở gian 5.** Mã: `web/src/games/vua-muon-loai`. Bản chơi thử: `design/tro-05-vua-muon-loai/xem-tro-5.html`. Chỗ ghi **(bạn chốt)** là ý của bạn, **(đề xuất)** là mình nghĩ thêm.
 
 ## Em học được gì
 Kiểm đếm 6 kết quả của xí ngầu. Sáu con vật có cơ hội thắng như nhau vì mỗi mặt xí ngầu có cơ hội ra như nhau, nên không có con nào "mạnh" hơn. **(đề xuất)**
@@ -46,8 +46,11 @@ Sáu con đang đua gần tới đích, xí ngầu bay giữa đường; capybar
 ## Chế độ giảm chuyển động
 Bỏ rung, nhảy, hạt và lá khép mở; máy quay đổi góc ngay. Âm thanh chưa có.
 
-## Tí Nghé hướng dẫn lần đầu (đề xuất, làm khi dựng vào web)
-1. "Em xoay sân khấu và chọn tay đua mình thích nhé!"
-2. "Chạm vào xí ngầu để tung!" (lượt thử)
-3. "Xí ngầu ra mấy chấm? Chạm số đó trong bảng, tay đua sẽ chạy."
-4. "Con nào tới bước 5 trước là thắng. Giờ đua thật nha!"
+## Tí Nghé hướng dẫn lần đầu (một lượt thử, không tính)
+1. "Em bấm từng gương mặt để xem, thích bạn nào thì bấm Chọn nhé!"
+2. "Tay đua của em biểu diễn kìa!"
+3. "Chạm vào xí ngầu để tung!"
+4. "Xí ngầu đang lăn. Em nhìn số chấm nha!"
+5. "Xí ngầu ra mấy chấm? Chạm số đó trong bảng, tay đua sẽ chạy."
+6. "Tay đua của em tiến một bước rồi!"
+7. "Con nào tới bước 5 trước là thắng. Giờ đua thật nha!"

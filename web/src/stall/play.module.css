@@ -5,6 +5,10 @@
 .frame[data-coach='top'] .coach { align-self: start; margin-top: 8px; margin-bottom: 0 }
 .frame[data-wide] .act { grid-column-end: map }
 .frame[data-wide] .map { display: none }
+/* lời nhắc thay cho lời dặn, nhưng lời báo sai thì luôn hiện */
+.frame[data-coach='act'] .coach { grid-area: act; align-self: center; margin: 0 0 8px 12px }
+.frame[data-coach='act']:has(.coach [data-bubble]) .act [data-dan]:not([role='alert']) { visibility: hidden }
+.frame[data-coach='act']:has([data-dan][role='alert']) .coach { visibility: hidden }
 /* lúc ăn mừng thì lời nhắc nhường chỗ, hết lại hiện ra */
 .frame:has([data-an-mung]) .coach { visibility: hidden }
 .info { grid-area: info; padding: 0 14px }
@@ -40,6 +44,26 @@
   .act :global(.btn.main) { min-width: 0; min-height: 48px; font-size: 1.15rem }
   .map { padding-bottom: 6px }
 }
+/* bảng sáu hàng */
+.frame[data-six] .act :global(.btn.main) { white-space: nowrap }
+@media (max-aspect-ratio: 1/1) and (max-height: 700px) {
+  .frame[data-six] .act { min-height: 62px }
+  .frame[data-six] .act :global(.btn.main) { min-width: 0; min-height: 48px; padding: 4px 30px }
+}
+@media (min-aspect-ratio: 1/1) and (min-height: 600px) and (max-height: 760px) {
+  .frame[data-six] { gap: 5px 8px; grid-template: 'view info info' auto 'view tab tab' auto 'view act map' 1fr / minmax(0, 1.2fr) minmax(0, 1fr) auto }
+  .frame[data-six] .map { align-self: end }
+}
+@media (min-aspect-ratio: 1/1) and (max-height: 599px) {
+  .frame[data-six] { grid-template-columns: minmax(0, .68fr) minmax(0, 1fr) auto }
+  .frame[data-six='track'] { grid-template-columns: minmax(0, 1fr) minmax(220px, .62fr) auto }
+  .frame[data-six='track']:has(table:is([data-mode='fill'], [data-mode='done'])) { grid-template-columns: minmax(0, .62fr) minmax(300px, 1fr) auto }
+}
+@media (max-height: 599px), (max-width: 350px) { .frame[data-coach='act'] .coach [data-bubble] { padding: 5px 12px 6px; font-size: .92rem; line-height: 1.15 } }
+@media (min-aspect-ratio: 1/1) and (max-height: 599px) and (max-width: 760px) { .frame[data-six='true'] { grid-template-columns: minmax(0, .5fr) minmax(0, 1fr) auto } }
 .frame[data-full] { grid-template: 'view' minmax(0, 1fr) / minmax(0, 1fr) }
 .frame[data-full] .view { margin: 0 10px 10px }
 .frame[data-full] > :is(.info, .tab, .act, .map) { display: none }
+/* bảng sáu hàng của khu 3 xếp hai cột ở màn thấp nên cảnh rộng hơn */
+@media (min-aspect-ratio: 1/1) and (max-height: 599px) { .frame[data-six='pair'] { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto } }
+@media (min-aspect-ratio: 1/1) and (max-height: 370px) { .frame[data-coach="act"] .coach [data-bubble] { padding: 3px 10px 4px; font-size: .84rem; line-height: 1.1 } }

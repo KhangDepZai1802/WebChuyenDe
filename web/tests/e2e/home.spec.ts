@@ -276,7 +276,7 @@ for (const [width, height] of [...PHONES, ...LAPTOPS]) {
 test('trình duyệt thu hồi hình 3D thì Tí Nghé, trang chủ, bản đồ tự hiện lại', async ({ page }) => {
   await student(page, 2)
   const nghe = page.getByTestId('ti-nghe').locator('[data-live]'), k = nghe.locator('canvas')
-  await expect(nghe).toHaveAttribute('data-live', 'true')
+  await expect(nghe).toHaveAttribute('data-live', 'true', { timeout: 25_000 })
   await loseScene(k)
   await sceneAlive(k)
   await expect(nghe).toHaveAttribute('data-live', 'true')

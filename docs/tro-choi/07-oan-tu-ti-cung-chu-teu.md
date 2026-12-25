@@ -1,6 +1,6 @@
 # Trò 7: Oẳn Tù Tì Cùng Chú Tễu
 
-**Trạng thái: sửa lần 2 ngày 25/12/2026 theo góp ý, chờ bạn duyệt lại.** Bản chơi thử: `design/tro-07-oan-tu-ti/xem-tro-7.html`. Chỗ ghi **(bạn chốt)** là ý của bạn, **(đề xuất)** là mình nghĩ thêm.
+**Trạng thái: đã duyệt 25/12/2026, đang chạy trên web ở gian 7.** Mã: `web/src/games/oan-tu-ti`. Bản chơi thử: `design/tro-07-oan-tu-ti/xem-tro-7.html`. Chỗ ghi **(bạn chốt)** là ý của bạn, **(đề xuất)** là mình nghĩ thêm.
 
 ## Em học được gì
 Không ai biết trước chú Tễu ra gì, nên thắng hay thua là chuyện may rủi. Em đọc bảng để biết ai thắng nhiều lần hơn và hơn mấy lần. **(đề xuất)**
@@ -40,7 +40,9 @@ Chú Tễu và em oẳn tù tì bằng búa, kéo, bao, chú thua ngã tòm xu�
 ## Chế độ giảm chuyển động
 Bớt nhún, bớt giọt nước, mặt nước gần như đứng yên.
 
-## Tí Nghé hướng dẫn lần đầu (đề xuất, làm khi dựng vào web)
+## Tí Nghé hướng dẫn lần đầu (một lượt thử, không tính)
 1. "Búa đập kéo, kéo cắt bao, bao trùm búa."
-2. "Em chọn búa, kéo hay bao trên lá sen nhé!" (lượt thử, sắp sẵn cho thắng)
-3. "Hòa thì mình ra lại. Thắng đủ 2, 4, 8 lần là có huy chương."
+2. "Em chọn búa, kéo hay bao nhé!"
+3. "Oẳn, tù, tì! Xem hai bên ra gì nha."
+4. "Em thắng là đèn lồng sáng lên, bảng tự thêm một vạch."
+5. "Hòa thì mình ra lại. Thắng đủ 2, 4, 8 lần là có huy chương."

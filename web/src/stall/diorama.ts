@@ -12,20 +12,25 @@ import type { AnyMesh } from './classroom'
 import type { Look } from './view'
 
 export const V3 = THREE.Vector3, DEG = Math.PI / 180, UP = new V3(0, 1, 0)
+export const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2)
 export const clamp = (t: number) => Math.max(0, Math.min(1, t)), out3 = (t: number) => 1 - (1 - t) ** 3
 export const wild = (n: number) => (Math.random() - 0.5) * n, any = <T,>(a: readonly T[]) => a[Math.floor(Math.random() * a.length)]
 export const FONT = '"Baloo 2 Variable", "Baloo 2", sans-serif'
-const TAN = Math.tan(12 * DEG)
 
 type Bit = { p: THREE.Vector3; v?: THREE.Vector3; g?: number; life?: number; s?: number; c?: THREE.ColorRepresentation; drag?: number }
 type Inset = { l?: number; r?: number; top?: number; b?: number }
 /** Đưa máy quay lùi vừa đủ để thấy hết các điểm `see`; `up`, `side` là góc nhìn từ trên xuống và lệch ngang. */
 export type Shot = { see: THREE.Vector3[]; up: number; side?: number; inset?: Inset }
+/** Đặt máy quay ngay tại `from`, nhìn vào `to`. */
+type Fixed = { from: THREE.Vector3; to: THREE.Vector3 }
 type Options = {
   model: keyof typeof MODELS
   onLost(): void
-  /** Đặt đồ đạc cho màn này rồi trả về góc máy. */
-  shot(look: Look, w: number, h: number): Shot
+  /** Đặt đồ đạc cho màn này rồi trả về góc máy; null là trò tự lái máy quay qua `aim`. `words` là phần chừa cho chữ ở poster. */
+  shot(look: Look, w: number, h: number, words: Required<Inset>): Shot | Fixed | null
+  fov?: number
+  /** Trò ở khu 1: nền phòng học thay cho bầu trời. */
+  indoor?: boolean
   /** Khoảng cách từ giữa tới mỗi ống pháo giấy. */
   paper: number
 }
@@ -112,7 +117,7 @@ export function centered(x: CanvasRenderingContext2D, text: string, size: number
 /** Sân khấu ngoài trời của khu 2 và khu 3: trời, nắng, Tí Nghé, pháo giấy, huy chương, hạt, máy quay tự canh khung. */
 export async function createDiorama(host: HTMLElement, opt: Options) {
   const [file, heroFile] = await Promise.all([loadModel(opt.model), loadModel('hero'), document.fonts.load(`800 80px ${FONT}`, 'SấpNgửa').catch(() => {})])
-  const calm = isCalm(), canvas = document.createElement('canvas')
+  const { fov = 24 } = opt, TAN = Math.tan(fov / 2 * DEG), calm = isCalm(), canvas = document.createElement('canvas')
   canvas.setAttribute('aria-hidden', 'true')
   Object.assign(canvas.style, { display: 'block', width: '100%', height: '100%', touchAction: 'manipulation' })
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true })
@@ -124,7 +129,7 @@ export async function createDiorama(host: HTMLElement, opt: Options) {
   const scene = new THREE.Scene(), room = new RoomEnvironment(), pmrem = new THREE.PMREMGenerator(renderer), env = pmrem.fromScene(room, 0.04)
   room.dispose()
   pmrem.dispose()
-  scene.background = sky()
+  scene.background = opt.indoor ? new THREE.Color(0xffe7b4) : sky()
   scene.environment = env.texture
   scene.environmentIntensity = 0.6
   const sun = new THREE.DirectionalLight(0xfff1d8, 2.1)
@@ -136,8 +141,10 @@ export async function createDiorama(host: HTMLElement, opt: Options) {
   Object.assign(sun.shadow.camera, { left: -5.5, right: 5.5, top: 6, bottom: -4.5 })
   const set = ownCopy(file.scene), hero = createActor(heroFile), paper = createPaper(scene, opt.paper)
   scene.add(sun, set, hero.model)
+  const named = new Map<string, THREE.Object3D>() // nhớ sẵn vì trò hay dời nút ra khỏi `set`
+  set.traverse(o => { if (!named.has(o.name)) named.set(o.name, o) })
   const node = (name: string) => {
-    const o = set.getObjectByName(name)
+    const o = named.get(name)
     if (!o) throw new Error(`Model ${opt.model} thiếu nút ${name}`)
     return o
   }
@@ -166,9 +173,20 @@ export async function createDiorama(host: HTMLElement, opt: Options) {
     m.material = own.get(m.material) as THREE.MeshStandardMaterial
     if (name === 'Den') m.castShadow = false
   })
-  const medal = node('medal'), cannons = [node('cannon_l'), node('cannon_r')]
-  medal.visible = false
+  const cannons = [node('cannon_l'), node('cannon_r')], medal = node('medal')
   medal.traverse(o => { o.castShadow = false })
+  const medals = [medal, medal.clone(), medal.clone()]
+  for (const m of medals) {
+    m.visible = false
+    set.add(m)
+  }
+  const bulbs = ['bulb_a', 'bulb_b'].flatMap(name => {
+    const o = named.get(name)
+    if (!o) return []
+    const material = new THREE.MeshStandardMaterial({ color: 0xfff0b8, emissive: 0xffb52e, roughness: 0.3 })
+    o.traverse(m => { if ((m as AnyMesh).isMesh) { (m as AnyMesh).material = material; m.castShadow = false } })
+    return [material]
+  })
   const drops = createSpecks(scene, new THREE.SphereGeometry(1, 12, 9), Object.assign(new THREE.MeshStandardMaterial({ roughness: 0.18 }), {
     onBeforeCompile(s: { fragmentShader: string }) { s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * .42;') },
   }), 260)
@@ -182,22 +200,30 @@ export async function createDiorama(host: HTMLElement, opt: Options) {
   let ringAt = 0
 
   // ---------- góc máy ----------
-  const camera = new THREE.PerspectiveCamera(24, 1, 0.1, 60), aim = { p: new V3(), q: new THREE.Quaternion() }, eye = { p: new V3(), q: new THREE.Quaternion() }
+  const camera = new THREE.PerspectiveCamera(fov, 1, 0.1, 60), aim = { p: new V3(), q: new THREE.Quaternion() }, eye = { p: new V3(), q: new THREE.Quaternion() }
   const center = new V3(), ex = new V3(), ey = new V3(), ez = new V3(), tmp = new V3()
   let look: Look = 'poster', words: Element[] = []
-  function posterInset(w: number, h: number): Inset {
+  function posterInset(w: number, h: number): Required<Inset> {
     if (w >= h) return { l: w * 0.42, r: 24, top: 24, b: 18 }
     if (words.length < 2) return { l: 4, r: 4, top: h * 0.26, b: h * 0.26 }
     const o = host.getBoundingClientRect()
     return { l: 4, r: 4, top: words[0].getBoundingClientRect().bottom - o.top + 6, b: o.bottom - words[1].getBoundingClientRect().top + 6 }
   }
-  function frame() {
+  /** `cut` là chuyển góc ngay, không thì máy quay lướt tới. */
+  function frame(cut = true) {
     const w = host.clientWidth, h = host.clientHeight
     if (!w || !h) return
     renderer.setSize(w, h, false)
     camera.aspect = w / h
     camera.updateProjectionMatrix()
-    const { see, up, side = 0, inset } = opt.shot(look, w, h), { l = 6, r = 6, top = 6, b = 6 } = look === 'poster' ? posterInset(w, h) : inset ?? {}
+    const free = posterInset(w, h), shot = opt.shot(look, w, h, free)
+    if (!shot) return
+    if ('from' in shot) {
+      camera.position.copy(shot.from)
+      camera.lookAt(shot.to)
+      return settle(cut)
+    }
+    const { see, up, side = 0, inset } = shot, { l = 6, r = 6, top = 6, b = 6 } = look === 'poster' ? { ...free, ...inset } : inset ?? {}
     const L = l / w * 2 - 1, R = 1 - r / w * 2, T = 1 - top / h * 2, B = b / h * 2 - 1, dir = new V3(Math.sin(side) * Math.cos(up), Math.sin(up), Math.cos(side) * Math.cos(up))
     let d = 16
     center.set(0, 0, 0)
@@ -219,16 +245,24 @@ export async function createDiorama(host: HTMLElement, opt: Options) {
       d *= Math.max((x1 - x0) / (R - L), (y1 - y0) / (T - B)) ** 0.8
     }
     stand()
+    settle(cut)
+  }
+  function settle(cut: boolean) {
     aim.p.copy(camera.position)
     aim.q.copy(camera.quaternion)
-    eye.p.copy(aim.p)
-    eye.q.copy(aim.q)
+    if (cut || calm) {
+      eye.p.copy(aim.p)
+      eye.q.copy(aim.q)
+    }
+    camera.position.copy(eye.p)
+    camera.quaternion.copy(eye.q)
+    camera.updateMatrixWorld()
   }
-  const quality = createQuality(renderer, frame), size = new ResizeObserver(frame)
+  const quality = createQuality(renderer, () => frame()), size = new ResizeObserver(() => frame())
   size.observe(host)
 
   // ---------- chuyển động ----------
-  let now = 0, kick = 0, prizeAt = -1, frames = 0, later: [time: number, f: () => void][] = []
+  let now = 0, kick = 0, prizeAt = -1, prizes = 1, pace = 5, busy = false, frames = 0, later: [time: number, f: () => void][] = []
   const from = new V3(), to = new V3(), clock = new THREE.Clock(), unwatch = watchLost(canvas, opt.onLost)
   function run(tick: (dt: number, now: number) => void) {
     frame()
@@ -242,7 +276,7 @@ export async function createDiorama(host: HTMLElement, opt: Options) {
         later = later.filter(([t]) => now < t)
         for (const [, f] of due) f()
       }
-      const e = calm ? 1 : 1 - Math.exp(-dt * 5)
+      const e = calm ? 1 : 1 - Math.exp(-dt * pace)
       eye.p.lerp(aim.p, e)
       eye.q.slerp(aim.q, e)
       camera.position.copy(eye.p)
@@ -262,27 +296,41 @@ export async function createDiorama(host: HTMLElement, opt: Options) {
       }
       kick *= Math.exp(-dt * 6)
       for (const c of cannons) c.scale.setScalar(1 + kick * 0.25)
-      if (prizeAt >= 0) { // huy chương bật ra, xoay chậm rồi thu nhỏ
-        const t = now - prizeAt, k = out3(clamp(t / 0.6)), gone = clamp((t - 2.1) / 0.4)
-        medal.visible = gone < 1
-        medal.position.lerpVectors(from, to, k)
-        medal.position.y += Math.sin(Math.PI * k) * 0.35
-        medal.scale.setScalar(Math.max(0.001, (0.1 + k * 0.52) * (1 - gone)))
-        medal.rotation.y = (1 - k) * 9 + Math.sin(t * 2.4) * 0.3
-        if (gone === 1) prizeAt = -1
-      }
+      const lit = Math.floor(now * (prizeAt >= 0 ? 10 : busy ? 6 : 1.6)) % 2
+      bulbs.forEach((m, i) => { m.emissiveIntensity = i === lit ? 1.9 : 0.15 })
+      if (prizeAt >= 0) medals.forEach((m, i) => { // huy chương bật ra, xoay chậm rồi thu nhỏ
+        const t = now - prizeAt - i * 0.18, k = out3(clamp(t / 0.6)), gone = clamp((t - 2.1) / 0.4)
+        m.visible = i < prizes && t > 0 && gone < 1
+        if (!m.visible) return
+        m.position.lerpVectors(from, to, k)
+        m.position.x += (i - (prizes - 1) / 2) * 0.92 * k
+        m.position.y += Math.sin(Math.PI * k) * 0.35 + (prizes === 3 && i === 1 ? 0.2 * k : 0)
+        m.scale.setScalar(Math.max(0.001, (0.1 + k * 0.52) * (1 - gone)))
+        m.rotation.y = (1 - k) * 9 + Math.sin(t * 2.4 + i) * 0.3
+      })
+      if (prizeAt >= 0 && now - prizeAt > 3.1) prizeAt = -1
       paper.tick(dt)
       hero.tick(dt)
       renderer.render(scene, camera)
     })
   }
-  function boom(secs: number) {
-    if (!calm) paper.boom()
+  /** `z` là chỗ pháo giấy nổ, tính từ mép sân khấu. */
+  function boom(secs: number, z = 0) {
+    if (!calm) paper.boom(z)
     kick = 1
     hero.act('Cheer', secs)
   }
   return {
-    calm, canvas, scene, set, camera, node, cannons, drops, stars, run, boom,
+    calm, canvas, scene, set, sun, camera, node, cannons, drops, stars, run, boom,
+    /** Chỗ máy quay sẽ tới; trò tự lái thì ghi vào đây mỗi khung hình. */
+    aim, eye,
+    /** Canh lại góc máy sau khi trò đổi màn. */
+    reframe: frame,
+    get look() { return look },
+    /** Máy quay lướt nhanh hay chậm. */
+    set pace(v: number) { pace = v },
+    /** Xí ngầu đang lăn thì đèn chớp nhanh hơn. */
+    set busy(v: boolean) { busy = v },
     hero: hero.model,
     act: hero.act,
     get now() { return now },
@@ -305,8 +353,9 @@ export async function createDiorama(host: HTMLElement, opt: Options) {
       r.size = size
       r.age = 0
     },
-    prize(a: THREE.Vector3, b: THREE.Vector3) {
+    prize(a: THREE.Vector3, b: THREE.Vector3, n = 1) {
       prizeAt = now
+      prizes = n
       from.copy(a)
       to.copy(b)
     },
@@ -315,12 +364,19 @@ export async function createDiorama(host: HTMLElement, opt: Options) {
       const p = tmp.copy(v).project(camera), r = canvas.getBoundingClientRect()
       return [r.x + (p.x + 1) / 2 * r.width, r.y + (1 - p.y) / 2 * r.height]
     },
+    /** Đặt chữ HTML ngay tại điểm `v` của cảnh, không để tràn khỏi khung; `dy` là số px dời xuống, `right` là đặt bên phải điểm đó. */
+    pin(el: HTMLElement, v: THREE.Vector3, dy = 0, right = false) {
+      const p = tmp.copy(v).project(camera), box = el.parentElement!, w = el.offsetWidth, W = box.clientWidth, H = box.clientHeight
+      el.style.left = `${Math.max(w / 2 + 6, Math.min(W - w / 2 - 6, (p.x + 1) / 2 * W + (right ? w / 2 + 8 : 0)))}px`
+      el.style.top = `${Math.max(6, Math.min(H - el.offsetHeight - 6, (1 - p.y) / 2 * H + dy))}px`
+    },
     /** Đổi góc máy, bỏ việc đang chờ và dọn hiệu ứng của màn trước. */
     show(next: Look) {
       look = next
       later = []
       prizeAt = -1
-      medal.visible = false
+      busy = false
+      for (const m of medals) m.visible = false
       paper.clear()
       drops.clear()
       stars.clear()

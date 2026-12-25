@@ -14,12 +14,13 @@ export function createPaper(scene: THREE.Scene, side: number, count = 220) {
   })
   const o = new THREE.Object3D(), spin = () => Math.random() * 9 - 4
   return {
-    boom() {
+    /** `z` dời chỗ nổ ra trước hay lùi vào trong. */
+    boom(z = 0) {
       mesh.visible = true
       bits.forEach((b, i) => {
         const s = i % 2 ? 1 : -1
         b.life = 2.6 + Math.random() * 1.4
-        b.p.set(s * side, 0.65, 1.1)
+        b.p.set(s * side, 0.65, 1.1 + z)
         b.v.set(-s * (Math.random() * 2.2 - 0.3), 5.4 + Math.random() * 3.2, (Math.random() - 0.35) * 2)
         b.r.set(Math.random() * 6, Math.random() * 6, 0)
         b.w.set(spin(), spin(), spin())
