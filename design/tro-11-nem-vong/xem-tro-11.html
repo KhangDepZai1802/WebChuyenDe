@@ -265,6 +265,7 @@
   @media (max-aspect-ratio: 1/1) and (max-height: 700px) { .board[data-rows='6'][data-mode='wait'] td:first-child, .board[data-rows='6'][data-mode='mark'] td:first-child { width: auto } }
   /* thanh xem thử đủ một hàng ở điện thoại hẹp */
   @media (max-width: 480px) { #demo { gap: 4px; padding-left: 6px; padding-right: 6px; flex-wrap: nowrap } #demo button { padding-left: 7px; padding-right: 7px; font-size: .74rem; white-space: nowrap } }
+  #say, .act, .no { text-wrap: balance }
   /* ---------- khu 3: sân vận động, đường chạy đỏ, bảng điểm xanh đậm ---------- */
   body { background: #bfe892 } body[data-view=play] #app { background: repeating-linear-gradient(100deg, #c3ea97 0 84px, #d2f2ab 84px 168px) }
   .bar b, #poster .no { background: #1f6fd6 }
@@ -448,7 +449,7 @@ const rings = [0, 1, 2, 3].map(() => { const m = new THREE.Mesh(new THREE.RingGe
 let ringAt = 0; function ringOut(p, size, c = 0xffe14a) { const m = rings[ringAt++ % 4]; m.position.copy(p); m.size = size; m.age = 0; m.material.color.set(c) }
 
 const camera = new THREE.PerspectiveCamera(30, 1, .1, 60);
-const spotOf = (v, el, dy = 0) => { const p = tmp.copy(v).project(camera), b = el.parentElement.getBoundingClientRect(), w = el.offsetWidth; el.style.left = Math.max(w / 2 + 6, Math.min(b.width - w / 2 - 6, (p.x + 1) / 2 * b.width)) + 'px'; el.style.top = Math.min(b.height - el.offsetHeight - 6, (1 - p.y) / 2 * b.height + dy) + 'px' };
+const spotOf = (v, el, dy = 0) => { const p = tmp.copy(v).project(camera), b = el.parentElement.getBoundingClientRect(), w = el.offsetWidth; el.style.left = Math.max(w / 2 + 6, Math.min(b.width - w / 2 - 6 - (window.leP ?? 0), (p.x + 1) / 2 * b.width)) + 'px'; el.style.top = Math.min(b.height - el.offsetHeight - 6, (1 - p.y) / 2 * b.height + dy) + 'px' };
 /* máy quay ở poster dọc: chừa chỗ cho tên trò ở trên và nút ở dưới */
 function tallPoster(t, W, w, h) {
   const o = canvas.getBoundingClientRect().y, top = $('poster').querySelector('h1').getBoundingClientRect().bottom - o, bot = $('poster').querySelector('p').getBoundingClientRect().y - o;
@@ -556,6 +557,7 @@ const TIENG = (() => {
     da: (a, o, t) => { not(a, o, t, 210, .16, .5, 'sine', 70); xi(a, o, t, .06, .25, 1500, 700, .7, .002) },
     cung: (a, o, t) => { not(a, o, t, 300, .22, .22, 'triangle', 190); xi(a, o, t, .30, .16, 2600, 900, 1.4, .01) },
     phap: (a, o, t) => { not(a, o, t, 170, .12, .45, 'sine', 90); xi(a, o, t, .05, .2, 2200, 1200, .9, .001) },
+    giot: (a, o, t) => { not(a, o, t, 620, .10, .20, 'sine', 1500); not(a, o, t + .09, 900, .16, .12, 'sine', 1900) },
     vut: (a, o, t) => xi(a, o, t, .55, .18, 500, 1700, 1.6, .2),
     keng: (a, o, t) => { chuong(a, o, t, 1175, .13); chuong(a, o, t + .07, 1568, .10) },
   };
@@ -668,6 +670,7 @@ function keoNguoc({ dang, keo, tha, bo, dai = 170 }) {
 const RV = .445, rv = .046, DAI = 165, S0 = new V3(0, .98, 2.75), GOC = 58 * D, TG = Math.tan(GOC), CG = Math.cos(GOC), GT = 9.2, COC = new V3(-1.95, 0, 2.05);
 const anh = [chup(G.vit, G.vit.position.clone().add(new V3(0, .58, 0)), 1.42, '#cfeaff', .22), chup(G.chai, G.chai.position.clone().add(new V3(0, .53, 0)), 1.28, '#d5f5dc', .1), chup(G.cup, G.cup.position.clone().add(new V3(0, .50, 0)), 1.34, '#ffdcd2', .1)];
 /* ba vịt, hai chai, một cúp chạy qua lại. cao: đỉnh món, nam: vòng nằm ở đâu, T: lệch bao nhiêu vẫn lọt */
+window.leP = 52;
 const LOAI = [{ cao: 1.14, nam: .40, T: .27, r: .40 }, { cao: 1.12, nam: rv, T: .25, r: .30 }, { cao: 1.0, nam: rv, T: .22, r: .33 }], VAT = [];
 [[G.vit, [-1.55, 0, 1.55]], [G.chai, [-.80, .80]], [G.cup, [0]]].forEach(([g, xs], k) => { const cha = g.parent; xs.forEach((x, i) => { const o = i ? g.clone() : g; cha.add(o); o.position.x = x; VAT.push({ k, o, p: o.position, x0: x, ...LOAI[k], n: 0, nay: -9, ph: i * 1.7 }) }) });
 G.cup.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.emissive = new THREE.Color(0x5c3c06); o.material.metalness = 0; o.material.roughness = .22 } });

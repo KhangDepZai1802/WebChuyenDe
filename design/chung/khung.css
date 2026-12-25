@@ -62,3 +62,4 @@
   @media (max-aspect-ratio: 1/1) and (max-height: 700px) { .board[data-rows='6'][data-mode='wait'] td:first-child, .board[data-rows='6'][data-mode='mark'] td:first-child { width: auto } }
   /* thanh xem thử đủ một hàng ở điện thoại hẹp */
   @media (max-width: 480px) { #demo { gap: 4px; padding-left: 6px; padding-right: 6px; flex-wrap: nowrap } #demo button { padding-left: 7px; padding-right: 7px; font-size: .74rem; white-space: nowrap } }
+  #say, .act, .no { text-wrap: balance }

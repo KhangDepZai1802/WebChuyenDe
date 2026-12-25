@@ -265,6 +265,7 @@
   @media (max-aspect-ratio: 1/1) and (max-height: 700px) { .board[data-rows='6'][data-mode='wait'] td:first-child, .board[data-rows='6'][data-mode='mark'] td:first-child { width: auto } }
   /* thanh xem thử đủ một hàng ở điện thoại hẹp */
   @media (max-width: 480px) { #demo { gap: 4px; padding-left: 6px; padding-right: 6px; flex-wrap: nowrap } #demo button { padding-left: 7px; padding-right: 7px; font-size: .74rem; white-space: nowrap } }
+  #say, .act, .no { text-wrap: balance }
   /* ---------- khu 2: giấy dó, khung son, dây đèn lồng ---------- */
   body { background: #fbe3b0 } body[data-view=play] #app { background: radial-gradient(circle at 20% 0, #fff3cf, #f8dca4) }
   .bar b, #poster .no { background: #c8372d }
@@ -541,6 +542,7 @@ const TIENG = (() => {
     da: (a, o, t) => { not(a, o, t, 210, .16, .5, 'sine', 70); xi(a, o, t, .06, .25, 1500, 700, .7, .002) },
     cung: (a, o, t) => { not(a, o, t, 300, .22, .22, 'triangle', 190); xi(a, o, t, .30, .16, 2600, 900, 1.4, .01) },
     phap: (a, o, t) => { not(a, o, t, 170, .12, .45, 'sine', 90); xi(a, o, t, .05, .2, 2200, 1200, .9, .001) },
+    giot: (a, o, t) => { not(a, o, t, 620, .10, .20, 'sine', 1500); not(a, o, t + .09, 900, .16, .12, 'sine', 1900) },
     vut: (a, o, t) => xi(a, o, t, .55, .18, 500, 1700, 1.6, .2),
     keng: (a, o, t) => { chuong(a, o, t, 1175, .13); chuong(a, o, t + .07, 1568, .10) },
   };

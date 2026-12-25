@@ -1,6 +1,6 @@
-# Góc khoa học của lớp học, bệ phóng và sáu bình phép cho trò 4. Chạy: blender -b --python-exit-code 1 -P build.py -- <file .glb>
+# Góc khoa học của lớp học, bệ phóng và sáu ống đong cho trò 4. Chạy: blender -b --python-exit-code 1 -P build.py -- <file .glb>
 # Nút để web điều khiển: be (bệ phóng; con lo_xo co giãn, dia lên xuống, bulb_a / bulb_b), xi (xí ngầu), xi_la (xí ngầu dấu hỏi, cùng cỡ),
-# buc (bục đặt bình em chọn), b1..b6 (bình; con bN_kinh là vỏ kính, bN_nuoc là nước), ht1..ht5 (hành tinh treo, gốc ở trần), sao (sao trên tranh), medal, cannon_l / cannon_r.
+# dau (sao trên ống em chọn), b1..b6 (ống đong; con bN_kinh là vỏ kính, bN_vach là mười nấc, nước do web vẽ), ht1..ht5 (hành tinh treo, gốc ở trần), sao (sao trên tranh), medal, cannon_l / cannon_r.
 import os
 HERE = os.path.dirname(os.path.abspath(__file__))
 exec(open(os.path.join(HERE, "..", "chung", "lop_hoc.py"), encoding="utf-8").read().replace("__file__", 'os.path.join(HERE, "..", "chung", "x")'))
@@ -153,10 +153,10 @@ tube([(30 + .40 * cos(t), .40 * sin(t), .22 + .46 * t / (2 * pi * 4)) for t in n
 node("dia", (30, 0, .70), "be")
 lathe([(.60, .66), (.80, .69), (.84, .73), (.84, .77), (.79, .80), (.70, .79), (0, .79)], (30, 0, 0), [C("E8A91C"), GOLD * .9, YEL, YEL, YEL, C("8E5BE6"), C("8E5BE6")], "Shiny", 48)
 slab(star(.44), (30, 0, .795), .012, C("B79BF2"), R=rot(-90, 0, 0))
-# ================= bục cho bình em chọn =================
-node("buc", (34, 0, 0), "goc")
-lathe([(.46, 0), (.48, .03), (.48, .08), (.36, .12), (.30, .30), (.38, .36), (.42, .37), (.42, .42), (.36, .43), (0, .43)], (34, 0, 0), [WHT, WHT, WHT, C("E9DDFF"), C("C9B2FA"), C("E9DDFF"), GOLD, GOLD, C("7A55DB"), C("7A55DB")], "Shiny", 40)
-slab(star(.12), (34, -.335, .21), .04, GOLD, "Gold")
+# ================= ngôi sao đánh dấu ống em chọn =================
+node("dau", (34, 0, 0), "goc")
+slab(star(.20), (34, 0, 0), .075, GOLD, "Gold")
+slab(star(.115), (34, -.045, 0), .03, C("FFF0A8"), "Shiny")
 # ================= hai xí ngầu =================
 xingau("xi", (38, 0, 0))
 node("xi_la", (41, 0, 0), "goc")
@@ -177,40 +177,33 @@ for n, u, w, nn in MAT:
     ball(V(41, 0, 0) + nn * .50 + w * -.245, .062, C("FFD84A"), "Shiny", 10)["ao"] = False
     for a, b in ((-.29, -.28), (.30, .29), (.29, -.27), (-.30, .28)):
         ball(V(41, 0, 0) + nn * .495 + u * a + w * b, .020, WHT, "Shiny", 6)["ao"] = False
-# ================= sáu bình phép =================
-cung = lambda R, zc, a, b, n=10: [(R * cos(t), zc + R * sin(t)) for t in np.linspace(rad(a), rad(b), n)]
-CO = lambda z, r=.10: [(r, z), (r, z + .13), (r + .035, z + .15), (r + .035, z + .18), (r - .01, z + .185)]
-HINH = [
-    [(.001, 0), (.28, 0), (.325, .03), (.33, .08), (.30, .16), (.135, .52), (.11, .57)] + CO(.60, .105),
-    cung(.32, .31, -90, 68, 14) + CO(.64),
-    [(.001, 0), (.24, 0), (.275, .03), (.28, .10), (.28, .50), (.25, .56), (.15, .60)] + CO(.62, .13),
-    [(.001, 0), (.17, .01), (.29, .09), (.335, .21), (.32, .32), (.24, .44), (.15, .53), (.11, .60)] + CO(.62, .10),
-    cung(.30, .29, -90, 50, 12) + cung(.17, .60, -40, 55, 7) + CO(.76, .085),
-    [(.001, 0), (.18, 0), (.22, .03), (.335, .20), (.34, .26), (.34, .32), (.30, .40), (.14, .56), (.11, .60)] + CO(.62, .10),
-]
-for i, P in enumerate(HINH):
+# ================= sáu ống đong giống hệt nhau, có mười nấc =================
+KCB = [C(h) for h in ("F0384A", "FF8A2B", "FFC21F", "2FB563", "2F86EE", "9355E6")]
+DE = [(.001, 0), (.245, 0), (.285, .025), (.298, .10), (.292, .30), (.262, .395), (.205, .440), (.001, .445)]
+KINH = [(.001, .446), (.170, .446), (.196, .470), (.202, .505), (.202, 1.830), (.212, 1.865), (.240, 1.885), (.240, 1.902), (.196, 1.902)]
+NAC, NAC0 = .128, .500  # một lần ra số là nước dâng một nấc
+tai = lambda z: float(np.interp(z, [q[1] for q in DE], [q[0] for q in DE]))
+for i, mau in enumerate(KCB):
     c, nm = V(44 + i * 1.6, 0, 0), f"b{i + 1}"
-    zz, rr = [q[1] for q in P], [q[0] for q in P]
-    tai = lambda z: float(np.interp(z, zz, rr))
     node(nm, c, "goc")
-    top = P[-3:]
-    ring(c + V(0, 0, top[1][1]), top[1][0], .022, WHT, "Shiny", None, 24, 8)
-    # tấm số tròn trước bụng, mắt và miệng cười
-    y = -max(tai(.20), tai(.12), tai(.28)) - .012
-    lathe([(.135, 0), (.142, .012), (.135, .024), (.115, .026), (0, .026)], c + V(0, y, .185), WHT, "Shiny", 28, rot(90, 0, 0))
-    ze = .455
-    ym = -tai(.385) - .016
-    tube([c + V(a * .034, ym - .004 + abs(a) * .004, .372 + .020 * a * a) for a in np.linspace(-1, 1, 5)], .0095, C("1D1726"), "Shiny", 6, 2)
+    lathe(DE, c, mau, "Shiny", 44)
+    lathe([(.001, -.012), (.27, -.012), (.27, .010), (.001, .010)], c, WHT, "Shiny", 36)
+    ring(c + V(0, 0, 1.894), .226, .022, WHT, "Shiny", None, 36, 8)
+    ring(c + V(0, 0, .455), .200, .018, WHT, "Shiny", None, 36, 8)
+    lathe([(.118, 0), (.124, .010), (.118, .021), (.100, .023), (0, .023)], c + V(0, -.300, .128), WHT, "Shiny", 28, rot(90, 0, 0))
+    ze, zm = .335, .268  # mặt cười trên đế
+    tube([c + V(a * .034, -math.sqrt(tai(zm) ** 2 - (a * .034) ** 2) - .006, zm + .018 * a * a) for a in np.linspace(-1, 1, 7)], .0095, C("1D1726"), "Shiny", 6, 2)
     for s in (-1, 1):
-        ye = -math.sqrt(max(tai(ze) ** 2 - .085 ** 2, .003)) - .012
-        ball(c + V(s * .085, ye, ze), (.040, .026, .052), C("1D1726"), "Shiny", 10)
-        ball(c + V(s * .150, -math.sqrt(max(tai(.40) ** 2 - .15 ** 2, .001)) - .008, .40), (.030, .012, .020), C("FF9DB8"), n=8)
-        ball(c + V(s * .085 - .012, ye - .020, ze + .018), (.014, .010, .016), WHT, n=6)
-    node(nm + "_nuoc", c, nm)
-    muc = [.42, .46, .44, .45, .60, .46][i]
-    Q = [(max(r - .028, .001), z + .022) for r, z in P if z < muc - .03] + [(max(tai(muc) - .028, .02), muc), (0, muc + .004)]
-    lathe(Q, c, WHT, "Shiny", 32)
+        ye = -math.sqrt(tai(ze) ** 2 - .088 ** 2) - .006
+        ball(c + V(s * .088, ye, ze), (.038, .022, .050), C("1D1726"), "Shiny", 14)
+        ball(c + V(s * .088 - .011, ye - .017, ze + .018), (.014, .009, .016), WHT, n=8)
+        ball(c + V(s * .158, -math.sqrt(tai(.283) ** 2 - .158 ** 2) - .003, .283), (.030, .014, .020), C("FFB3C4"), n=10)
+    node(nm + "_vach", c, nm)
+    for k in range(1, 11):
+        to = k % 5 == 0
+        g = 62 if to else 34
+        tube([c + V(.206 * sin(rad(a)), -.206 * cos(rad(a)), NAC0 + NAC * k) for a in np.linspace(-g, g, 13)], .0130 if to else .0085, WHT, "Shiny", 5, 1)["ao"] = False
     node(nm + "_kinh", c, nm)
-    lathe(P, c, WHT, "Glass", 40)
+    lathe(KINH, c, WHT, "Glass", 44)
 
 exec(SRC[SRC.index("# ================= bóng khe"):])

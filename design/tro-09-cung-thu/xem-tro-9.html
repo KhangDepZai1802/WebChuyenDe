@@ -265,6 +265,7 @@
   @media (max-aspect-ratio: 1/1) and (max-height: 700px) { .board[data-rows='6'][data-mode='wait'] td:first-child, .board[data-rows='6'][data-mode='mark'] td:first-child { width: auto } }
   /* thanh xem thử đủ một hàng ở điện thoại hẹp */
   @media (max-width: 480px) { #demo { gap: 4px; padding-left: 6px; padding-right: 6px; flex-wrap: nowrap } #demo button { padding-left: 7px; padding-right: 7px; font-size: .74rem; white-space: nowrap } }
+  #say, .act, .no { text-wrap: balance }
   /* ---------- khu 3: sân vận động, đường chạy đỏ, bảng điểm xanh đậm ---------- */
   body { background: #bfe892 } body[data-view=play] #app { background: repeating-linear-gradient(100deg, #c3ea97 0 84px, #d2f2ab 84px 168px) }
   .bar b, #poster .no { background: #1f6fd6 }
@@ -448,7 +449,7 @@ const rings = [0, 1, 2, 3].map(() => { const m = new THREE.Mesh(new THREE.RingGe
 let ringAt = 0; function ringOut(p, size, c = 0xffe14a) { const m = rings[ringAt++ % 4]; m.position.copy(p); m.size = size; m.age = 0; m.material.color.set(c) }
 
 const camera = new THREE.PerspectiveCamera(30, 1, .1, 60);
-const spotOf = (v, el, dy = 0) => { const p = tmp.copy(v).project(camera), b = el.parentElement.getBoundingClientRect(), w = el.offsetWidth; el.style.left = Math.max(w / 2 + 6, Math.min(b.width - w / 2 - 6, (p.x + 1) / 2 * b.width)) + 'px'; el.style.top = Math.min(b.height - el.offsetHeight - 6, (1 - p.y) / 2 * b.height + dy) + 'px' };
+const spotOf = (v, el, dy = 0) => { const p = tmp.copy(v).project(camera), b = el.parentElement.getBoundingClientRect(), w = el.offsetWidth; el.style.left = Math.max(w / 2 + 6, Math.min(b.width - w / 2 - 6 - (window.leP ?? 0), (p.x + 1) / 2 * b.width)) + 'px'; el.style.top = Math.min(b.height - el.offsetHeight - 6, (1 - p.y) / 2 * b.height + dy) + 'px' };
 /* máy quay ở poster dọc: chừa chỗ cho tên trò ở trên và nút ở dưới */
 function tallPoster(t, W, w, h) {
   const o = canvas.getBoundingClientRect().y, top = $('poster').querySelector('h1').getBoundingClientRect().bottom - o, bot = $('poster').querySelector('p').getBoundingClientRect().y - o;
@@ -556,6 +557,7 @@ const TIENG = (() => {
     da: (a, o, t) => { not(a, o, t, 210, .16, .5, 'sine', 70); xi(a, o, t, .06, .25, 1500, 700, .7, .002) },
     cung: (a, o, t) => { not(a, o, t, 300, .22, .22, 'triangle', 190); xi(a, o, t, .30, .16, 2600, 900, 1.4, .01) },
     phap: (a, o, t) => { not(a, o, t, 170, .12, .45, 'sine', 90); xi(a, o, t, .05, .2, 2200, 1200, .9, .001) },
+    giot: (a, o, t) => { not(a, o, t, 620, .10, .20, 'sine', 1500); not(a, o, t + .09, 900, .16, .12, 'sine', 1900) },
     vut: (a, o, t) => xi(a, o, t, .55, .18, 500, 1700, 1.6, .2),
     keng: (a, o, t) => { chuong(a, o, t, 1175, .13); chuong(a, o, t + .07, 1568, .10) },
   };
@@ -669,6 +671,7 @@ await document.fonts.load('800 78px "Baloo 2"', '0123456789 m').catch(() => {});
 const RB = 1.36, YB = 1.62, Z0 = 2.75, Y0 = 1.10, MET = .42, VG = RB * .2, VONG = ['#ffc62e', '#f0414f', '#3c9cf0', '#33406f', '#ffffff'], DAI = 165;
 const bia1 = (c, v) => `<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#fff"/>${v ? `<circle cx="20" cy="20" r="16" fill="none" stroke="#d8dff0" stroke-width="2"/><circle cx="20" cy="20" r="9.5" fill="${c}" stroke="#22336b" stroke-width="1.6"/>` : '<path d="M12 12l16 16M28 12L12 28" stroke="#7b829c" stroke-width="5.5" stroke-linecap="round"/>'}</svg>`;
 const INFO = [['10', '#ffc62e', '#b97f00', '#4a3000', '#a87200'], ['9', '#f0414f', '#a81f33', '#fff'], ['8', '#3c9cf0', '#1c62a8', '#fff'], ['7', '#46558c', '#26315c', '#fff'], ['6', '#ffffff', '#b9c4de', '#22336b', '#5a678f'], ['Trượt', '#9aa1b8', '#666d86', '#fff']].map(([n, k, d, t, so], i) => ({ name: n, icon: bia1(VONG[i], i < 5), css: `--k:${k};--d:${d};--t:${t};--so:${so ?? d}` }));
+window.leP = 52;
 const DIEM = [10, 9, 8, 7, 6, 0], OX = new V3(0, 0, -1);
 /* khán đài ba mặt sân */
 {
@@ -703,7 +706,7 @@ function duong(q, s, out) { const L = q.R * MET, w = q.gio * VG * (s / q.Lt) ** 
 /* nút HUD trên cảnh */
 $('view').insertAdjacentHTML('beforeend', `<div class="the" id="culi" style="left:10px"></div><div class="the" id="gio" style="right:10px"></div><div id="thuoc" aria-hidden="true"><div class="o">${[5, 10, 15, 20, 25, 30, 35].map(m => `<i class="${m % 10 ? '' : 'l'}" style="top:${(35 - m) / 30 * 100}%"></i>${m % 10 ? '' : `<span style="top:${(35 - m) / 30 * 100}%">${m}</span>`}`).join('')}<div class="moc" id="moc">${bia1('#ffc62e', 1)}</div><div class="k" id="kim"></div></div></div>`);
 const MT = d => `<svg viewBox="0 0 26 24" aria-hidden="true"><path d="${d > 0 ? 'M2 8h11V2l11 10-11 10v-6H2z' : 'M24 8H13V2L2 12l11 10v-6h11z'}" fill="#8fe0ff"/></svg>`;
-function hud() { $('culi').innerHTML = `Bia cách <b>${bia.m} m</b>`; $('gio').innerHTML = gio.n ? `Gió ${MT(gio.d).repeat(gio.n)} <b>${gio.n} vòng</b>` : 'Lặng gió'; $('gio').setAttribute('aria-label', gio.n ? `Gió đẩy tên sang ${gio.d > 0 ? 'phải' : 'trái'} ${gio.n} vòng` : 'Lặng gió'); $('moc').hidden = turn > 0; $('moc').style.top = (35 - bia.m) / 30 * 100 + '%' }
+function hud() { $('culi').innerHTML = `Bia cách <b>${bia.m} m</b>`; $('gio').innerHTML = gio.n ? `${$('view').clientWidth < 330 ? '' : 'Gió'} ${MT(gio.d).repeat(gio.n)} <b>${gio.n} vòng</b>` : 'Lặng gió'; $('gio').setAttribute('aria-label', gio.n ? `Gió đẩy tên sang ${gio.d > 0 ? 'phải' : 'trái'} ${gio.n} vòng` : 'Lặng gió'); $('moc').hidden = turn > 0; $('moc').style.top = (35 - bia.m) / 30 * 100 + '%' }
 const kim = () => { $('kim').classList.toggle('on', keoTo > 0); $('kim').style.top = (35 - tamBan(NGAM.p)) / 30 * 100 + '%' };
 
 const Q1 = new Q4(), dir = new V3(), pp = new V3(), nhin = new V3(), E1 = new THREE.Euler(0, 0, 0, 'YXZ'), m4 = new THREE.Matrix4(); let fv = .325, theo = null, xem = false;
