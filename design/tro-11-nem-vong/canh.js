@@ -1,55 +1,76 @@
-/* ================= trò 11: chọn vịt, chai hay cúp rồi ném vòng; càng xa càng khó trúng ================= */
-const TILE = [.6, .4, .2], RV = .445, rv = .046, COC = new V3(1.98, 0, 2.3), DUNG = new V3(1.12, 0, 2.35);
-const VAT = [[G.vit, 1.14, .40, .62], [G.chai, 1.12, rv, .52], [G.cup, 1.0, rv, .50]].map(([o, cao, nam, mat]) => ({ o, p: o.position.clone(), cao, nam, mat, n: 0, nay: -9 }));
-const anh = [chup(G.vit, G.vit.position.clone().add(new V3(0, .58, 0)), 1.42, '#cfeaff', .22), chup(G.chai, G.chai.position.clone().add(new V3(0, .53, 0)), 1.28, '#d5f5dc', .1), chup(G.cup, G.cup.position.clone().add(new V3(0, .52, 0)), 1.26, '#ffdcd2', .1)];
+/* ================= trò 11: kéo ngược rồi thả để ném vòng; canh lực cho đúng bậc, canh hướng cho đúng món ================= */
+const RV = .445, rv = .046, DAI = 165, S0 = new V3(0, .98, 2.75), GOC = 58 * D, TG = Math.tan(GOC), CG = Math.cos(GOC), GT = 9.2, COC = new V3(-1.95, 0, 2.05);
+const anh = [chup(G.vit, G.vit.position.clone().add(new V3(0, .58, 0)), 1.42, '#cfeaff', .22), chup(G.chai, G.chai.position.clone().add(new V3(0, .53, 0)), 1.28, '#d5f5dc', .1), chup(G.cup, G.cup.position.clone().add(new V3(0, .50, 0)), 1.34, '#ffdcd2', .1)];
+/* ba vịt, hai chai, một cúp chạy qua lại. cao: đỉnh món, nam: vòng nằm ở đâu, T: lệch bao nhiêu vẫn lọt */
+window.leP = 52;
+const LOAI = [{ cao: 1.14, nam: .40, T: .27, r: .40 }, { cao: 1.12, nam: rv, T: .25, r: .30 }, { cao: 1.0, nam: rv, T: .22, r: .33 }], VAT = [];
+[[G.vit, [-1.55, 0, 1.55]], [G.chai, [-.80, .80]], [G.cup, [0]]].forEach(([g, xs], k) => { const cha = g.parent; xs.forEach((x, i) => { const o = i ? g.clone() : g; cha.add(o); o.position.x = x; VAT.push({ k, o, p: o.position, x0: x, ...LOAI[k], n: 0, nay: -9, ph: i * 1.7 }) }) });
+G.cup.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.emissive = new THREE.Color(0x5c3c06); o.material.metalness = 0; o.material.roughness = .22 } });
+const bacCao = z => z > .75 ? 0 : z > -.05 ? .42 : z > -.85 ? .85 : 1.28; // độ cao của bậc ở vị trí z
 const INFO = [['Vịt', '#ffc62e', '#c98d00', '#4a3000', '#a87200'], ['Chai', '#2fb866', '#1a7c42', '#fff'], ['Cúp', '#f4744f', '#b43f1d', '#fff']].map(([n, k, d, t, so], i) => ({ name: n, icon: `<img src="${anh[i]}" alt="" width="40" height="40">`, css: `--k:${k};--d:${d};--t:${t};--so:${so ?? d}` }));
 INFO.push({ name: 'Trượt', icon: '<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#fff"/><path d="M12 12l16 16M28 12L12 28" stroke="#7b829c" stroke-width="5.500" stroke-linecap="round"/></svg>', css: '--k:#9aa1b8;--d:#666d86;--t:#fff' });
 { const cho = []; for (let i = 0; i < 4; i++) for (let x = -8 + (i % 2) * .28; x < 8.1; x += .56) if (Math.abs(Math.sin(x * 12.9 + i * 4.1)) > .13) cho.push({ x: x + Math.sin(x * 31) * .05, y: .55 + i * .52 + .08, z: -(5.6 + i * .62 + .1) }); khanGia(cho) }
-/* mười chiếc vòng sọc, xếp sẵn trên cọc cạnh Tí Nghé */
+/* mười chiếc vòng sọc, xếp sẵn trên cọc */
 const MAU = [0xf0535f, 0x3c8cf0, 0xa578e6, 0xff8a2a, 0x2fb8a8].map(c => new THREE.Color(c)), TR = new THREE.Color(0xffffff);
 const vong = Array.from({ length: TURNS }, (_, i) => {
   const g = new THREE.TorusGeometry(RV, rv, 14, 56).rotateX(Math.PI / 2), p = g.attributes.position, c = new Float32Array(p.count * 3); for (let k = 0; k < p.count; k++) (Math.floor((Math.atan2(p.getZ(k), p.getX(k)) / (2 * Math.PI) + 1) * 8 + .001) % 2 ? TR : MAU[i % 5]).toArray(c, k * 3); g.setAttribute('color', new THREE.BufferAttribute(c, 3));
-  const o = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .38 })); o.castShadow = o.receiveShadow = true; scene.add(o); return { o, mode: 'coc', y: 0 };
+  const o = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .38 })); o.castShadow = o.receiveShadow = true; scene.add(o); return { o, st: 'coc', v: new V3(), w: 0 };
 }); G.coc_vong.position.set(COC.x, 0, COC.z);
-const NAM = [[-1.95, 1.5], [-.95, 1.45], [.05, 1.5], [-1.45, 2.2], [-.45, 2.2]]; // chỗ vòng rơi trên cỏ
-let conLai = TURNS, truotN = 0; const xepCoc = (v, k) => { v.mode = 'coc'; v.k = k; v.o.position.set(COC.x, .15 + k * .088, COC.z); v.o.rotation.set(0, k * .7, 0) };
-function xepLai() { conLai = TURNS; truotN = 0; VAT.forEach(v => { v.n = 0 }); vong.forEach((v, i) => xepCoc(v, TURNS - 1 - i)) }
-/* mũi tên nhún trên ba đích */
-const tenMat = ['#ffd21f', '#ff5a36'].map(c => new THREE.SpriteMaterial({ depthWrite: false, toneMapped: false, map: plate('', 128, 128, x => { x.lineJoin = 'round'; const d = () => { x.beginPath(); x.moveTo(46, 20); x.lineTo(82, 20); x.lineTo(82, 56); x.lineTo(108, 56); x.lineTo(64, 108); x.lineTo(20, 56); x.lineTo(46, 56); x.closePath() }; d(); x.lineWidth = 28; x.strokeStyle = '#22336b'; x.stroke(); x.lineWidth = 15; x.strokeStyle = '#fff'; x.stroke(); x.fillStyle = c; x.fill() }) })), chi = VAT.map(() => { const m = new THREE.Sprite(tenMat[0]); m.renderOrder = 12; scene.add(m); return m }); let tro = -1;
-const tayNo = new V3(), dinh = new V3(), q0 = new V3(), q1 = new V3();
-function bez(a, m, z, k, p) { return p.set((1 - k) ** 2 * a.x + 2 * k * (1 - k) * m.x + k * k * z.x, (1 - k) ** 2 * a.y + 2 * k * (1 - k) * m.y + k * k * z.y, (1 - k) ** 2 * a.z + 2 * k * (1 - k) * m.z + k * k * z.z) }
-function vongTick() {
-  const w = calm ? .4 : 1;
-  vong.forEach(v => {
-    if (v.mode !== 'bay') return; const t = now - v.t0, o = v.o, A = .26, B = .62, d = VAT[v.h];
-    if (t < A) { const k = ease(t / A); o.position.lerpVectors(v.from, tayNo, k); o.position.y += Math.sin(k * Math.PI) * .3; return }
-    if (t < A + B) { const k = (t - A) / B; q0.addVectors(tayNo, v.dinh).multiplyScalar(.5); q0.y = Math.max(tayNo.y, v.dinh.y) + .95; bez(tayNo, q0, v.dinh, k, o.position); o.rotation.set(Math.sin(k * Math.PI) * -.45 * w, v.quay + k * 9 * w, Math.sin(k * 9) * .16 * w); return }
-    const s = t - A - B;
-    if (v.trung) { const k = clamp(s / .30), kk = k * k; o.position.set(v.dinh.x + (d.p.x - v.dinh.x) * k, v.dinh.y + (v.y - v.dinh.y) * kk, v.dinh.z + (d.p.z - v.dinh.z) * k); const e = Math.exp(-Math.max(0, s - .3) * 7); o.rotation.set(v.ng[0] + Math.sin(s * 34) * .16 * e * w * k, v.quay + 9 * w + k, v.ng[1] + Math.cos(s * 30) * .14 * e * w * k); if (s > 1.1) { o.rotation.set(v.ng[0], v.quay, v.ng[1]); v.mode = 'yen' } return }
-    const k = clamp(s / .66); q0.addVectors(v.dinh, v.roi).multiplyScalar(.5); q0.y = v.dinh.y + .75; bez(v.dinh, q0, v.roi, k, o.position); o.rotation.set(k * 6.283 * w, v.quay, Math.sin(k * 3.14) * .8 * w); if (k >= 1) { const u = s - .66, e = Math.exp(-u * 6); o.position.y = v.roi.y + Math.abs(Math.sin(u * 15)) * .14 * e * w; o.rotation.set(Math.sin(u * 28) * .13 * e * w, v.quay, 0); if (u > .8) { o.position.copy(v.roi); o.rotation.set(0, v.quay, 0); v.mode = 'yen' } }
+function xepLai() { VAT.forEach(v => { v.n = 0 }); vong.forEach((v, i) => { v.st = 'coc'; v.o.position.set(COC.x, .15 + (TURNS - 1 - i) * .088, COC.z); v.o.rotation.set(0, i * .7, 0) }) }
+
+/* ---------- lực p từ 0 tới 1, hướng yaw ---------- */
+const NGAM = { p: 0, yaw: 0 }; let keoTo = 0, keo = 0, giu = -1, giuAt = 0; const vHai = p => (1 + 3 * p) * GT / (2 * CG * CG); // bình phương vận tốc ném
+const cuaKeo = (x, y) => ({ p: clamp((y - 12) / (DAI - 12)), yaw: Math.max(-.62, Math.min(.62, -x * .0042)) });
+const vanToc = (q, out) => { const v = Math.sqrt(vHai(q.p)); return out.set(Math.sin(q.yaw) * v * CG, v * Math.sin(GOC), -Math.cos(q.yaw) * v * CG) };
+/* lực và hướng cần có để vòng lọt món v (cúp thì đón đầu) */
+function canCho(v, lx = 0, lz = 0) { let x = v.p.x, q; for (let n = 0; n < 5; n++) { const dx = x + lx - S0.x, dz = v.p.z + lz - S0.z, s = Math.hypot(dx, dz), y = v.p.y + v.cao + .05, K = s * s / (S0.y + s * TG - y); q = { p: (K - 1) / 3, yaw: Math.atan2(dx, -dz) }; x = v.k === 2 ? cupX(cupT + s / (Math.sqrt(vHai(q.p)) * CG)) : x } return q }
+let cupT = 0; const CUPA = .85, cupX = t => Math.sin(t * Math.PI * 2 / 8.5) * CUPA;
+const CH = 16, cham = new THREE.InstancedMesh(new THREE.SphereGeometry(.052, 12, 9), new THREE.MeshBasicMaterial({ toneMapped: false }), CH), q0 = new V3(), q1 = new V3(); cham.frustumCulled = false; for (let i = 0; i < CH; i++) cham.setColorAt(i, new THREE.Color(i % 2 ? 0xffffff : 0xffd21f)); scene.add(cham);
+/* thước lực mười nấc */
+$('view').insertAdjacentHTML('beforeend', `<div id="thuoc" aria-hidden="true"><div class="o">${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(m => `<i class="${m % 2 ? '' : 'l'}" style="top:${100 - m * 10}%"></i>${m % 2 ? '' : `<span style="top:${100 - m * 10}%">${m}</span>`}`).join('')}<div class="k" id="kim"></div></div></div><div class="the" id="luc" style="right:10px">Lực</div>`);
+const kim = () => { $('kim').classList.toggle('on', keoTo > 0); $('kim').style.top = 100 - NGAM.p * 100 + '%' };
+
+/* ---------- vòng bay, lọt, nảy ---------- */
+let bay = null; const dangO = v => VAT.find(o => Math.abs(bacCao(o.p.z) - (v.o.position.y - rv)) < .3 && Math.hypot(v.o.position.x - o.p.x, v.o.position.z - o.p.z) < .80);
+function buoc(v, h) {
+  const p = v.o.position, y0 = p.y; v.v.y -= GT * h; p.addScaledVector(v.v, h);
+  if (v.st === 'bay') for (const o of VAT) {
+    const d = Math.hypot(p.x - o.p.x, p.z - o.p.z), top = o.p.y + Math.max(o.cao, o.nam + o.n * .078) + .05;
+    if (v.v.y < 0 && y0 >= top && p.y < top && d < o.T) { v.st = 'lot'; v.vat = o; v.t1 = now; v.tu = p.clone().sub(o.p); v.den = o.nam + o.n++ * .078; o.nay = now + .22; v.xong(o); return }
+    if (d < o.r + .16 && p.y < top - .06 && p.y > o.p.y) { v.st = 'nay'; o.nay = now; o.lac = Math.sign(p.x - o.p.x) || 1; v.v.set((p.x - o.p.x) * 2.2, 1.9, 1.9 + Math.random() * .8); v.cham = o; return }
+  }
+  if (p.z < -1.72) { p.z = -1.72; v.v.z = Math.abs(v.v.z) * .3 } if (Math.abs(p.x) > 2.1 && p.z < .9) { p.x = Math.sign(p.x) * 2.1; v.v.x *= -.4 }
+  const g = bacCao(p.z) + rv; if (p.y < g) {
+    if (g - p.y > .16 && v.v.z < 0) { v.v.z = 1.1; p.z += .06; v.st = 'nay' } // đập vào mặt trước của bậc
+    else { p.y = g; if (v.st === 'bay') v.st = 'nay'; v.so = (v.so ?? 0) + 1; v.v.y = Math.abs(v.v.y) * .34; v.v.x *= .5; v.v.z *= .45; if (Math.abs(v.v.y) < .5 || v.so > 5) { const o = dangO(v); if (o && v.so < 9) v.v.set((p.x > o.p.x ? 1 : -1) * .5, 1.6, 1.7); else { v.st = 'yen'; const de = vong.filter(q => q !== v && q.st === 'yen' && Math.hypot(q.o.position.x - p.x, q.o.position.z - p.z) < .9 && Math.abs(q.o.position.y - p.y) < .3).length; p.y += de * .092; v.t2 = now } } }
+  }
+}
+function vongTick(dt) {
+  const w = calm ? .35 : 1;
+  vong.forEach((v, i) => {
+    const o = v.o; if (v.st === 'tay') { const k = out3(clamp((now - giuAt) / .35)), f = Math.sin(now * 2.2) * .02 * w; q0.set(S0.x + NGAM.yaw * -1.0 * keo, S0.y - .30 * keo + f, S0.z + .62 * keo); if (k < 1) { o.position.lerpVectors(v.tu, q0, k); o.position.y += Math.sin(k * Math.PI) * .4 } else o.position.lerp(q0, 1 - Math.exp(-dt * 24)); o.rotation.set(.42 + keo * .35, now * .8 * w, 0, 'XYZ'); return }
+    if (v.st === 'bay' || v.st === 'nay') { const n = Math.max(1, Math.ceil(dt * 240)); for (let j = 0; j < n && (v.st === 'bay' || v.st === 'nay'); j++) buoc(v, dt / n); if (v.st === 'bay') o.rotation.set(-.30 * w + Math.sin(now * 14) * .06 * w, o.rotation.y + dt * 11 * w, 0); else if (v.st === 'nay') o.rotation.set(o.rotation.x + dt * 5 * w, o.rotation.y + dt * 3, o.rotation.z + dt * 2 * w); if (v.st !== 'bay' && v.st !== 'lot' && !v.bao) { v.bao = true; at(.38, () => v.xong(null)) } return }
+    if (v.st === 'yen') { const k = 1 - Math.exp(-dt * 14), r = x => x - Math.round(x / Math.PI) * Math.PI; o.rotation.x -= r(o.rotation.x) * k; o.rotation.z -= r(o.rotation.z) * k; return }
+    if (v.st === 'lot') { const s = now - v.t1, k = clamp(s / .30), e = Math.exp(-Math.max(0, s - .3) * 7); o.position.set(v.vat.p.x + v.tu.x * (1 - k), v.vat.p.y + v.tu.y + (v.den - v.tu.y) * k * k, v.vat.p.z + v.tu.z * (1 - k)); o.rotation.set(Math.sin(s * 34) * .16 * e * w * k, o.rotation.y, Math.cos(s * 30) * .14 * e * w * k) }
   });
-  VAT.forEach((v, i) => { const t = now - v.nay, e = t < 1 ? Math.exp(-t * 5) * w : 0, h = tro === i && phase === 'ready' ? Math.sin(now * 9) * .035 * w : 0; v.o.scale.set(1 + Math.sin(t * 24) * .07 * e, 1 - Math.sin(t * 24) * .09 * e, 1 + Math.sin(t * 24) * .07 * e); v.o.rotation.z = h + (v.lac ?? 0) * Math.sin(t * 20) * .12 * e; v.o.rotation.y = i === 0 ? Math.sin(now * .9) * .10 * w : 0 });
+  if (phase !== 'end' || true) cupT += dt * (calm ? .6 : 1) * (document.body.dataset.view === 'play' ? 1 : .6);
+  VAT.forEach(v => { if (v.k === 2) v.p.x = cupX(cupT); const t = now - v.nay, e = t >= 0 && t < 1 ? Math.exp(-t * 5) * w : 0; v.o.scale.set(1 + Math.sin(t * 24) * .07 * e, 1 - Math.sin(t * 24) * .09 * e, 1 + Math.sin(t * 24) * .07 * e); v.o.rotation.z = (v.lac ?? 0) * Math.sin(t * 20) * .12 * e + (v.k ? 0 : Math.sin(now * 1.7 + v.ph) * .03 * w); v.o.rotation.y = v.k ? 0 : Math.sin(now * .9 + v.ph) * .16 * w });
 }
-/* Tí Nghé ném */
-let nemAt = -9, nemH = 0;
-function heroTick() {
-  if (document.body.dataset.view === 'poster' && canvas.clientWidth >= canvas.clientHeight && now - nemAt > 3) { } const t = now - nemAt, d = VAT[nemH].p, g = Math.atan2(d.x - hero.position.x, d.z - hero.position.z), k = ease(clamp(t / .2)) * (1 - ease(clamp((t - .95) / .4))), nem = clamp((t - .26) / .12) * clamp((.7 - t) / .3), da = clamp(t / .2) * clamp((.32 - t) / .1);
-  const go = g < 0 ? g + 2 * Math.PI : g, ng = -.35; hero.rotation.set(.22 * nem - .16 * da, ng + ((go > Math.PI ? go - 2 * Math.PI : go) - ng) * k, 0, 'YXZ'); hero.position.y = Math.sin(clamp((t - .2) / .4) * Math.PI) * .16;
-}
+const goc = { p: new V3(), n: new V3() }; let gan = 0;
 function tick(dt) {
-  camTick(dt); denTick(dt); khanTick(); vongTick(); heroTick(); const w = calm ? 0 : 1, on = phase === 'ready';
-  chi.forEach((m, i) => { const v = VAT[i]; m.visible = on; m.material = tenMat[+(tro === i)]; m.position.set(v.p.x, v.p.y + Math.max(v.cao, v.nam + v.n * .075) + .26 + Math.abs(Math.sin(now * 3.4 - i * .6)) * .13 * w, v.p.z); m.scale.setScalar(tro === i ? .52 : .42) });
+  if (document.body.dataset.view === 'play') { gan += ((phase === 'roll' || phase === 'show' ? 1 : 0) - gan) * (1 - Math.exp(-dt * 3.5)); aim.p.copy(goc.p).addScaledVector(goc.n, gan * 2.6 * (calm ? 0 : 1)) } camTick(dt); denTick(dt); khanTick(); keo += (keoTo - keo) * (1 - Math.exp(-dt * 20)); vongTick(dt); const w = calm ? 0 : 1;
+  cham.visible = keoTo > 0 && phase === 'ready'; if (cham.visible) { const v = vanToc(NGAM, q1), T = turn ? v.y / GT * 1.22 : v.y / GT * 1.85; for (let i = 0; i < CH; i++) { const t = T * ((i + (w ? now * 1.4 % 1 : .5)) / CH) + .06; M.position.set(S0.x + v.x * t, S0.y + v.y * t - GT * t * t / 2, S0.z + v.z * t); M.rotation.set(0, 0, 0); M.scale.setScalar(1.3 - i / CH * .6); M.updateMatrix(); cham.setMatrixAt(i, M.matrix) } cham.instanceMatrix.needsUpdate = true }
   for (let i = 1; i <= 2; i++) { const o = G['co' + i]; o.scale.x = i === 1 ? -1 : 1; o.rotation.y = Math.sin(now * 1.9 + i) * .30 * w }
-  if (sumOn) { low.set(-.5, .02, 2.75); spotOf(low, $('sum')) }
+  if (sumOn) { low.set(0, .02, 2.2); spotOf(low, $('sum')) }
 }
-function tai(e) { const r = canvas.getBoundingClientRect(); let b = -1, best = 1e9; VAT.forEach((v, i) => { low.copy(v.p); low.y += .35; const [x, y] = screenOf(low), d = Math.hypot((e.clientX - x) * 1.1, e.clientY - y); if (d < best) { best = d; b = i } }); return best < Math.max(60, r.width * .19) ? b : -1 }
 
 /* ---------- khung hình ---------- */
 function shoot() {
-  const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); const wide = w >= h, play = document.body.dataset.view === 'play'; G.cannon_l.visible = G.cannon_r.visible = false;
-  hero.scale.setScalar(.62); hero.position.copy(DUNG); tayNo.set(DUNG.x - .30, 1.12, DUNG.z - .25);
-  if (play) fit([new V3(-2.36, .3, .25), new V3(2.36, .3, .25), new V3(1.6, 2.95, -.95), new V3(-1.6, 2.4, .25), new V3(-1.9, 0, 2.6), new V3(2.42, 0, 2.6)], 10 * D, 0, { top: 4, b: 4 });
-  else fit(wide ? [new V3(-2.7, 0, .9), new V3(2.6, 0, .9), new V3(0, 3.95, .5), new V3(2.5, 0, 2.7), new V3(0, 0, 2.7)] : [new V3(-2.4, .2, .25), new V3(2.4, .2, .25), new V3(0, 3.5, .9), new V3(2.45, 0, 2.6), new V3(-1.8, 0, 2.6)], 8 * D, wide ? -.16 : 0, posterInset());
+  const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); const wide = w >= h, play = document.body.dataset.view === 'play', far = w / h > 1.25; G.cannon_l.visible = G.cannon_r.visible = false;
+  const pw = !play && wide; hero.scale.setScalar(play ? .54 : .62); hero.position.set(pw ? 1.72 : -1.86, 0, play ? 2.05 : 1.75); hero.rotation.set(0, pw ? -.35 : .4, 0); COC.x = pw ? -1.72 : 1.72; G.coc_vong.position.copy(COC); vong.forEach(v => { if (v.st === 'coc') v.o.position.x = COC.x });
+  if (play) fit([new V3(-2.30, .3, .85), new V3(2.30, .3, .85), new V3(1.6, 2.85, -.95), new V3(-1.6, 2.85, .25), new V3(-1.2, .22, 3.1), new V3(1.2, .22, 3.1)], 13 * D, 0, { top: 4, b: 4, r: Math.min(62, w * .13) });
+  else fit(wide ? [new V3(-2.7, 0, .9), new V3(2.6, 0, .9), new V3(0, 3.95, .5), new V3(2.5, 0, 2.7), new V3(0, 0, 2.7)] : [new V3(-2.4, .2, .25), new V3(2.4, .2, .25), new V3(0, 3.5, .9), new V3(2.3, 0, 2.3), new V3(-1.8, 0, 2.6)], 8 * D, wide ? -.16 : 0, posterInset());
+  goc.p.copy(aim.p); goc.n.set(0, 0, -1).applyQuaternion(aim.q);
 }
 
 /* ================= luật ================= */
@@ -58,40 +79,38 @@ const TEN = ['vịt', 'chai', 'cúp'];
 function draw(moi = -1) {
   $('leftText').textContent = turn >= TURNS ? 'Xong 10 lần ném' : `Lần ném ${Math.min(TURNS, turn + (phase === 'show' ? 0 : 1))} / ${TURNS}`; $('mine').innerHTML = `Ném trúng <b style="--k:#22408c">${turn - tally[3]}</b>`;
   drawHuy(['Vịt', 'Chai', 'Cúp'], [0, 1, 2].map(i => tally[i] > 0), moi); drawSan(q => ({ cls: q.i < 3 ? 'ok' : 'no', css: INFO[q.i].css, html: INFO[q.i].icon, ten: q.i < 3 ? 'trúng ' + TEN[q.i] : 'trượt' })); drawBang(INFO, tally, 'Kết quả', phase === 'show' ? last : -1);
-  $('act').innerHTML = phase === 'ready' ? `<div class="muc" role="group" aria-label="Chọn đích để ném">${TEN.map((n, i) => `<button class="btn main" data-muc="${i}"><img src="${anh[i]}" alt="">${INFO[i].name}</button>`).join('')}</div>` : '';
+  $('act').innerHTML = phase === 'ready' ? '<span class="nhac">Giữ trong cảnh, kéo xuống rồi thả tay.<br>Kéo dài thì vòng bay xa.</span>' : '';
 }
-function reset() { newGame(); tally = [0, 0, 0, 0]; last = -1; tro = -1; nemAt = -9; xepLai(); phase = 'ready'; draw(); reframe(true); say('Em muốn ném vào đâu?', 3600) }
-/* ném vòng thứ i vào đích h */
-function nemVong(i, h, trung, xong) {
-  const v = vong[i], d = VAT[h]; nemAt = now; nemH = h; v.mode = 'bay'; if (phase !== 'none') phat('vut'); v.t0 = now; v.h = h; v.trung = trung; v.from = v.o.position.clone(); v.quay = Math.random() * 6; conLai--;
-  const cao = Math.max(d.cao, d.nam + d.n * .075);
-  if (trung) { v.y = d.p.y + d.nam + d.n * .078; v.ng = h ? [0, 0] : [wild(.12), wild(.12)]; v.dinh = d.p.clone(); v.dinh.y += cao + .16; d.n++ }
-  else { const s = Math.random() < .5 ? -1 : 1; v.dinh = d.p.clone().add(new V3(s * .44, cao + .02, .16)); const [x, z] = NAM[truotN % 5]; v.roi = new V3(x, rv + Math.floor(truotN / 5) * .09, z); truotN++; d.lac = s }
-  at(.88, () => { if (!trung) d.nay = now }); at(trung ? 1.16 : 1.0, () => { if (trung) { if (phase !== 'none') phat('keng'); d.nay = now; ringOut(low.copy(d.p).setY(d.p.y + .06), .95); sparkle(d.p.clone().setY(d.p.y + .6), 18, '#ffc62e', 2.2) } xong(trung) });
+function cam(i) { const v = vong[i]; v.st = 'tay'; v.tu = v.o.position.clone(); v.so = 0; v.bao = false; giuAt = now }
+function reset() { newGame(); tally = [0, 0, 0, 0]; last = -1; keoTo = keo = 0; NGAM.p = NGAM.yaw = 0; gan = 0; xepLai(); cam(0); phase = 'ready'; draw(); kim(); reframe(true); say('Vịt ở gần thì ném nhẹ, cúp ở xa thì ném mạnh!', 5200) }
+/* ném vòng i với lực và hướng q */
+function nemVong(i, q, xong) { const v = vong[i]; v.st = 'bay'; v.bao = false; v.so = 0; v.o.position.copy(S0); vanToc(q, v.v); v.q = q; v.xong = xong; keoTo = 0; bay = v; if (phase !== 'none') phat('vut') }
+function nem(x, y) {
+  if (phase !== 'ready') return; hush(); let q = cuaKeo(x, y); if (force && Math.random() < .9) { const k = [2, 1, 0].find(k => !tally[k]) ?? turn % 3; q = canCho(any(VAT.filter(v => v.k === k)), wild(.12), wild(.12)) } phase = 'roll'; draw(); nemVong(turn, q, o => ra(o)); kim();
 }
-function nem(h) {
-  if (phase !== 'ready') return; hush(); tro = -1; const trung = Math.random() < (force ? .9 : TILE[h]); phase = 'roll'; draw(); nemVong(turn, h, trung, t => ra(h, t));
+/* nói cho em biết trượt vì sao, so với món gần chỗ vòng tới nhất */
+function viSao(v) {
+  if (v.cham) return `Chạm ${TEN[v.cham.k]} rồi, suýt trúng!`; const k = v.q.p, o = [...VAT].sort((a, b) => { const f = o => { const c = canCho(o); return Math.abs(c.p - k) * 2 + Math.abs(c.yaw - v.q.yaw) }; return f(a) - f(b) })[0], c = canCho(o), dp = k - c.p, dy = v.q.yaw - c.yaw;
+  return Math.abs(dy) * o.p.distanceTo(S0) > Math.abs(dp) * 3.2 ? `Vòng bay lệch ${dy > 0 ? 'phải' : 'trái'} rồi!` : dp > 0 ? 'Mạnh tay quá, vòng bay qua!' : 'Nhẹ tay quá, vòng chưa tới!';
 }
-function ra(h, trung) {
-  last = trung ? h : 3; tally[last]++; if (trung) right++; hist.push({ i: last }); turn++; phase = 'show'; const m = trung && tally[h] === 1; draw(m ? h : -1);
-  if (trung) { hoLen(m ? 2.2 : 1.2); act('Cheer', 1.8); shout(`Trúng ${TEN[h]}!`); if (m) { boom(); medalN = 1; medalAt = now + .2; medalFrom.copy(VAT[h].p).setY(VAT[h].p.y + .8); medalTo.set(0, 2.0, 1.3) } } else { phat('hut'); sum('Trượt rồi, ném tiếp nhé!') };
-  at(m ? 2.6 : 1.3, () => { sum(''); $('shout').classList.remove('on'); if (turn < TURNS) { phase = 'ready'; draw() } else ket() });
+function ra(o) {
+  if (phase !== 'roll') return; const v = bay, h = o ? o.k : 3; last = h; tally[h]++; if (o) right++; hist.push({ i: h }); turn++; phase = 'show'; const m = o && tally[h] === 1; draw(m ? h : -1);
+  if (o) { phat('keng'); const p = o.p.clone(); at(.26, () => { ringOut(low.copy(p).setY(p.y + .06), .95); sparkle(p.clone().setY(p.y + .7), 18, '#ffc62e', 2.2) }); hoLen(m ? 2.2 : 1.2); act('Cheer', 1.8); shout(`Trúng ${TEN[h]}!`); if (m) { boom(); medalN = 1; medalAt = now + .2; medalFrom.copy(p).setY(p.y + .8); medalTo.set(0, 2.0, 1.3) } } else { phat('hut'); sum(viSao(v)) } v.cham = null;
+  at(m ? 2.6 : o ? 1.4 : 1.6, () => { sum(''); $('shout').classList.remove('on'); NGAM.p = NGAM.yaw = 0; if (turn < TURNS) { cam(turn); phase = 'ready'; draw(); if (turn === 1) say('Cúp chạy qua chạy lại, em đợi nó chậm lại rồi ném!', 4200) } else ket() });
 }
 function ket() {
   phase = 'end'; draw(); const thieu = TEN.filter((_, i) => !tally[i]); say(won === 3 ? 'Đủ cả ba loại, được 3 huy chương!' : won ? `Em được ${won} huy chương, còn thiếu ${thieu.join(' và ')}!` : 'Chưa trúng lần nào, ván sau mình thử tiếp nhé!');
   const top = Math.max(...tally), moc = tally.filter(n => n === top).length === 1, xong = () => { boom(); hoLen(2.6); act('Cheer', 3); say(moc ? `Đúng rồi! ${INFO[tally.indexOf(top)].name} nhiều nhất: ${top} lần.` : `Đúng rồi! Em trượt ${tally[3]} lần.`); $('act').innerHTML = `<span class="tinh">${tally.join(' + ')} = 10 lần ném</span>` };
   if (moc) hoi('Kết quả nào xảy ra nhiều lần nhất?', INFO, tally.indexOf(top), xong); else { const n = tally[3], ds = n ? [n - 1, n, n + 1] : [0, 1, 2]; hoi('Em ném trượt mấy lần?', ds.map(k => ({ name: `${k} lần` })), ds.indexOf(n), xong) }
 }
-$('play').addEventListener('click', e => { const q = e.target.closest('[data-muc]'); if (q) nem(+q.dataset.muc) });
-$('play').addEventListener('pointerover', e => { const q = e.target.closest?.('[data-muc]'); if (q) tro = +q.dataset.muc });
-canvas.addEventListener('pointermove', e => { if (phase === 'ready') { tro = tai(e); canvas.style.cursor = tro < 0 ? '' : 'pointer' } });
-canvas.addEventListener('pointerdown', e => { if (phase !== 'ready') return; const h = tai(e); if (h >= 0) nem(h) });
+keoNguoc({ dai: DAI, dang: () => phase === 'ready', keo(x, y) { const q = cuaKeo(x, y); NGAM.p = q.p; NGAM.yaw = q.yaw; keoTo = Math.max(.05, q.p); kim() }, tha: nem, bo() { keoTo = 0; NGAM.p = NGAM.yaw = 0; kim(); say('Em kéo xuống dài hơn rồi mới thả nhé!', 2400) } });
 
-/* ---------- poster: Tí Nghé ném lần lượt vào vịt, chai, cúp ---------- */
+/* ---------- poster: vòng lần lượt lọt vào vịt, chai, cúp ---------- */
 function posterLoop() {
-  reframe(true); act('Wave', 2); phase = 'none'; xepLai(); let i = 0; const P = [[0, true], [1, false], [1, true], [2, true]];
-  const go = () => { if (i >= P.length) { xepLai(); i = 0; at(1.2, go); return } const [h, t] = P[i]; nemVong(i++, h, t, k => { if (h === 2 && k) { boom(); hoLen(2.6); act('Cheer', 2.6) } else if (k) hoLen(.9); at(h === 2 ? 3.4 : 1.1, go) }) }; at(1.5, go);
+  act('Wave', 2); phase = 'none'; gan = 0; xepLai(); reframe(true); let i = 0; const P = [1, 3, 5];
+  const go = () => { if (i >= P.length) { xepLai(); i = 0; at(1.2, go); return } cam(i); at(.6, () => { keoTo = .6; at(.6, () => { const v = VAT[P[i]]; nemVong(i++, canCho(v), o => { if (o?.k === 2) { boom(); hoLen(2.6); act('Cheer', 2.6) } else if (o) hoLen(.9); at(o?.k === 2 ? 3.4 : 1.0, go) }) }) }) }; at(1.2, go);
 }
-Object.assign(calls, { frame: () => reframe(true), shoot, tick, poster: posterLoop, reset, clear() { $('act').onclick = null; document.body.classList.remove('quiz') } });
-document.body.classList.add('khu3'); start();
-window.dbg = { set speed(v) { speed = v }, nem, get s() { return { phase, turn, right, won, tally: [...tally] } } };
+Object.assign(calls, { frame: () => reframe(document.body.dataset.view !== 'play' || phase === 'none'), shoot, tick, poster: posterLoop, reset, clear() { $('act').onclick = null; document.body.classList.remove('quiz'); keoTo = 0 } });
+document.body.classList.add('khu3', 'keo'); start();
+/* dbg.can(món, lệch ngang, lệch xa): độ kéo cần có */
+window.dbg = { set speed(v) { speed = v }, can(i, lx = 0, lz = 0) { const q = canCho(VAT[i], lx, lz); return [-q.yaw / .0042, 12 + q.p * (DAI - 12)] }, nem, NGAM, vong, get s() { return { phase, turn, right, won, tally: [...tally], xong: true } } };

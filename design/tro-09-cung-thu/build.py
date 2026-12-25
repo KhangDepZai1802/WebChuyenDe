@@ -1,5 +1,5 @@
 # Sân bắn cung, bia rơm, cây cung và mũi tên cho trò 9. Chạy: blender -b --python-exit-code 1 -P build.py -- <file .glb>
-# Nút: bia (tâm bia, quay về -Y), cung (cây cung nằm ngang, gốc ở tay cầm, bắn về +Y), canh_t, canh_p (hai cánh cung, gốc ở tay cầm), ten (mũi tên, đầu nhọn ở gốc, bắn về +Y), co1, co2 (cờ gió).
+# Nút: gia (giá bia có bánh xe, gốc ở mặt đất dưới bia), bia (tâm bia, quay về -Y), khan (khán đài), cung (cây cung nằm ngang, gốc ở tay cầm, bắn về +Y), canh_t, canh_p (hai cánh cung, gốc ở tay cầm), ten (mũi tên, đầu nhọn ở gốc, bắn về +Y), co1, co2 (cờ gió).
 import os
 HERE = os.path.dirname(os.path.abspath(__file__))
 __file__ = os.path.join(HERE, "..", "chung", "x")
@@ -7,45 +7,48 @@ exec(open(os.path.join(HERE, "..", "chung", "the_thao.py"), encoding="utf-8").re
 RINGS = [(C("FFFFFF"), 1.0), (C("33406F"), .8), (C("3C9CF0"), .6), (C("F0414F"), .4), (C("FFC62E"), .2)]
 node("goc")
 node("san", (0, 0, 0), "goc")
-san_co(-7, 5.2, 13, 1.35)
-khan_dai(5.6, 7.2, 4)
+san_co(-7, 17, 12, 1.4)
 for s in (-1, 1):
-    cot_den(s * 8.4, 8.2, 6.0)
-    cay(s * 9.4, 6.4, 1.3)
-    cay(s * 11.0, 8.0, 1.6, C("49A84E"))
-    co_hoi(f"co{1 if s < 0 else 2}", s * 3.15, 1.0, 3.0, .72, (("2F7FE6", "FFFFFF", "F0535F", "FFC62E", "FFFFFF"), ("F0535F", "FFFFFF", "2F7FE6", "FFC62E", "FFFFFF"))[s > 0])
-    at("san")
-    day_co((s * 3.15, 1.0, 3.0), (s * 8.0, 4.4, 3.6), .5, 11, .17)
-doi([(-13, 21, 8, 5.0, C("9ED67A")), (13, 22, 9, 5.6, C("8CCB6E")), (0, 24, 12, 5.4, C("B4DFA0"))])
-may([(-6.5, 20, 9.2, 1.6), (5.2, 21, 10.0, 1.8), (11, 20, 8.2, 1.2), (-12, 20, 7.8, 1.2)])
+    cot_den(s * 9.8, 16.4, 6.6)
+    cay(s * 12.4, 14.5, 1.6)
+    cay(s * 14.0, 17.0, 1.9, C("49A84E"))
+    day_co((s * 5.6, 1.0, 2.9), (s * 5.6, 12.2, 2.9), .45, 22, .17)
+    for y in (1.0, 6.6, 12.2):
+        tube([(s * 5.6, y, 0), (s * 5.6, y, 2.95)], .05, WHT, "Suit", 10, 1)
+        ball((s * 5.6, y, 2.98), .09, YEL, "Shiny", 12)
+doi([(-15, 27, 9, 5.6, C("9ED67A")), (15, 28, 10, 6.2, C("8CCB6E")), (0, 30, 14, 6.4, C("B4DFA0"))])
+may([(-7.5, 27, 11.5, 2.0), (6.2, 28, 12.6, 2.2), (14, 27, 10.0, 1.5), (-15, 27, 9.6, 1.5)])
 for x in (-1, 1):  # đường bắn kẻ vôi
-    flat((x * 1.9, -2.2, .004), (.035, 3.6, .004), WHT, bev=0)
-flat((0, -2.6, .004), (1.9, .035, .004), WHT, bev=0)
-for s in (-1, 1):  # bia tập nhỏ hai bên
-    x, y = s * 4.4, 2.8
-    for q in (-1, 1):
-        tube([(x + q * .42, y - .05, 0), (x + q * .10, y + .12, 1.5)], .045, WOOD, m=8, sub=1)
-    tube([(x, y + .6, 0), (x, y + .15, 1.4)], .045, WOOD, m=8, sub=1)
-    lathe([(.60, .10), (.62, .02), (.60, -.06), (.0, -.06)][::-1], (x, y, 1.05), C("F2C75C"), seg=36, R=rot(84, 0, 0))
-    lathe([(r * .55, .105 + .001 * i) for i, r in enumerate((1, .8, .795, .6, .595, .4, .395, .2, .195, 0))], (x, y, 1.05), [RINGS[0][0]] * 2 + [RINGS[1][0]] * 2 + [RINGS[2][0]] * 2 + [RINGS[3][0]] * 2 + [RINGS[4][0]] * 2, seg=36, R=rot(84, 0, 0))
-# cuộn rơm
-for x, y, r in ((-2.75, 1.7, .52), (2.85, 1.9, .55)):
-    lathe([(0, -.42), (r * .86, -.42), (r, -.34), (r, .34), (r * .86, .42), (0, .42)], (x, y, r), lambda p, r=r: mix(C("F2C75C"), C("D9A63C"), .5 + .5 * np.sin(np.hypot(p[:, 0] - x, p[:, 2] - r) * 34 + p[:, 1] * 22)), "Soft", 40, rot(90, 0, 24 * (1 if x > 0 else -1)))
-for i, (x, y) in enumerate(((-2.2, .9), (2.25, 1.0), (-3.6, .2), (3.7, .3), (-2.4, -1.4), (2.5, -1.2))):  # hoa cỏ
+    flat((x * 2.3, 4.6, .004), (.045, 7.4, .005), WHT, bev=0)
+flat((0, -2.6, .004), (2.3, .045, .005), WHT, bev=0)
+for y in (1.45, 5.65, 9.85):  # vạch 10, 20, 30 mét
+    flat((0, y, .003), (2.3, .04, .004), WHT, bev=0)
+for x, y, r in ((-3.7, 3.7, .52), (3.8, 7.9, .55), (-3.9, 11.4, .55), (3.6, .2, .5)):  # cuộn rơm
+    lathe([(0, -.42), (r * .86, -.42), (r, -.34), (r, .34), (r * .86, .42), (0, .42)], (x, y, r), lambda p, x=x, r=r: mix(C("F2C75C"), C("D9A63C"), .5 + .5 * np.sin(np.hypot(p[:, 0] - x, p[:, 2] - r) * 34 + p[:, 1] * 22)), "Soft", 40, rot(90, 0, 24 * (1 if x > 0 else -1)))
+for i, (x, y) in enumerate(((-2.9, .9), (2.95, 1.6), (-3.2, 5.2), (3.1, 5.6), (-2.8, 8.6), (3.0, 10.0), (-2.7, -1.0), (2.75, -.6))):  # hoa cỏ
     for j in range(5):
         a = j * 1.256
-        ball((x + .055 * cos(a), y + .055 * sin(a), .14), (.045, .045, .022), [WHT, PNK, YEL][i % 3], n=8)
-    ball((x, y, .15), .035, ORG, n=8)
-    tube([(x, y, 0), (x, y, .13)], .012, LEAF_D, m=5, sub=1)
+        ball((x + .07 * cos(a), y + .07 * sin(a), .16), (.055, .055, .026), [WHT, PNK, YEL][i % 3], n=8)
+    ball((x, y, .17), .042, ORG, n=8)
+    tube([(x, y, 0), (x, y, .15)], .013, LEAF_D, m=5, sub=1)
+node("khan", (0, 0, 0), "goc")  # khán đài riêng để web xếp ba mặt
+khan_dai(5.6, 7.2, 4)
 # ================= bia to =================
 B0 = V(0, 1.6, 1.62)
+node("gia", (0, 1.6, 0), "goc")
 for s in (-1, 1):
-    tube([(s * .95, 1.45, 0), (s * .28, 1.95, 3.05)], .075, C("C98A4B"), "Suit", 12, 1)
-    ball((s * .95, 1.45, .04), (.13, .13, .06), WOOD_D, n=12)
-tube([(0, 2.9, 0), (0, 1.98, 2.9)], .075, C("C98A4B"), "Suit", 12, 1)
-box((0, 1.62, .40), (.98, .06, .07), C("B97C42"), bev=.03)
-node("bia", tuple(B0), "goc")
-RB = 1.22
+    tube([(s * .95, 1.45, .22), (s * .28, 1.95, 3.05)], .075, C("C98A4B"), "Suit", 12, 1)
+    tube([(s * .95, 1.25, .22), (s * .95, 2.85, .22)], .07, C("B97C42"), "Suit", 12, 1)
+    for y in (1.35, 2.75):  # bánh xe
+        lathe([(0, -.05), (.17, -.05), (.20, -.03), (.20, .03), (.17, .05), (0, .05)], (s * 1.06, y, .20), [YEL, YEL, NAVY, NAVY, YEL, YEL], "Suit", 24, rot(0, 90, 0))
+        ball((s * 1.12, y, .20), .05, RED, "Shiny", 10)
+    co_hoi(f"co{1 if s < 0 else 2}", s * 1.62, 1.62, 2.7, .50, (("2F7FE6", "FFFFFF", "F0535F", "FFC62E", "FFFFFF"), ("F0535F", "FFFFFF", "2F7FE6", "FFC62E", "FFFFFF"))[s > 0])
+    at("gia")
+tube([(-.95, 2.8, .22), (.95, 2.8, .22)], .06, C("B97C42"), "Suit", 12, 1)
+tube([(0, 2.75, .22), (0, 1.98, 2.9)], .075, C("C98A4B"), "Suit", 12, 1)
+box((0, 1.40, .30), (.98, .06, .09), C("B97C42"), bev=.03)
+node("bia", tuple(B0), "gia")
+RB = 1.36
 lathe([(0, -.30), (RB * .96, -.30), (RB * 1.04, -.22), (RB * 1.05, -.05), (RB * 1.0, .0)], B0, lambda p: mix(C("F2C75C"), C("CF9A35"), .5 + .5 * np.sin(np.hypot(p[:, 0], p[:, 2] - B0[2]) * 60 + p[:, 1] * 50)), "Soft", 80, rot(90, 0, 0))
 ring(B0 + V(0, .02, 0), RB * 1.02, .045, C("C1762F"), "Soft", rot(90, 0, 0), 72, 8)
 pr, cl = [(RB * .98, -.10)], [RINGS[0][0]]  # mặt đáy của khối tròn nằm khuất trong rơm

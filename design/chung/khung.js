@@ -93,7 +93,7 @@ const rings = [0, 1, 2, 3].map(() => { const m = new THREE.Mesh(new THREE.RingGe
 let ringAt = 0; function ringOut(p, size, c = 0xffe14a) { const m = rings[ringAt++ % 4]; m.position.copy(p); m.size = size; m.age = 0; m.material.color.set(c) }
 
 const camera = new THREE.PerspectiveCamera(30, 1, .1, 60);
-const spotOf = (v, el, dy = 0) => { const p = tmp.copy(v).project(camera), b = el.parentElement.getBoundingClientRect(), w = el.offsetWidth; el.style.left = Math.max(w / 2 + 6, Math.min(b.width - w / 2 - 6, (p.x + 1) / 2 * b.width)) + 'px'; el.style.top = Math.min(b.height - el.offsetHeight - 6, (1 - p.y) / 2 * b.height + dy) + 'px' };
+const spotOf = (v, el, dy = 0) => { const p = tmp.copy(v).project(camera), b = el.parentElement.getBoundingClientRect(), w = el.offsetWidth; el.style.left = Math.max(w / 2 + 6, Math.min(b.width - w / 2 - 6 - (window.leP ?? 0), (p.x + 1) / 2 * b.width)) + 'px'; el.style.top = Math.min(b.height - el.offsetHeight - 6, (1 - p.y) / 2 * b.height + dy) + 'px' };
 /* máy quay ở poster dọc: chừa chỗ cho tên trò ở trên và nút ở dưới */
 function tallPoster(t, W, w, h) {
   const o = canvas.getBoundingClientRect().y, top = $('poster').querySelector('h1').getBoundingClientRect().bottom - o, bot = $('poster').querySelector('p').getBoundingClientRect().y - o;

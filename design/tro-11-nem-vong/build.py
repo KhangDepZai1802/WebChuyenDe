@@ -1,5 +1,5 @@
 # Quầy ném vòng cho trò 11. Chạy: blender -b --python-exit-code 1 -P build.py -- <file .glb>
-# Nút: vit, chai, cup (gốc ở đáy, đứng sẵn trên bục), coc_vong (cọc xếp vòng cạnh Tí Nghé), co1, co2.
+# Nút: vit, chai, cup (gốc ở đáy, đứng ở giữa bậc của mình; web nhân bản thêm vịt và chai), coc_vong (cọc xếp vòng cạnh Tí Nghé), co1, co2.
 import os
 HERE = os.path.dirname(os.path.abspath(__file__))
 __file__ = os.path.join(HERE, "..", "chung", "x")
@@ -51,15 +51,25 @@ for i in range(13):  # đèn quả dưới mái
     x = -BW + .05 + i * (2 * BW - .1) / 12
     ball((x, Y0 - .02, HT - .50 - .10 * sin(i / 12 * pi)), .062, [C("FFE27A"), C("FFF3C0")][i % 2], "Den", 12)["ao"] = False
 tube([(-BW + .05 + i * (2 * BW - .1) / 12, Y0 - .02, HT - .43 - .10 * sin(i / 12 * pi)) for i in range(13)], .012, XANH_D, m=5, sub=2)
-# ================= ba bục cao dần: vịt gần và thấp, cúp xa và cao =================
-BUC = [(-1.62, -.25, .62, "FFC62E", "E09A10"), (0, .35, 1.02, "36B96B", "1F8E4B"), (1.62, .95, 1.42, "F0633C", "C03E1B")]
-for x, y, h, c, d in BUC:
+# ================= ba bậc cao dần: vịt ở trước, chai ở giữa, cúp chạy trên đường ray sau cùng =================
+BAC = [(-.75, .05, .42, "FFC62E", "F2A516"), (.05, .85, .85, "45BE76", "279453"), (.85, 1.80, 1.28, "F47A55", "D2512C")]
+for y0, y1, h, c, d in BAC:
     c, d = C(c), C(d)
-    lathe([(.70, .10), (.70, .22), (.62, .26), (.60, h - .10), (.68, h - .06), (.68, h - .015), (.655, h), (0, h)], (x, y, 0), [d, d, c, c, WHT, WHT, WHT, WHT], "Suit", 48)
-    for i in range(12):
-        a = 2 * pi * i / 12
-        if sin(a) < .3:
-            slab([(q * 1., r * 1.) for q, r in star(.10)], (x + .625 * cos(a), y + .625 * sin(a), (h + .16) / 2 + .02), .03, WHT, "Suit", rot(0, 0, a * 180 / pi + 90))
+    box((0, (y0 + Y1) / 2, h / 2 + .05), (BW - .14, (Y1 - y0) / 2, h / 2 - .05), d, "Suit", bev=.03)
+    box((0, (y0 + Y1) / 2, h - .045), (BW - .08, (Y1 - y0) / 2 + .05, .045), mix(c, WHT, [.25])[0], "Suit", bev=.035)
+    for i in range(9):  # diềm tròn và sao ở mặt trước bậc
+        x = -BW + .42 + i * (2 * BW - .84) / 8
+        slab([(q * 1., r * 1.) for q, r in star(.095)], (x, y0 - .012, h - .27), .03, WHT, "Suit")
+for x in (-1.55, 0, 1.55):
+    lathe([(.50, .42), (.50, .435), (.47, .445), (0, .445)], (x, -.35, 0), C("6CCBF5"), "Shiny", 40)  # vũng nước của vịt
+    ring((x, -.35, .44), .49, .018, WHT, "Suit", None, 40, 6)
+for x in (-.80, .80):
+    lathe([(.42, .85), (.42, .865), (.39, .875), (0, .875)], (x, .45, 0), C("DFF7E6"), "Suit", 36)
+for q in (-.10, .10):  # đường ray của cúp
+    tube([(-1.55, 1.25 + q, 1.30), (1.55, 1.25 + q, 1.30)], .022, C("DCE4F4"), "Shiny", 8, 1)
+for i in range(13):
+    box((-1.5 + i * .25, 1.25, 1.285), (.035, .20, .012), C("8A4A2C"), bev=.006)
+BUC = [(0, -.35, .445), (0, .45, .875), (0, 1.25, 1.42)]
 # ================= vịt cao su =================
 x, y, h = BUC[0][:3]
 VI = V(x, y, h)
@@ -111,6 +121,10 @@ x, y, h = BUC[2][:3]
 CU = V(x, y, h)
 node("cup", tuple(CU), "goc")
 AU, AU_D = C("FFCC33"), C("E9A312")
+box(CU + V(0, 0, -.045), (.33, .24, .05), C("2F7FE6"), "Suit", bev=.03)  # xe đẩy chở cúp
+for a in (-1, 1):
+    for b in (-1, 1):
+        lathe([(0, -.03), (.055, -.03), (.055, .03), (0, .03)], CU + V(a * .21, b * .20, -.075), NAVY, "Suit", 16, rot(90, 0, 0))
 box(CU + V(0, 0, .09), (.21, .21, .09), C("7A3F22"), "Shiny", bev=.03)
 slab([(-.11, -.035), (.11, -.035), (.11, .035), (-.11, .035)], CU + V(0, -.215, .09), .015, AU, "Shiny")
 lathe([(.0, .18), (.15, .18), (.15, .215), (.075, .25), (.045, .32), (.045, .38), (.075, .41), (.075, .44), (.13, .48), (.225, .60), (.265, .76), (.275, .95), (.295, .97), (.295, 1.0), (.262, 1.0), (.245, .80), (.0, .66)], CU, [AU_D, AU_D, AU, AU, AU, AU, AU, AU, AU, AU, AU, AU, AU, AU, AU_D, AU_D, AU_D], "Shiny", 44)
