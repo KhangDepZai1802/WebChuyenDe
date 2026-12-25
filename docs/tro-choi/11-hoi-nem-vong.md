@@ -1,6 +1,6 @@
 # Trò 11: Hội Ném Vòng
 
-**Trạng thái: bản làm lại 25/12/2026 theo góp ý, chờ bạn duyệt.** Bản chơi thử: `design/tro-11-nem-vong/xem-tro-11.html`. Chỗ ghi **(bạn chốt)** là ý của bạn, **(đề xuất)** là mình nghĩ thêm.
+**Trạng thái: sửa lần 2 ngày 25/12/2026 theo góp ý, chờ bạn duyệt lại.** Bản chơi thử: `design/tro-11-nem-vong/xem-tro-11.html`. Chỗ ghi **(bạn chốt)** là ý của bạn, **(đề xuất)** là mình nghĩ thêm.
 
 ## Em học được gì
 Có việc dễ xảy ra, có việc khó xảy ra: vịt ở gần nên ném trúng nhiều, cúp ở xa nên trượt nhiều. Nhìn bảng là thấy. **(đề xuất)**
@@ -11,7 +11,8 @@ Có việc dễ xảy ra, có việc khó xảy ra: vịt ở gần nên ném tr
 - Em **giữ chiếc vòng rồi kéo ngược**, thả ra để ném. **(bạn chốt canh lực, canh góc)**
 - **Canh lực:** kéo dài thì vòng bay xa. Vịt ở bậc gần, chai ở giữa, cúp ở bậc xa nhất. Thước lực có 10 nấc.
 - **Canh góc:** kéo lệch trái thì vòng bay sang phải và ngược lại.
-- Có **ba con vịt, hai cái chai và một chiếc cúp**. Vịt dễ vì gần và nhiều. Cúp khó nhất vì xa, chỉ có một và chạy qua chạy lại. **(đề xuất)**
+- Có **ba con vịt, hai cái chai và một chiếc cúp**. Vịt dễ vì gần và nhiều. Cúp khó nhất vì xa, chỉ có một và nhích nhẹ qua lại. **(đề xuất)**
+- **Vòng tròn đỏ trên bậc** cho thấy chỗ vòng sẽ rơi. Em kéo cho vòng đỏ nằm ngay dưới món mình thích rồi thả tay, lần ném nào cũng có. **(làm dễ hơn theo góp ý)**
 
 ## Mốc huy chương dễ hay khó
 Vòng lọt vào món nào là do em ném, máy không bốc thăm. Mình cho máy chơi thử hàng nghìn ván với bốn kiểu tay:
@@ -19,11 +20,11 @@ Vòng lọt vào món nào là do em ném, máy không bốc thăm. Mình cho m�
 | Kiểu tay | 0 | 1 | 2 | 3 huy chương |
 |---|---|---|---|---|
 | Khéo | 0% | 0% | 0% | 100% |
-| Khá | 0% | 1% | 15% | 84% |
-| Vừa | 1% | 14% | 42% | 42% |
-| Vụng | 13% | 42% | 35% | 11% |
+| Khá | 0% | 0% | 0% | 100% |
+| Vừa | 0% | 1% | 3% | 96% |
+| Vụng | 3% | 11% | 27% | 59% |
 
-Lần ném đầu, chấm sáng chỉ gần hết đường bay cho em làm quen; các lần sau chỉ chỉ nửa đầu.
+Bản trước, tay "Vừa" chỉ có 42% được đủ 3 huy chương. Bản này cho vòng lọt vào chai và cúp dễ hơn (lệch gấp rưỡi trước đây vẫn trúng), cúp chạy chậm và ngắn hơn. Đây là máy ước lượng, không phải số đo từ học sinh thật.
 
 ## Một ván chơi (đề xuất)
 1. Quầy mái bạt đỏ trắng, ba bậc cao dần: vịt cao su, chai nước cam, cúp vàng. Mười chiếc vòng sọc xếp trên cọc.

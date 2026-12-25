@@ -1,6 +1,6 @@
 # Trò 10: Loạt Sút Luân Lưu
 
-**Trạng thái: đã chốt bản dễ; thủ môn làm lại 25/12/2026, chờ bạn duyệt.** Bản chơi thử: `design/tro-10-luan-luu/xem-tro-10.html`. Chỗ ghi **(bạn chốt)** là ý của bạn, **(đề xuất)** là mình nghĩ thêm.
+**Trạng thái: ĐÃ DUYỆT 25/12/2026 (bản dễ, thủ môn gấu trúc mới), chưa dựng vào web.** Bản chơi thử: `design/tro-10-luan-luu/xem-tro-10.html`. Chỗ ghi **(bạn chốt)** là ý của bạn, **(đề xuất)** là mình nghĩ thêm.
 
 ## Em học được gì
 Mỗi cú sút có hai kết quả: vào lưới hoặc bị chặn. Sau 10 cú, em so hai số trong bảng xem kết quả nào xảy ra nhiều hơn. **(đề xuất)**

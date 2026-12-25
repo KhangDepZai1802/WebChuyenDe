@@ -1,6 +1,6 @@
 # Trò 4: Xí Ngầu Bí Ẩn
 
-**Trạng thái: bản làm lại 25/12/2026 theo góp ý, chờ bạn duyệt.** Bản chơi thử: `design/tro-04-xi-ngau/xem-tro-4.html`. Chỗ ghi **(bạn chốt)** là ý của bạn, **(đề xuất)** là mình nghĩ thêm.
+**Trạng thái: ĐÃ DUYỆT 25/12/2026, chưa dựng vào web.** Bản chơi thử: `design/tro-04-xi-ngau/xem-tro-4.html`. Chỗ ghi **(bạn chốt)** là ý của bạn, **(đề xuất)** là mình nghĩ thêm.
 
 ## Em học được gì
 Kiểm đếm 6 kết quả có thể ra của một xí ngầu. Mỗi mặt có cơ hội ra như nhau, nhưng tung 10 lần thì số lần ra vẫn khác nhau. **(đề xuất)**

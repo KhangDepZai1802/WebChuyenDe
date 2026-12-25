@@ -1,10 +1,10 @@
-/* ================= trò 9: góc nhìn thứ nhất, kéo ngược để giương cung; canh lực theo thước mét, canh hướng, tính cả gió ================= */
+/* ================= trò 9: góc nhìn thứ nhất, kéo ngược để giương cung; bia đứng yên cách 15 m, canh lực theo thước mét, canh hướng, tính cả gió; đủ 20, 40, 80 điểm thì có huy chương ================= */
 await document.fonts.load('800 78px "Baloo 2"', '0123456789 m').catch(() => {});
 const RB = 1.36, YB = 1.62, Z0 = 2.75, Y0 = 1.10, MET = .42, VG = RB * .2, VONG = ['#ffc62e', '#f0414f', '#3c9cf0', '#33406f', '#ffffff'], DAI = 165;
 const bia1 = (c, v) => `<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#fff"/>${v ? `<circle cx="20" cy="20" r="16" fill="none" stroke="#d8dff0" stroke-width="2"/><circle cx="20" cy="20" r="9.5" fill="${c}" stroke="#22336b" stroke-width="1.6"/>` : '<path d="M12 12l16 16M28 12L12 28" stroke="#7b829c" stroke-width="5.5" stroke-linecap="round"/>'}</svg>`;
 const INFO = [['10', '#ffc62e', '#b97f00', '#4a3000', '#a87200'], ['9', '#f0414f', '#a81f33', '#fff'], ['8', '#3c9cf0', '#1c62a8', '#fff'], ['7', '#46558c', '#26315c', '#fff'], ['6', '#ffffff', '#b9c4de', '#22336b', '#5a678f'], ['Trượt', '#9aa1b8', '#666d86', '#fff']].map(([n, k, d, t, so], i) => ({ name: n, icon: bia1(VONG[i], i < 5), css: `--k:${k};--d:${d};--t:${t};--so:${so ?? d}` }));
 window.leP = 52;
-const DIEM = [10, 9, 8, 7, 6, 0], OX = new V3(0, 0, -1);
+const DIEM = [10, 9, 8, 7, 6, 0], XA = 15, MOCD = [20, 40, 80], OX = new V3(0, 0, -1);
 /* khán đài ba mặt sân */
 {
   const mat = [[0, 0, -8.6], [-Math.PI / 2, 3.1, -4.6], [Math.PI / 2, -3.1, -4.6]], cho = [];
@@ -15,9 +15,9 @@ const DIEM = [10, 9, 8, 7, 6, 0], OX = new V3(0, 0, -1);
 }
 rings.forEach(m => m.rotation.set(0, 0, 0)); sun.shadow.camera.top = 9; sun.shadow.camera.bottom = -9; sun.shadow.camera.updateProjectionMatrix();
 /* bia trượt trên bánh xe, cờ gió gắn hai bên */
-const gia = G.gia; [G.co1, G.co2].forEach(o => gia.attach(o)); const bia = { m: 15, z: 0, zTo: 0, lac: -9 }; const zCua = m => Z0 - m * MET;
+const gia = G.gia; [G.co1, G.co2].forEach(o => gia.attach(o)); const bia = { m: XA, z: 0, zTo: 0, lac: -9 }; const zCua = m => Z0 - m * MET;
 /* biển mét dọc đường bắn */
-[10, 20, 30].forEach(m => { for (const s of [-1, 1]) { const o = new THREE.Mesh(new THREE.PlaneGeometry(.98, .5), new THREE.MeshStandardMaterial({ roughness: .6, transparent: true, map: plate(`${m} m`, 256, 130, (x, t) => { x.fillStyle = '#fff'; x.beginPath(); x.roundRect(2, 2, 252, 126, 34); x.fill(); x.fillStyle = '#22336b'; x.beginPath(); x.roundRect(12, 12, 232, 106, 26); x.fill(); x.fillStyle = '#ffe27a'; x.font = '800 78px "Baloo 2"'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(t, 128, 71) }) })); o.position.set(s * 2.75, .44, zCua(m)); o.rotation.y = -s * .30; o.castShadow = true; scene.add(o) } });
+[10, 15].forEach(m => { for (const s of [1]) { const o = new THREE.Mesh(new THREE.PlaneGeometry(.98, .5), new THREE.MeshStandardMaterial({ roughness: .6, transparent: true, map: plate(`${m} m`, 256, 130, (x, t) => { x.fillStyle = '#fff'; x.beginPath(); x.roundRect(2, 2, 252, 126, 34); x.fill(); x.fillStyle = '#22336b'; x.beginPath(); x.roundRect(12, 12, 232, 106, 26); x.fill(); x.fillStyle = '#ffe27a'; x.font = '800 78px "Baloo 2"'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(t, 128, 71) }) })); o.position.set(s * 2.75, .44, zCua(m)); o.rotation.y = -s * .30; o.castShadow = true; scene.add(o) } });
 /* cung, dây cung, tên */
 const bow = new THREE.Group(), cung = G.cung, CUNG = new V3(0, .98, Z0); scene.add(bow); bow.add(cung); cung.position.set(0, 0, 0); bow.position.copy(CUNG);
 const dayMat = new THREE.MeshStandardMaterial({ color: 0xfffbe8, roughness: .5 }), day = [0, 1].map(() => { const m = new THREE.Mesh(new THREE.CylinderGeometry(.009, .009, 1, 7), dayMat); bow.add(m); return m }), va = new V3();
@@ -33,13 +33,13 @@ const gio = { n: 0, d: 1, v: 0 }; // n nấc 0..3, d hướng thổi -1 trái, 1
 
 /* ---------- đường bay: R là tầm bắn theo mét, yaw là góc lệch ---------- */
 const NGAM = { yaw: 0, R: 0, p: 0 }, yc = YB;
-const cuaKeo = (x, y) => ({ p: clamp((y - 12) / (DAI - 12)), yaw: Math.max(-.30, Math.min(.30, -x * .0023)) }), tamBan = p => 5 + 30 * p;
+const cuaKeo = (x, y) => ({ p: clamp((y - 12) / (DAI - 12)), yaw: Math.max(-.30, Math.min(.30, -x * .0023)) }), tamBan = p => 5 + 20 * p;
 function duong(q, s, out) { const L = q.R * MET, w = q.gio * VG * (s / q.Lt) ** 2; return out.set(Math.tan(q.yaw) * s + w, Y0 + (yc - Y0) * s / L + .6 / L * s * (L - s), Z0 - s) }
 /* nút HUD trên cảnh */
-$('view').insertAdjacentHTML('beforeend', `<div class="the" id="culi" style="left:10px"></div><div class="the" id="gio" style="right:10px"></div><div id="thuoc" aria-hidden="true"><div class="o">${[5, 10, 15, 20, 25, 30, 35].map(m => `<i class="${m % 10 ? '' : 'l'}" style="top:${(35 - m) / 30 * 100}%"></i>${m % 10 ? '' : `<span style="top:${(35 - m) / 30 * 100}%">${m}</span>`}`).join('')}<div class="moc" id="moc">${bia1('#ffc62e', 1)}</div><div class="k" id="kim"></div></div></div>`);
+$('view').insertAdjacentHTML('beforeend', `<div class="the" id="culi" style="left:10px"></div><div class="the" id="gio" style="right:10px"></div><div id="thuoc" aria-hidden="true"><div class="o">${[5, 10, 15, 20, 25].map(m => `<i class="l" style="top:${(25 - m) * 5}%"></i><span style="top:${(25 - m) * 5}%">${m}</span>`).join('')}<div class="moc" id="moc">${bia1('#ffc62e', 1)}</div><div class="k" id="kim"></div></div></div>`);
 const MT = d => `<svg viewBox="0 0 26 24" aria-hidden="true"><path d="${d > 0 ? 'M2 8h11V2l11 10-11 10v-6H2z' : 'M24 8H13V2L2 12l11 10v-6h11z'}" fill="#8fe0ff"/></svg>`;
-function hud() { $('culi').innerHTML = `Bia cách <b>${bia.m} m</b>`; $('gio').innerHTML = gio.n ? `${$('view').clientWidth < 330 ? '' : 'Gió'} ${MT(gio.d).repeat(gio.n)} <b>${gio.n} vòng</b>` : 'Lặng gió'; $('gio').setAttribute('aria-label', gio.n ? `Gió đẩy tên sang ${gio.d > 0 ? 'phải' : 'trái'} ${gio.n} vòng` : 'Lặng gió'); $('moc').hidden = turn > 0; $('moc').style.top = (35 - bia.m) / 30 * 100 + '%' }
-const kim = () => { $('kim').classList.toggle('on', keoTo > 0); $('kim').style.top = (35 - tamBan(NGAM.p)) / 30 * 100 + '%' };
+function hud() { $('culi').innerHTML = `Bia cách <b>${bia.m} m</b>`; $('gio').innerHTML = gio.n ? `${$('view').clientWidth < 330 ? '' : 'Gió'} ${MT(gio.d).repeat(gio.n)} <b>${gio.n} vòng</b>` : 'Lặng gió'; $('gio').setAttribute('aria-label', gio.n ? `Gió đẩy tên sang ${gio.d > 0 ? 'phải' : 'trái'} ${gio.n} vòng` : 'Lặng gió'); $('moc').style.top = (25 - bia.m) * 5 + '%' }
+const kim = () => { $('kim').classList.toggle('on', keoTo > 0); $('kim').style.top = (25 - tamBan(NGAM.p)) * 5 + '%' };
 
 const Q1 = new Q4(), dir = new V3(), pp = new V3(), nhin = new V3(), E1 = new THREE.Euler(0, 0, 0, 'YXZ'), m4 = new THREE.Matrix4(); let fv = .325, theo = null, xem = false;
 function mayQuay(dt) { // đứng sau cung, bay theo tên, rồi đứng ngắm bia
@@ -79,18 +79,18 @@ function shoot() {
 }
 
 /* ================= luật ================= */
-let tally = [0, 0, 0, 0, 0, 0], tam = 0, last = -1;
+let tally = [0, 0, 0, 0, 0, 0], last = -1;
 const tong = () => tally.reduce((a, n, i) => a + n * DIEM[i], 0);
 function draw(pop) {
   $('leftText').textContent = turn >= TURNS ? 'Xong 10 mũi tên' : `Mũi tên ${Math.min(TURNS, turn + (phase === 'show' ? 0 : 1))} / ${TURNS}`; $('mine').innerHTML = `Tổng điểm <b style="--k:#22408c">${tong()}</b>`;
-  drawHuy(['lần 1', 'lần 2', 'lần 3'], [0, 1, 2].map(i => i < tam), pop ? tam - 1 : -1); drawSan(q => ({ cls: q.i < 5 ? 'ok' : 'no', css: INFO[q.i].css, html: q.i < 5 ? INFO[q.i].name : '–', ten: q.i < 5 ? INFO[q.i].name + ' điểm' : 'trượt' })); drawBang(INFO, tally, 'Điểm', phase === 'show' ? last : -1);
+  const co = MOCD.map(m => tong() >= m); drawHuy(MOCD.map(m => `${m} điểm`), co, pop ? co.lastIndexOf(true) : -1); drawSan(q => ({ cls: q.i < 5 ? 'ok' : 'no', css: INFO[q.i].css, html: q.i < 5 ? INFO[q.i].name : '–', ten: q.i < 5 ? INFO[q.i].name + ' điểm' : 'trượt' })); drawBang(INFO, tally, 'Điểm', phase === 'show' ? last : -1);
   $('act').innerHTML = phase === 'ready' ? `<span class="nhac">Giữ trong cảnh, kéo xuống rồi thả tay.<br>Kéo dài thì tên bay xa.</span>` : ''; hud();
 }
-/* mỗi mũi một khoảng cách và một cơn gió khác */
+/* bia luôn đứng ở một chỗ, chỉ có gió là đổi */
 function deMoi() {
-  if (turn === 0) { bia.m = 15; gio.n = 0 } else { const cu = bia.m; do bia.m = 10 + Math.floor(Math.random() * 21); while (Math.abs(bia.m - cu) < 5); gio.d = Math.random() < .5 ? -1 : 1; gio.n = turn === 1 ? 1 : [0, 1, 1, 1, 2, 2, 2, 3][Math.floor(Math.random() * 8)] } bia.zTo = zCua(bia.m);
+  bia.m = XA; if (turn === 0) gio.n = 0; else { gio.d = Math.random() < .5 ? -1 : 1; gio.n = turn === 1 ? 1 : [0, 1, 1, 1, 2, 2][Math.floor(Math.random() * 6)] } bia.zTo = zCua(bia.m);
 }
-function reset() { newGame(); tally = [0, 0, 0, 0, 0, 0]; tam = 0; last = -1; theo = null; xem = false; keoTo = 0; NGAM.yaw = NGAM.p = 0; donTen(); deMoi(); bia.z = bia.zTo; phase = 'ready'; draw(); kim(); reframe(true); say('Kéo tới khi kim đỏ chỉ đúng số mét của bia!', 5200) }
+function reset() { newGame(); tally = [0, 0, 0, 0, 0, 0]; last = -1; theo = null; xem = false; keoTo = 0; NGAM.yaw = NGAM.p = 0; donTen(); deMoi(); bia.z = bia.zTo; phase = 'ready'; draw(); kim(); reframe(true); say(`Bia cách ${XA} mét: kéo tới khi kim đỏ chỉ đúng số ${XA}!`, 5200) }
 function donTen() { arrows.forEach(a => { a.st = 'cat'; a.o.visible = false; scene.attach(a.o); a.o.scale.setScalar(1) }) }
 /* bắn mũi a: q là đường bay */
 function phong(a, q, xong) {
@@ -104,15 +104,17 @@ function ban(x, y) {
 }
 const huongLech = a => { const [x, y] = a.lech; return Math.abs(x) > Math.abs(y) ? x > 0 ? 'lệch phải' : 'lệch trái' : y > 0 ? 'hơi mạnh tay' : 'hơi nhẹ tay' };
 function trung(a) {
-  xem = a.trung; phat(a.trung ? 'phap' : 'hut'); const i = a.trung ? Math.min(4, Math.floor(a.r * 5)) : 5; last = i; tally[i]++; hist.push({ i }); turn++; phase = 'show'; let m = false; if (i === 0 && tam < 3) { tam++; m = true } won = tam; const w = a.o.getWorldPosition(new V3());
+  xem = a.trung; phat(a.trung ? 'phap' : 'hut'); const i = a.trung ? Math.min(4, Math.floor(a.r * 5)) : 5; last = i; const cu = tong(); tally[i]++; hist.push({ i }); turn++; phase = 'show'; const moc = MOCD.find(m => cu < m && tong() >= m), m = !!moc; // một mũi nhiều nhất 10 điểm nên chỉ qua một mốc
+  const w = a.o.getWorldPosition(new V3());
   if (i < 5) { ringOut(low.copy(w).setZ(bia.z + .10), i === 0 ? 1.3 : .6, i === 0 ? 0xffe14a : 0xffffff); sparkle(w.clone().setZ(bia.z + .2), i === 0 ? 26 : 8, i === 4 ? '#ffffff' : VONG[i], i === 0 ? 2.6 : 1.6) } else for (let k = 0; k < 9; k++) drops.add({ p: w, v: new V3(wild(2), 1.6 + Math.random(), wild(1.4)), g: 7, s: .045, life: .8, c: k % 2 ? '#6fbf46' : '#a5e070' });
-  draw(m); const [x, y] = a.lech, q = Math.abs(x) > RB ? `Tên bay ${x > 0 ? 'lệch phải' : 'lệch trái'} rồi!` : y > 0 ? 'Mạnh tay quá, tên bay qua bia!' : 'Nhẹ tay quá, tên chưa tới bia!'; if (i) sum(i < 5 ? `<b>${DIEM[i]}</b> điểm${i > 1 ? ', ' + huongLech(a) : ''}` : q, i < 5 ? 'ok' : '');
-  if (i === 0) { hoLen(2.2); act('Cheer', 2); shout('Hồng tâm! 10 điểm'); if (m) { boom2(); medalN = 1; medalAt = now + .2; medalFrom.copy(w); medalTo.set(0, 2.15, bia.z + 2.2) } } else if (i < 3) hoLen(.9);
+  draw(m); const [x, y] = a.lech, q = Math.abs(x) > RB ? `Tên bay ${x > 0 ? 'lệch phải' : 'lệch trái'} rồi!` : y > 0 ? 'Mạnh tay quá, tên bay qua bia!' : 'Nhẹ tay quá, tên chưa tới bia!'; if (i && !m) sum(i < 5 ? `<b>${DIEM[i]}</b> điểm${i > 1 ? ', ' + huongLech(a) : ''}` : q, i < 5 ? 'ok' : '');
+  if (i === 0) { hoLen(2.2); act('Cheer', 2); shout(m ? `Hồng tâm! Đủ ${moc} điểm` : 'Hồng tâm! 10 điểm') } else if (m) { hoLen(2.2); act('Cheer', 2); shout(`Đủ ${moc} điểm!`) } else if (i < 3) hoLen(.9);
+  if (m) { boom2(); medalN = 1; medalAt = now + .2; medalFrom.copy(w); medalTo.set(0, 2.15, bia.z + 2.2) }
   at(m ? 2.7 : i === 0 ? 1.8 : 1.55, () => { sum(''); $('shout').classList.remove('on'); if (i > 4) { a.st = 'cat'; a.o.visible = false } theo = null; xem = false; NGAM.yaw = NGAM.p = 0; if (turn < TURNS) { deMoi(); phase = 'ready'; draw(); if (turn === 1) say(`Gió đẩy tên sang ${gio.d > 0 ? 'phải' : 'trái'} 1 vòng, em ngắm lệch sang ${gio.d > 0 ? 'trái' : 'phải'} nhé!`, 5200) } else ket() });
 }
 function boom2() { boom(); bits.forEach((b, i) => { b.p.z += bia.z + 1.2; b.v.multiplyScalar(.82) }) } // pháo giấy nổ cạnh bia
 function ket() {
-  phase = 'end'; draw(); say(tam ? `Em bắn trúng hồng tâm ${tally[0]} lần, được ${tam} huy chương!` : 'Chưa trúng hồng tâm, ván sau em nhìn kĩ số mét và gió nhé!');
+  phase = 'end'; draw(); say(won ? `Em được ${tong()} điểm, có ${won} huy chương!` : `Em được ${tong()} điểm. Ván sau em nhìn kĩ kim đỏ và gió nhé!`);
   const top = Math.max(...tally), k = tally.indexOf(top), v = new Set([top]); for (const d of [1, -1, 2, 3, -2]) if (v.size < 3 && top + d >= 0) v.add(top + d); const ds = [...v].sort((a, b) => a - b);
   hoi(k < 5 ? `Em được ${DIEM[k]} điểm mấy lần?` : 'Em bắn trượt mấy lần?', ds.map(n => ({ name: `${n} lần` })), ds.indexOf(top), () => { boom(); hoLen(2.6); act('Cheer', 3); say(`Đúng rồi! Tổng điểm của em là ${tong()}.`); const p = tally.map((n, i) => n && i < 5 ? `${DIEM[i]}×${n}` : '').filter(Boolean); $('act').innerHTML = `<span class="tinh">${p.join(' + ') || '0'} = ${tong()} điểm</span>` });
 }
@@ -126,4 +128,4 @@ function posterLoop() {
 Object.assign(calls, { frame: () => reframe(document.body.dataset.view !== 'play'), shoot, tick, poster: posterLoop, reset, clear() { $('act').onclick = null; document.body.classList.remove('quiz'); keoTo = 0 } });
 document.body.classList.add('khu3', 'six', 'keo'); start();
 /* dbg.can(dx, dy): độ kéo cần có để tên cắm lệch tâm dx, dy (tính theo vòng) */
-window.dbg = { set speed(v) { speed = v }, can(vx = 0, m = 0) { const Lt = bia.m * MET; return [Math.atan((gio.n * gio.d * VG - vx * VG) / Lt) / .0023, 12 + (bia.m + m - 5) / 30 * (DAI - 12)] }, ban, bia, gio, NGAM, get s() { return { phase, turn, right: tam, won, tally: [...tally], tong: tong(), xong: Math.abs(bia.z - bia.zTo) < .1 } } };
+window.dbg = { set speed(v) { speed = v }, can(vx = 0, m = 0) { const Lt = bia.m * MET; return [Math.atan((gio.n * gio.d * VG - vx * VG) / Lt) / .0023, 12 + (bia.m + m - 5) / 20 * (DAI - 12)] }, ban, bia, gio, NGAM, get s() { return { phase, turn, right: tally[0], won, tally: [...tally], tong: tong(), xong: Math.abs(bia.z - bia.zTo) < .1 } } };

@@ -32,3 +32,4 @@
   @media (prefers-reduced-motion: reduce) { #wipe { display: none } }
   /* bảng trò này mỗi hàng nhiều nhất 5 vạch nên nhường chỗ cho đường đua */
   @media (min-aspect-ratio: 1/1) and (max-height: 599px) { body.six[data-view=play] #app { grid-template-columns: minmax(0, 1fr) minmax(220px, .62fr) auto } body.six[data-view=play]:has(.board[data-mode=fill]) #app, body.six[data-view=play]:has(.board[data-mode=done]) #app { grid-template-columns: minmax(0, .62fr) minmax(300px, 1fr) auto } }
+  @media (min-aspect-ratio: 1/1) and (max-height: 599px) { .six #say { font-size: .95rem; padding: 5px 12px; line-height: 1.2 } }

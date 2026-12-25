@@ -50,6 +50,8 @@ Trò 5: capybara bồn tắm có bánh xe, cá sấu lướt ván, hươu cao c�
 
 Người dùng duyệt sáng 25/12/2026: trò 3, trò 6 (giữ mốc 2/4/8), trò 8 (bản đỏ hay trắng nhiều hơn), trò 10 chọn độ khó dễ. Trò 9 và 11 phải canh lực, canh góc bằng cách kéo ngược; trò 9 thêm hướng gió và khoảng cách ngẫu nhiên; độ khó vừa sức lớp 4.
 
+Chiều 25/12/2026: **trò 4 và trò 10 đã duyệt**. Bốn trò sửa lần 2, chờ duyệt lại: trò 5 dời khay xí ngầu để không che làn 3; trò 7 làm lại chú Tễu cho sạch nét; trò 9 bỏ khoảng cách ngẫu nhiên (bia cố định 15 m) và đổi mốc huy chương thành **tổng 20, 40, 80 điểm**; trò 11 ném chai và cúp dễ hơn, có vòng đỏ chỉ chỗ rơi.
+
 ## Âm thanh (đề xuất, chờ duyệt)
 - Bản thử trò 4 đến 11 có nút **Tiếng**, mặc định tắt. Tiếng ngắn cho từng việc: bấm nút, trống, bắn cung, sút bóng, ném vòng, khán giả reo, đoán đúng, đoán sai và pháo giấy. Không có nhạc nền, không có giọng nói.
 - Tiếng do trình duyệt tự tạo, không dùng tệp của ai nên không vướng bản quyền: `design/chung/tieng.js`.

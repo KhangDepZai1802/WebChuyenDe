@@ -300,6 +300,7 @@
   @media (prefers-reduced-motion: reduce) { #wipe { display: none } }
   /* bảng trò này mỗi hàng nhiều nhất 5 vạch nên nhường chỗ cho đường đua */
   @media (min-aspect-ratio: 1/1) and (max-height: 599px) { body.six[data-view=play] #app { grid-template-columns: minmax(0, 1fr) minmax(220px, .62fr) auto } body.six[data-view=play]:has(.board[data-mode=fill]) #app, body.six[data-view=play]:has(.board[data-mode=done]) #app { grid-template-columns: minmax(0, .62fr) minmax(300px, 1fr) auto } }
+  @media (min-aspect-ratio: 1/1) and (max-height: 599px) { .six #say { font-size: .95rem; padding: 5px 12px; line-height: 1.2 } }
 </style>
 <script type="importmap">
 { "imports": {
@@ -550,7 +551,7 @@ document.addEventListener('click', e => { const b = e.target.closest('button'); 
 /* ================= trò 5: sáu tay đua, sân khấu xoay, đường đua trên cuộn giấy vẽ ================= */
 const KC = ['#f0384a', '#ff8a2b', '#ffc21f', '#2fb563', '#2f86ee', '#9355e6'], DK = ['#b51d33', '#c65a08', '#c98a00', '#1c8246', '#1c55a8', '#6a2fc0'];
 const TEN = ['Capybara', 'Cá sấu', 'Hươu cao cổ', 'Khỉ đột', 'Sư tử', 'Rắn'], XE = ['bồn tắm bốn bánh', 'ván lướt sóng', 'xe đạp một bánh', 'xe chuối', 'mô tô', 'ván trượt'];
-const LANE = .90, STEP = .78, END = 5, TILT = 29 * D, START = new V3(0, 0, -.75), TRAY = new V3(0, 0, 4.55);
+const LANE = .90, STEP = .78, END = 5, TILT = 33 * D, START = new V3(0, 0, -.75), TRAY = new V3(0, 0, 5.72);
 const RB = [[.10, .10, .10, .10], [], [.25], [.135, .135, .135, .135], [.195, .205], [.075, .075, .075, .075]], CROWN = [[0, 1.405, -.02], [0, 1.19, 0], [0, 1.60, -.03], [0, 1.33, -.06], [0, 1.37, -.06], [0, 1.22, -.045]];
 /* lông nhung: sáng dịu ở viền, không bóng như nhựa */
 const nhung = new Map(), NHUNG = m => { if (m.name !== 'Nhung') return m; if (!nhung.has(m)) nhung.set(m, new THREE.MeshPhysicalMaterial({ name: 'Nhung', vertexColors: true, roughness: .82, metalness: 0, sheen: 1, sheenRoughness: .42, sheenColor: new THREE.Color(0xffe9d2).multiplyScalar(.55) })); return nhung.get(m) };
@@ -637,7 +638,7 @@ function pose(r, dt) {
 /* ---------- xí ngầu tung vào khay màu ---------- */
 const FACE = { 1: [0, 1, 0], 6: [0, -1, 0], 2: [0, 0, 1], 5: [0, 0, -1], 3: [1, 0, 0], 4: [-1, 0, 0] }, UP = new V3(0, 1, 0), RX = new V3(1, 0, 0), dq = new Q4();
 const flat = new Q4().setFromAxisAngle(RX, Math.PI / 2), faceUp = n => n === 1 ? new Q4() : n === 6 ? new Q4().setFromAxisAngle(RX, Math.PI) : new Q4().setFromUnitVectors(new V3(...FACE[n]), UP);
-const TS = .80, SIZE = .72, TOP = .10 * TS, HOPS = [[1.9, .72], [.45, .36], [.12, .20]], FLY = HOPS.reduce((a, h) => a + h[1], 0);
+const TS = .74, SIZE = .66, TOP = .10 * TS, HOPS = [[1.9, .72], [.45, .36], [.12, .20]], FLY = HOPS.reduce((a, h) => a + h[1], 0);
 const die = { n: 6, rest: new Q4(), axis: new V3(0, 1, 0), turns: 0, toss: null, lift: 0, want: 0, hit: 0, pos: new V3() }, look = new Q4(), shown = new V3();
 const settle = () => die.rest.setFromAxisAngle(UP, .35 + wild(.5)).multiply(faceUp(die.n)); settle();
 function launch(n, then) { busy = 1; die.want = 0; die.lift = 0; die.n = n; settle(); die.axis.set(wild(2), wild(.8), wild(2)).normalize(); die.turns = 13 + Math.random() * 4; die.toss = { t: 0, then, hop: 0 } }
@@ -653,7 +654,8 @@ function moveDie(dt) {
   if (phase === 'ready' && !calm) y = Math.max(0, Math.sin((now - die.hit) * 8)) * (now - die.hit < .39 ? .16 : 0); if (now > die.hit + 1.8) die.hit = now;
   die.lift += (die.want - die.lift) * (1 - Math.exp(-dt * 11));
   const p = die.pos.set(TRAY.x, TOP + SIZE / 2 + y, TRAY.z); let s = SIZE; dq.setFromAxisAngle(die.axis, (1 - k) ** 2 * die.turns).multiply(die.rest);
-  if (die.lift > .002) { shown.set(TRAY.x, 1.12, TRAY.z - .1); p.lerp(shown, die.lift); s += die.lift * .22; dq.slerp(look.setFromRotationMatrix(camera.matrixWorld).multiply(flat).multiply(faceUp(die.n)), die.lift) }
+  if (die.lift > .002) { shown.set(TRAY.x, .52, TRAY.z + .06); p.lerp(shown, die.lift); s += die.lift * (canvas.clientHeight < 280 ? .20 : .08); // quay mặt về phía em ngay tại khay, không che làn nào
+    dq.slerp(look.setFromRotationMatrix(camera.matrixWorld).multiply(flat).multiply(faceUp(die.n)), die.lift) }
   G.xi.position.copy(p); G.xi.quaternion.copy(dq); G.xi.scale.setScalar(s); G.khay.scale.setScalar(TS); G.khay.position.copy(TRAY);
 }
 
@@ -670,7 +672,7 @@ function fit(pts, up, side, inset = {}) {
   camera.position.copy(ctr).addScaledVector(dir, d); camera.lookAt(ctr); aim.p.copy(camera.position); aim.q.copy(camera.quaternion); if (snap) { view3.p.copy(aim.p); view3.q.copy(aim.q) } camera.position.copy(view3.p); camera.quaternion.copy(view3.q); camera.updateMatrixWorld();
 }
 const P = (x, y, z) => new V3(x + shift, y, z);
-const trackPts = () => [P(-2.6, 1.05, START.z), P(-.45, 1.62, START.z), P(2.6, 1.05, START.z), P(-2.95, 0, 3), P(2.95, 0, 3), P(-2.7, 0, 4.2), P(2.7, 0, 4.2), P(-.7, 0, TRAY.z + .78), P(.7, 0, TRAY.z + .78)];
+const trackPts = () => [P(-2.6, 1.05, START.z), P(-.45, 1.62, START.z), P(2.6, 1.05, START.z), P(-2.95, 0, 3), P(2.95, 0, 3), P(-2.7, 0, 4.2), P(2.7, 0, 4.2), P(-.7, 0, TRAY.z + .62), P(.7, 0, TRAY.z + .62)];
 
 /* ---------- dựng cảnh theo từng chế độ ---------- */
 let scaleRun = .95, spin = 0, spinTo = 0, front = 0, champ = null;
@@ -688,7 +690,7 @@ function frame() {
   } else if (champ) {
     const c = champ.o.position; fit([P(c.x - shift - 1.25, 0, 3.6), P(c.x - shift + 1.25, 0, 3.6), P(c.x - shift, champ.crownAt.y * scaleRun + 1.12, 3.0)], 14 * D, -c.x * .06, play ? { top: 14, b: 26 } : wide ? { l: w * .46, top: 30, b: 50 } : posterInset());
   } else if (play) fit(trackPts(), TILT, 0, { top: 8, b: 4 });
-  else fit(wide ? [P(-2.5, 0, .4), P(2.7, 0, .4), P(-2.2, 1.5, .9), P(4.0, 0, .9), P(3.7, 2.0, .5), P(-2.5, 0, 3.2), P(2.5, 0, 3.2), P(0, 0, 4.9), P(0, 1.95, .6)] : [P(-2.6, 1.3, .6), P(2.6, 1.3, .6), P(-2.75, 0, 4), P(2.75, 0, 4), P(0, 0, 5.3), P(0, 1.95, .4)], (wide ? 17 : 24) * D, wide ? .30 : 0, wide ? { l: w * .37, r: 24, top: 40, b: 10 } : posterInset());
+  else fit(wide ? [P(-2.5, 0, .4), P(2.7, 0, .4), P(-2.2, 1.5, .9), P(4.0, 0, .9), P(3.7, 2.0, .5), P(-2.75, 0, 4.2), P(2.5, 0, 3.2), P(0, 0, 6.2), P(0, 1.95, .6)] : [P(-2.6, 1.3, .6), P(2.6, 1.3, .6), P(-2.75, 0, 4), P(2.75, 0, 4), P(0, 0, 6.3), P(0, 1.95, .4)], (wide ? 17 : 24) * D, wide ? .30 : 0, wide ? { l: w * .40, r: 24, top: 40, b: 10 } : posterInset());
   hero.position.set(!play && !wide ? 2.5 : wide ? 3.7 : 2.2, 0, wide ? .4 : -1.75); if (!play && wide) hero.position.set(3.6, 0, .5); hero.rotation.y = -Math.sign(hero.position.x) * .4;
 }
 function posterInset() { const o = canvas.getBoundingClientRect(), q = $('poster'); return { l: 4, r: 4, top: q.querySelector('h1').getBoundingClientRect().bottom - o.y + 6, b: o.bottom - q.querySelector('p').getBoundingClientRect().y + 6 } }
@@ -706,7 +708,7 @@ function tick(dt) {
   const c = pick ? racers[front] : champ; spot.intensity += ((c ? 26 : 0) - spot.intensity) * (1 - Math.exp(-dt * 5)); if (c) { spot.target.position.copy(c.o.position); spot.position.set(c.o.position.x * .6, 6.5, c.o.position.z + 2.6) }
   const dim = pick ? .42 : champ ? .30 : 0; sun.intensity += (2.1 * (1 - dim) - sun.intensity) * e; scene.environmentIntensity += (.6 * (1 - dim * .8) - scene.environmentIntensity) * e;
   crown.visible = !!crownOn; if (crownOn) { const t = clamp((now - crownAt) / .55), b = calm ? 1 : t < 1 ? 1 - (1 - t) ** 2 : 1; crown.position.copy(crownOn.crownAt); crown.position.y += (1 - b) * 1.5; crownOn.o.localToWorld(crown.position); crown.quaternion.copy(crownOn.o.quaternion); crown.rotateY((1 - b) * 9); crown.scale.setScalar(crownOn.s * 1.05) }
-  moveDie(dt); if (sumOn) { low.copy(shown); low.y -= .62; spotOf(low, $('sum')) }
+  moveDie(dt); if (sumOn) { low.copy(shown); low.x += .55; const el = $('sum'); spotOf(low, el); el.style.left = parseFloat(el.style.left) + el.offsetWidth / 2 + 8 + 'px' }
 }
 
 /* ================= luật ================= */

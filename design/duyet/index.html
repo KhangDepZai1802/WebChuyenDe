@@ -46,18 +46,18 @@
 <dialog id="hop"><h3>Ý kiến của bạn</h3><p id="bao">Chép đoạn này rồi dán vào khung chat.</p><textarea id="van" readonly aria-label="Ý kiến đã gom"></textarea><button id="dong">Đóng</button></dialog>
 <script>
 const TRO = [
-  [4, 'tro-04-xi-ngau', 'Xí Ngầu Bí Ẩn', 'Khu 1', 'Sáu ống giờ là bảng kiểm đếm bằng nước: xí ngầu ra số nào, ống số đó dâng 1 nấc và bảng thêm 1 vạch. Em chọn trước một ống làm số bí ẩn, ra đúng số đó thì có huy chương.', 'Ống nước đi cùng bảng như vậy đã rõ chưa?'],
-  [5, 'tro-05-vua-muon-loai', 'Vua Muôn Loài', 'Khu 1', 'Giữ nguyên màn chọn nhân vật. Sáu con vật làm lại: đầu to, mắt tròn, má hồng, biết thở, chớp mắt, vẫy tai, đung đưa theo xe.', ''],
-  [7, 'tro-07-oan-tu-ti', 'Oẳn Tù Tì Cùng Chú Tễu', 'Khu 2', 'Bỏ nắm tay cũ. Bản chính dùng cây búa, cái kéo, bao vải có mặt cười. Bản kia là bàn tay hoạt hình để bạn so sánh.', 'Bạn chọn đồ vật hay bàn tay?', ['Đồ vật', 'Bàn tay']],
-  [9, 'tro-09-cung-thu', 'Cung Thủ Hồng Tâm', 'Khu 3', 'Giữ chuột kéo ngược rồi thả để bắn. Kéo tới khi kim đỏ chỉ đúng số mét của bia. Có gió thì ngắm lệch ngược hướng gió. Mỗi mũi tên bia đứng một khoảng cách khác.', 'Độ khó này đã vừa sức lớp 4 chưa?'],
-  [10, 'tro-10-luan-luu', 'Loạt Sút Luân Lưu', 'Khu 3', 'Bản dễ bạn đã chọn, thủ môn gấu trúc làm lại. Chọn sút trái, giữa hay phải. Mốc huy chương 3, 5, 7 bàn.', ''],
-  [11, 'tro-11-nem-vong', 'Hội Ném Vòng', 'Khu 3', 'Giữ chuột kéo ngược rồi thả để ném. Kéo ngắn thì trúng vịt ở gần, kéo dài thì tới cúp ở xa. Cúp chạy qua chạy lại nên phải canh.', 'Độ khó này đã vừa sức lớp 4 chưa?'],
+  [5, 'tro-05-vua-muon-loai', 'Vua Muôn Loài', 'Vừa sửa', 'Khay xí ngầu dời ra hẳn phía trước đường đua, thấy đủ số từ 1 tới 6. Tung xong, xí ngầu quay mặt chấm về phía em ngay trên khay.', ''],
+  [7, 'tro-07-oan-tu-ti', 'Oẳn Tù Tì Cùng Chú Tễu', 'Vừa sửa', 'Chú Tễu làm lại từ đầu: mắt to, má hồng, cười tươi, ba búi tóc buộc nơ, áo đỏ viền vàng. Màu sắc nét, không còn lem.', ''],
+  [9, 'tro-09-cung-thu', 'Cung Thủ Hồng Tâm', 'Vừa sửa', 'Bia luôn đứng cách 15 m, kéo tới khi kim đỏ chỉ số 15. Gió nhẹ hơn, mạnh nhất 2 vòng. Tổng điểm đủ 20, 40, 80 thì được huy chương.', 'Bạn có muốn giữ gió không?'],
+  [11, 'tro-11-nem-vong', 'Hội Ném Vòng', 'Vừa sửa', 'Có vòng đỏ chỉ chỗ sẽ rơi: kéo cho vòng đỏ nằm dưới chai hay cúp rồi thả tay. Vòng lọt vào chai và cúp dễ hơn, cúp chạy chậm lại.', 'Chai và cúp giờ đã vừa tay chưa?'],
   [3, 'tro-03-dua-tho', 'Nhà Vô Địch Cuộc Đua Thỏ', 'Đã duyệt', 'Bạn đã duyệt bản này.', ''],
+  [4, 'tro-04-xi-ngau', 'Xí Ngầu Bí Ẩn', 'Đã duyệt', 'Bạn đã duyệt bản này.', ''],
   [6, 'tro-06-sap-ngua', 'Sấp Ngửa Sân Đình', 'Đã duyệt', 'Bạn đã duyệt bản này, giữ mốc 2, 4, 8.', ''],
   [8, 'tro-08-dia-sen', 'Đĩa Sen Bí Ẩn', 'Đã duyệt', 'Bạn đã duyệt bản đỏ hay trắng nhiều hơn.', '', null, '?ban=2'],
+  [10, 'tro-10-luan-luu', 'Loạt Sút Luân Lưu', 'Đã duyệt', 'Bạn đã duyệt bản này, mốc 3, 5, 7 bàn.', ''],
 ];
-const CO = { lap: [1366, 700], doc: [390, 844], ngang: [844, 390] }, $ = i => document.getElementById(i), KEY = 'duyet-tro-2';
-let y = {}; try { y = JSON.parse(localStorage.getItem(KEY)) ?? {} } catch {} for (const n of [3, 6, 8]) y[n] ??= { v: 'ok', g: '' }; let dang = TRO[0], co = innerWidth <= 820 ? 'doc' : 'lap', f;
+const CO = { lap: [1366, 700], doc: [390, 844], ngang: [844, 390] }, $ = i => document.getElementById(i), KEY = 'duyet-tro-3';
+let y = {}; try { y = JSON.parse(localStorage.getItem(KEY)) ?? {} } catch {} for (const n of [3, 4, 6, 8, 10]) y[n] ??= { v: 'ok', g: '' }; let dang = TRO[0], co = innerWidth <= 820 ? 'doc' : 'lap', f;
 const luu = () => { try { localStorage.setItem(KEY, JSON.stringify(y)) } catch {} }, cua = n => y[n] ??= { v: '', g: '' };
 function danhSach() {
   let k = ''; $('ds').innerHTML = TRO.map(t => { const c = cua(t[0]), h = t[3] !== k ? `<h2>${k = t[3]}</h2>` : ''; return `${h}<button class="muc" data-n="${t[0]}" data-y="${c.v}" aria-current="${t === dang}"><img src="bia-${t[0]}.webp" alt=""><span><b>${t[0]}. ${t[2]}</b><i>${c.v === 'ok' ? 'Duyệt' : c.v === 'sua' ? 'Cần sửa' : 'Chưa xem'}</i></span></button>` }).join('');
@@ -76,7 +76,7 @@ document.querySelector('.y').onclick = e => { const b = e.target.closest('[data-
 $('ghi').oninput = e => { cua(dang[0]).g = e.target.value; luu() };
 $('chep').onclick = async () => { const v = TRO.map(t => { const c = cua(t[0]); return `Trò ${t[0]}: ${c.v === 'ok' ? 'duyệt' : c.v === 'sua' ? 'cần sửa' : 'chưa xem'}${t[6] && (c.v || c.b !== undefined) ? `, chọn bản “${t[6][c.b ?? 0]}”` : ''}${c.g.trim() ? '. ' + c.g.trim() : ''}` }).join('\n'); $('van').value = v; $('hop').showModal(); $('van').select(); try { await navigator.clipboard.writeText(v); $('bao').textContent = 'Đã chép sẵn. Bạn chỉ cần dán vào khung chat.' } catch { $('bao').textContent = 'Chép đoạn này rồi dán vào khung chat.' } };
 $('dong').onclick = () => $('hop').close();
-new ResizeObserver(coKhung).observe($('khung')); chon(4);
+new ResizeObserver(coKhung).observe($('khung')); chon(5);
 </script>
 </body>
 </html>

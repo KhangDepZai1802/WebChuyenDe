@@ -1,6 +1,6 @@
 # Trò 5: Vua Muôn Loài
 
-**Trạng thái: bản làm lại 25/12/2026 theo góp ý, chờ bạn duyệt. Cách chọn nhân vật giữ nguyên vì bạn đã ưng.** Bản chơi thử: `design/tro-05-vua-muon-loai/xem-tro-5.html`. Chỗ ghi **(bạn chốt)** là ý của bạn, **(đề xuất)** là mình nghĩ thêm.
+**Trạng thái: sửa lần 2 ngày 25/12/2026 theo góp ý, chờ bạn duyệt lại. Cách chọn nhân vật giữ nguyên vì bạn đã ưng.** Bản chơi thử: `design/tro-05-vua-muon-loai/xem-tro-5.html`. Chỗ ghi **(bạn chốt)** là ý của bạn, **(đề xuất)** là mình nghĩ thêm.
 
 ## Em học được gì
 Kiểm đếm 6 kết quả của xí ngầu. Sáu con vật có cơ hội thắng như nhau vì mỗi mặt xí ngầu có cơ hội ra như nhau, nên không có con nào "mạnh" hơn. **(đề xuất)**
@@ -29,7 +29,7 @@ Một ván thường mất khoảng 15 lần tung, ít nhất 5, nhiều nhất 
 ## Một ván chơi (đề xuất)
 1. **Sân khấu tròn xoay** chở cả sáu con. Em vuốt, bấm mũi tên hoặc bấm khuôn mặt để xoay; con ra trước lớn lên, được chiếu đèn và biểu diễn trò riêng. Bấm "Chọn sư tử".
 2. Hai tán lá khép lại rồi mở ra đường đua sáu làn vẽ trên cuộn giấy dài.
-3. Em chạm xí ngầu trong khay màu. Xí ngầu bay lên, nảy vài cái rồi giơ mặt chấm ra.
+3. Em chạm xí ngầu trong khay màu. Khay nằm hẳn phía trước đường đua nên **không che số của làn nào**. Xí ngầu bay lên, nảy vài cái rồi quay mặt chấm về phía em ngay trên khay.
 4. Em đếm chấm và chạm số đó trong bảng. **Chạm đúng thì con vật mới chạy**, vạch hiện ra cùng lúc. Chạm sai thì được nhắc đếm lại, không trừ gì.
 5. Con nào tới bước thứ 5: máy quay lại gần, vương miện rơi xuống đầu, pháo giấy nổ. Đoán đúng thì ba huy chương bay ra.
 6. Em đếm vạch và điền số lần cho sáu con. Đúng hết thì hiện phép cộng, ví dụ "5 + 1 + 0 + 1 + 1 + 3 = 11", và "Capybara thắng sau 11 lần tung".

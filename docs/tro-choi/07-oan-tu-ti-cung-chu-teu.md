@@ -1,6 +1,6 @@
 # Trò 7: Oẳn Tù Tì Cùng Chú Tễu
 
-**Trạng thái: bản làm lại 25/12/2026 theo góp ý, chờ bạn duyệt.** Bản chơi thử: `design/tro-07-oan-tu-ti/xem-tro-7.html`. Chỗ ghi **(bạn chốt)** là ý của bạn, **(đề xuất)** là mình nghĩ thêm.
+**Trạng thái: sửa lần 2 ngày 25/12/2026 theo góp ý, chờ bạn duyệt lại.** Bản chơi thử: `design/tro-07-oan-tu-ti/xem-tro-7.html`. Chỗ ghi **(bạn chốt)** là ý của bạn, **(đề xuất)** là mình nghĩ thêm.
 
 ## Em học được gì
 Không ai biết trước chú Tễu ra gì, nên thắng hay thua là chuyện may rủi. Em đọc bảng để biết ai thắng nhiều lần hơn và hơn mấy lần. **(đề xuất)**
@@ -17,8 +17,11 @@ Vì bỏ lượt hòa nên mỗi lượt thắng thua là 50/50, giống trò 6:
 ## Ba món búa, kéo, bao (làm lại)
 Không dùng nắm tay nữa. Búa là **cây búa** gỗ đầu to, kéo là **cái kéo** có mắt trên hai tay cầm, bao là **bao vải** thắt nơ. Món nào cũng có mặt cười. Của em màu xanh, của chú Tễu màu đỏ. Trang duyệt có thêm bản **bàn tay hoạt hình** (`?ban=2`) để bạn so sánh.
 
+## Chú Tễu (làm lại lần 2)
+Đầu tròn to, mắt to long lanh, má hồng, cười tươi, tóc để chỏm ba búi buộc nơ đỏ, áo gi lê đỏ viền vàng, khăn thắt lưng vàng. Mỗi mảng màu là một khối riêng nên viền sắc nét, da và áo không lem màu vào nhau.
+
 ## Một ván chơi (đề xuất)
-1. Ao làng có **thủy đình múa rối nước**. Chú Tễu là con rối nổi trên mặt nước, ba chỏm tóc, áo gi lê đỏ, khố đỏ.
+1. Ao làng có **thủy đình múa rối nước**. Chú Tễu là con rối nổi trên mặt nước, ba chỏm tóc, áo gi lê đỏ, quần đỏ.
 2. Búa, kéo, bao đứng trên ba lá sen. Em chạm vào món mình muốn hoặc bấm nút "Búa", "Kéo", "Bao".
 3. Món đó lặn xuống nước rồi trồi lên trên sào tre như một con rối. Hai bên cùng nhún theo nhịp "Oẳn", "Tù", "Tì!".
 4. Cả hai cùng ra tay, có dòng chữ giải thích: "Búa đập kéo!".
