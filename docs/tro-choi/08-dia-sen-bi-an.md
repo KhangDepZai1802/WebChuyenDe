@@ -1,6 +1,6 @@
 # Trò 8: Đĩa Sen Bí Ẩn
 
-**Trạng thái: ĐÃ DUYỆT 25/12/2026, bản “đỏ hay trắng nhiều hơn”.** Bản chơi thử: `design/tro-08-dia-sen/xem-tro-8.html`. Chỗ ghi **(bạn chốt)** là ý của bạn, **(đề xuất)** là mình nghĩ thêm.
+**Trạng thái: đã duyệt 25/12/2026, bản “đỏ hay trắng nhiều hơn”, đang chạy trên web ở gian 8.** Mã: `web/src/games/dia-sen`. Bản chơi thử: `design/tro-08-dia-sen/xem-tro-8.html`. Chỗ ghi **(bạn chốt)** là ý của bạn, **(đề xuất)** là mình nghĩ thêm.
 
 ## Em học được gì
 Đếm, so sánh hai số, ghi vào bảng, và thấy hai kết quả có cơ hội như nhau vẫn có thể ra số lần khác nhau.

@@ -144,16 +144,18 @@ test('không có gì tràn hay đè nhau ở mọi cỡ màn', async ({ page }) 
   async function check(...sels: string[]) {
     for (const [w, h] of SIZES) {
       await page.setViewportSize({ width: w, height: h })
-      await page.waitForTimeout(250)
-      const all = await page.evaluate(list => list.map(sel => {
-        const r = document.querySelector(sel)!.getBoundingClientRect()
-        return { sel, x: r.x, y: r.y, r: r.right, b: r.bottom }
-      }), sels)
-      for (const a of all) {
-        expect(a.x >= 0 && a.y >= 0 && a.r <= w + .5 && a.b <= h + .5, `${w}×${h}: ${JSON.stringify(a)} tràn màn hình`).toBe(true)
-        for (const b of all) if (a !== b) expect(a.r <= b.x + 1 || b.r <= a.x + 1 || a.b <= b.y + 1 || b.b <= a.y + 1, `${w}×${h}: ${a.sel} đè ${b.sel}`).toBe(true)
-      }
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.documentElement.scrollHeight <= innerHeight)).toBe(true)
+      await expect(async () => { // đổi cỡ xong trình duyệt cần một nhịp mới xếp lại
+        expect(await page.evaluate(() => [innerWidth, innerHeight])).toEqual([w, h])
+        const all = await page.evaluate(list => list.map(sel => {
+          const r = document.querySelector(sel)!.getBoundingClientRect()
+          return { sel, x: r.x, y: r.y, r: r.right, b: r.bottom }
+        }), sels)
+        for (const a of all) {
+          expect(a.x >= 0 && a.y >= 0 && a.r <= w + .5 && a.b <= h + .5, `${w}×${h}: ${JSON.stringify(a)} tràn màn hình`).toBe(true)
+          for (const b of all) if (a !== b) expect(a.r <= b.x + 1 || b.r <= a.x + 1 || a.b <= b.y + 1 || b.b <= a.y + 1, `${w}×${h}: ${a.sel} đè ${b.sel}`).toBe(true)
+        }
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.documentElement.scrollHeight <= innerHeight)).toBe(true)
+      }).toPass({ timeout: 5000 })
     }
   }
   await enter(page)

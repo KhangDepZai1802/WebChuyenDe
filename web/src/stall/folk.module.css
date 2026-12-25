@@ -89,7 +89,8 @@
   .info strong { line-height: 1.1 }
   .say { font-size: .95rem; padding: 4px 12px; line-height: 1.2 }
 }
-@media (max-width: 340px) { .picks .icon { display: none } .picks button { padding: 3px 13px 5px } .quiz button { padding: 4px 13px 6px } }
+@media (max-width: 380px) { .picks { gap: 6px } .picks button { padding: 3px 9px 5px 6px; gap: 4px } .picks .icon { width: 24px } }
+@media (max-width: 350px) { .picks .icon { display: none } .picks button { padding: 3px 13px 5px } .quiz button { padding: 4px 13px 6px } }
 @media (max-height: 599px) and (min-aspect-ratio: 1/1) {
   .board { --row: 46px; --chip: 38px }
   .board th { padding: 1px 6px }

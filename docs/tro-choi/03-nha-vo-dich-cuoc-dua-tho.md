@@ -1,6 +1,6 @@
 # Trò 3: Nhà Vô Địch Cuộc Đua Thỏ
 
-**Trạng thái: ĐÃ DUYỆT 25/12/2026.** Bản xem thử: `design/tro-03-dua-tho/xem-tro-3.html`
+**Trạng thái: đã duyệt 25/12/2026, đang chạy trên web ở gian 3.** Mã: `web/src/games/dua-tho`. Bản xem thử: `design/tro-03-dua-tho/xem-tro-3.html`
 
 **(bạn chốt)** là ý bạn đã nói. **(đề xuất)** là ý Claude thêm vào, chờ bạn đồng ý.
 

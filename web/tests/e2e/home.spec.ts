@@ -58,6 +58,7 @@ test('mỗi cú lăn chuột đúng một màn, bàn di chuột trôi theo đà 
 test('phím mũi tên và chấm bên phải cũng đổi màn', async ({ page }) => {
   await student(page, 0)
   await man(page, 0)
+  await expect(talk(page)).not.toBeEmpty() // trang vẽ sẵn từ máy chủ, đợi mã chạy rồi phím mới ăn
   await page.keyboard.press('ArrowDown')
   await man(page, 1)
   await page.keyboard.press('End')
