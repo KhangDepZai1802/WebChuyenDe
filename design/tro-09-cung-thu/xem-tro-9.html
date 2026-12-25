@@ -321,6 +321,10 @@
 
   /* ---------- riêng trò 9 ---------- */
   .tinh { font-weight: 800; font-size: 1.1rem; line-height: 1.25; text-wrap: balance }
+  /* khung cảnh hẹp: thẻ gió xuống dưới thẻ khoảng cách */
+  #view { container-type: inline-size }
+  @container (max-width: 285px) { #gio { right: auto !important; left: 7px !important; top: 36px !important } #culi { left: 7px !important } }
+  @media (min-aspect-ratio: 1/1) and (max-height: 599px) and (max-width: 760px) { body.khu3.six[data-view=play] #app { grid-template-columns: minmax(0, .86fr) minmax(0, 1fr) auto } }
 </style>
 <script type="importmap">
 { "imports": {

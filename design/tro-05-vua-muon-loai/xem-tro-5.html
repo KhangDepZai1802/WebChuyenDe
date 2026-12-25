@@ -753,7 +753,7 @@ function finish(r) {
   at(.35, () => { crownOn = r; crownAt = now }); at(.9, () => { boom(); trick(r); sparkle(r.o.position.clone().setY(1.6), 26, '#ffd23a', 2.8); shout(ok ? 'Em đoán đúng rồi!' : `${TEN[r.i]} vô địch!`); if (ok) { won = 3; medalN = 3; medalAt = now + .2; medalFrom.copy(r.o.position).setY(1.1); medalTo.set(r.o.position.x * .9, r.crownAt.y * scaleRun + .62, r.o.position.z + .3); drawMedals(true) } });
   at(ok ? 4.3 : 3, () => { champ = null; phase = 'fill'; draw(); reframe(); act('Wave', 2); say(ok ? `Em được 3 huy chương! Giờ đếm vạch rồi điền số lần nhé.` : `Lần này ${small(r.i)} nhanh hơn ${small(guess)} mất rồi. Em đếm vạch rồi điền số lần nhé.`) });
 }
-wireBoard({ mark, count: () => count, tally: () => tally, max: 9, bad: i => say(`Em đếm lại vạch của số ${i + 1} nhé!`), good() { phase = 'end'; draw(); boom(); act('Cheer', 3); trick(racers[champI]); say(`${tally.join(' + ')} = ${turn}. Bảng đúng hết rồi!`) } });
+wireBoard({ mark, count: () => count, tally: () => tally, max: 9, bad: i => say(`Em đếm lại vạch của số ${i + 1} nhé!`), good() { phase = 'end'; draw(); boom(); act('Cheer', 3); trick(racers[champI]); say(`${tally.join(' + ')} = ${turn}.`.replaceAll(' ', '\u00a0') + ` Bảng đúng hết rồi!`) } });
 $('play').addEventListener('click', e => { const f = e.target.closest('[data-face]'), t = e.target.closest('[data-turn]'); if (f) face(+f.dataset.face); if (t) face((front + +t.dataset.turn + 6) % 6); if (e.target.closest('#take')) choose(front) });
 /* vuốt để xoay sân khấu; chạm con nào thì con đó ra trước; chạm xí ngầu để tung */
 let drag = null;
