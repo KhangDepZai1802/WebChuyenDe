@@ -2,6 +2,9 @@ type Line = { x1: number; y1: number; x2: number; y2: number }
 const GROUP = 58, GAP = 11
 export const TALLY_HEIGHT = 40
 
+/** Số lần em điền đúng hết với số vạch. */
+export const sameCount = (guess: readonly number[], tally: readonly number[]) => guess.every((g, i) => g === tally[i])
+
 /** Vạch kiểm đếm: bốn vạch đứng, vạch thứ năm gạch chéo, rồi sang nhóm mới. */
 export function tally(n: number): { lines: Line[]; width: number } {
   const lines = Array.from({ length: n }, (_, i): Line => {

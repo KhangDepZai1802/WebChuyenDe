@@ -1,6 +1,8 @@
 'use client'
 import { useEffect, useEffectEvent, useReducer, useState, type CSSProperties } from 'react'
+import { play } from '@/sound/sound'
 import { PlayFrame } from '@/stall/PlayFrame'
+import { sameCount } from '@/stall/tally'
 import { TallyBoard } from '@/stall/TallyBoard'
 import turns from '@/stall/turns.module.css'
 import type { GameProps } from '@/stall/types'
@@ -32,7 +34,13 @@ export function Game({ script, tutorial, map, coach, onFinish }: GameProps) {
   }
   function mark(row: number) {
     send({ type: 'mark', row })
+    play(row === side ? 'dung' : 'hut')
     if (row === side) tutorial.emit('danh-dau')
+  }
+
+  function check() {
+    if (!sameCount(s.count, tally)) play('hut')
+    send({ type: 'check' })
   }
 
   // cảnh bị mất giữa chừng thì cảnh mới đặt lại đúng ván đang chơi rồi diễn tiếp
@@ -48,7 +56,10 @@ export function Game({ script, tutorial, map, coach, onFinish }: GameProps) {
       case 'pick': return v.choose(i => onPick(i)), undefined
       case 'cheer': return v.hail(guess, {
         shout: () => setShow({ name: true, wipe: false }),
-        wipe: () => setShow({ name: true, wipe: true }),
+        wipe() {
+          play('set')
+          setShow({ name: true, wipe: true })
+        },
         done() {
           setShow(x => ({ ...x, name: false }))
           send({ type: 'go' })
@@ -74,6 +85,7 @@ export function Game({ script, tutorial, map, coach, onFinish }: GameProps) {
         tutorial.emit('chay-xong')
       }), undefined
       case 'win': {
+        play(right ? 'phao' : 'reo')
         v.finish(winner!, right)
         const t = setTimeout(() => {
           send({ type: 'count' })
@@ -90,6 +102,7 @@ export function Game({ script, tutorial, map, coach, onFinish }: GameProps) {
     return () => view.follow(null)
   }, [view, sumBox])
   const onOver = useEffectEvent(() => {
+    play('phao')
     view?.cheer()
     tutorial.emit('dien-xong')
   })
@@ -150,7 +163,7 @@ export function Game({ script, tutorial, map, coach, onFinish }: GameProps) {
           : <p data-dan>{sum} bằng mấy? Tổng đó chẵn hay lẻ? Em chạm vào bảng.</p>)
         : phase === 'run' ? <p data-dan>Thỏ {BUNNIES[side].name} tiến một bước!</p>
         : phase === 'win' ? <p data-dan>Có thỏ về đích rồi!</p>
-        : phase === 'fill' ? <button className="btn main" onClick={() => send({ type: 'check' })}>Kiểm tra</button>
+        : phase === 'fill' ? <button className="btn main" onClick={check}>Kiểm tra</button>
         : over ? <p data-dan>{`Chẵn ${tally[0]} + lẻ ${tally[1]} = ${s.turn} lần tung`}</p>
         : null
       } />

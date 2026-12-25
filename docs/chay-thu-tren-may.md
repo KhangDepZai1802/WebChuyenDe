@@ -30,6 +30,7 @@ Muốn `minhan` thành em mới tinh lần nữa: vào Tài khoản, xóa em đ�
 ## Cần biết
 
 - **Cả 11 gian đều là trò thật.** Muốn xem nhanh hết, đăng nhập giáo viên vì tài khoản này mở sẵn mọi gian.
+- **Nút hình loa** ở góc trên bên phải mỗi gian bật tắt tiếng, lúc đầu đang tắt. Muốn có nhạc nền thì chép hai tệp nhạc theo [nhac-nen.md](nhac-nen.md).
 - Chạy bộ kiểm tra tự động (`npm run test:db`, `npm run e2e`) sẽ **xóa hết tài khoản trên máy**. Chạy lại `npm run tai-khoan-thu` để có lại.
 
 ## Nhờ bạn thử trên điện thoại thật

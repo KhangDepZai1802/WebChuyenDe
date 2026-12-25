@@ -1,10 +1,12 @@
 'use client'
 import { useEffect, useEffectEvent, useReducer, useState, type CSSProperties, type ReactNode } from 'react'
+import { play } from '@/sound/sound'
 import { Medal } from '@/ui/Medals'
 import { rollDie } from './die'
 import type { Rules, State } from './pick'
 import css from './pick.module.css'
 import { PlayFrame } from './PlayFrame'
+import { sameCount } from './tally'
 import { TallyBoard, type TallyRow } from './TallyBoard'
 import turns from './turns.module.css'
 import type { GameProps, GameResult } from './types'
@@ -75,7 +77,13 @@ export function PickGame({ game: { script, tutorial, map, coach, onFinish }, rul
   }
   function mark(i: number) {
     send({ type: 'mark', row: i })
+    play(i === row ? 'dung' : 'hut')
     if (i === row) tutorial.emit('danh-dau')
+  }
+
+  function check() {
+    if (!sameCount(s.count, tally)) play('hut')
+    send({ type: 'check' })
   }
 
   // cảnh bị mất giữa chừng thì cảnh mới đặt lại đúng ván đang chơi rồi diễn tiếp
@@ -86,8 +94,14 @@ export function PickGame({ game: { script, tutorial, map, coach, onFinish }, rul
     switch (phase) {
       case 'pick': return v.choose({ pick: i => onPick(i), front: setFront, place: setSpots }), undefined
       case 'cheer': return v.hail(guess, {
-        shout: () => setShow({ name: true, wipe: false }),
-        wipe: () => setShow({ name: true, wipe: true }),
+        shout() {
+          play('dung')
+          setShow({ name: true, wipe: false })
+        },
+        wipe() {
+          play(wipe === 'water' ? 'tom' : 'sot')
+          setShow({ name: true, wipe: true })
+        },
         done() {
           setShow(x => ({ ...x, name: false }))
           send({ type: 'go' })
@@ -112,6 +126,7 @@ export function PickGame({ game: { script, tutorial, map, coach, onFinish }, rul
         tutorial.emit('chay-xong')
       }), undefined
       case 'win': {
+        play(s.fresh ? 'phao' : 'keng')
         v.finish(row, { won: s.won, medals: s.fresh })
         const t = setTimeout(() => {
           v.back()
@@ -129,6 +144,7 @@ export function PickGame({ game: { script, tutorial, map, coach, onFinish }, rul
     return () => view.follow(null)
   }, [view, sumBox])
   const onOver = useEffectEvent(() => {
+    play('phao')
     view?.cheer()
     tutorial.emit('dien-xong')
   })
@@ -182,7 +198,7 @@ export function PickGame({ game: { script, tutorial, map, coach, onFinish }, rul
           ? <p data-dan key={s.wrong} className={css.no} role="alert">{s.misses < 2 ? 'Em đếm lại số chấm trên mặt xí ngầu nhé!' : `Mặt này có ${got} chấm. Em tìm số ${got} trong bảng nhé!`}</p>
           : <p data-dan>{words.mark}</p>)
         : phase === 'run' || phase === 'win' ? <p data-dan>{words.ran(row)}</p>
-        : phase === 'fill' ? <button className="btn main" onClick={() => send({ type: 'check' })}>Kiểm tra</button>
+        : phase === 'fill' ? <button className="btn main" onClick={check}>Kiểm tra</button>
         : over ? <p data-dan>{words.end(s)[1]}</p>
         : null
       } />

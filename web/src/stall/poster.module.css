@@ -23,3 +23,7 @@
   .rule { font-size: 1rem; padding: 6px 14px }
   .actions :global(.btn.main) { min-height: 48px; font-size: 1.15rem }
 }
+@media (max-height: 370px) and (min-aspect-ratio: 1/1) {
+  .txt { gap: 6px; padding-bottom: 6px }
+  .txt h1 { font-size: 1.95rem }
+}

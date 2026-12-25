@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { play } from '@/sound/sound'
 import { any, centered, clamp, createDiorama, DEG, plate, UP, V3, wild } from '@/stall/diorama'
 import type { Live } from '@/stall/SceneSlot'
 import type { GuessView } from '@/stall/view'
@@ -69,6 +70,7 @@ export async function createCoinScene(host: HTMLElement, onLost: () => void): Pr
     const m = drums[i]
     m.wind = d.now
     m.on = () => {
+      play('trong')
       low.copy(m.o.position).addScaledVector(FACE, 0.55)
       d.ring(low, 1, SIDES[i].color, FACE)
       d.sparkle(low.clone(), 16, SIDES[i].color, 2)
@@ -120,6 +122,7 @@ export async function createCoinScene(host: HTMLElement, onLost: () => void): Pr
         toss.hop = h
         if (h < 3) {
           low.copy(BRONZE).setY(BRONZE.y + 0.04)
+          play('keng')
           d.ring(low, [0, 1.4, 0.9][h], 0xffe08a)
           d.sparkle(low.clone(), 14 / h, '#ffd23a', 1.8)
           bronzeHit = now

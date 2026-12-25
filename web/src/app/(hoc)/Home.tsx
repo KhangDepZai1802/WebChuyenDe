@@ -9,6 +9,8 @@ import { usePager } from '@/home/usePager'
 import type { Progress } from '@/lib/progress'
 import type { User } from '@/lib/session'
 import { useFreshProgress } from '@/lib/useFreshProgress'
+import { SoundButton } from '@/sound/SoundButton'
+import { useSong } from '@/sound/useSong'
 import type { Landing } from '@/three/landing'
 import { Bubbly } from '@/ui/Bubbly'
 import { SaveNotice } from '@/ui/SaveNotice'
@@ -24,9 +26,10 @@ const watchTouch = (f: () => void) => { const m = matchMedia(TOUCH); m.addEventL
 const PUFFS = [[8, 12, 70, -1], [46, 4, 66, -1], [88, 14, 72, 1], [20, 40, 78, -1], [66, 34, 80, 1], [98, 46, 70, 1], [4, 68, 76, -1], [42, 66, 84, -1], [82, 72, 82, 1], [22, 94, 80, -1], [62, 96, 84, 1], [100, 96, 74, 1]] as const
 
 /** Trang chủ: ba màn, mỗi cú lăn chuột hay cú vuốt là một màn. */
-export function Home({ user, progress, justDone, toMap }: { user: User; progress: Progress; justDone: number | null; toMap: boolean }) {
+export function Home({ user, progress, justDone, toMap, song }: { user: User; progress: Progress; justDone: number | null; toMap: boolean; /** Nhạc nền; chưa có tệp nhạc thì trang chủ không cần nút Tiếng. */ song: string | null }) {
   const teacher = user.role === 'teacher'
   useFreshProgress(user.id, progress.plays)
+  useSong(song)
   const root = useRef<HTMLElement>(null), scene = useRef<HTMLDivElement>(null), veil = useRef<HTMLDivElement>(null), board = useRef<BoardHandle>(null), fair = useRef<FairHandle>(null), land = useRef<Landing | null>(null), at = useRef(toMap ? 2 : 0)
   const [look, setLook] = useState<'loading' | 'ready' | 'none'>('loading'), [mapSettled, setMapSettled] = useState(false)
   const talk = useTalk(), { tell } = talk, { round, lost } = useRevive()
@@ -102,6 +105,7 @@ export function Home({ user, progress, justDone, toMap }: { user: User; progress
         <p>Chào <b>{user.name}</b></p>
         <nav>
           {teacher && <><Link className="btn" href="/giao-vien/thong-ke">Thống kê</Link><Link className="btn" href="/giao-vien/tai-khoan">Tài khoản</Link></>}
+          {song && <SoundButton />}
           <SignOutButton userId={user.id} />
         </nav>
       </header>

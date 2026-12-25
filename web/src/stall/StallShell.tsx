@@ -7,6 +7,9 @@ import type { Pending } from '@/lib/saveQueue'
 import type { User } from '@/lib/session'
 import { useFreshProgress } from '@/lib/useFreshProgress'
 import { uuid } from '@/lib/uuid'
+import { SoundButton } from '@/sound/SoundButton'
+import { play, setPlaying } from '@/sound/sound'
+import { useSong } from '@/sound/useSong'
 import { mapState } from '@/three/fairTypes'
 import { markTutorialSeen, tutorialSeen } from '@/tutorial/seen'
 import { createStage } from '@/tutorial/stage'
@@ -20,8 +23,11 @@ import type { GameModule, GameResult } from './types'
 
 type Phase = { name: 'poster' } | { name: 'practice'; canSkip: boolean } | { name: 'real'; playId: string } | { name: 'result'; result: GameResult; pending: Pending | null }
 
+/** Mọi nút trong gian đều kêu nhẹ khi bấm. */
+const tap = (e: React.MouseEvent) => { if ((e.target as Element).closest('button:not([data-tieng]), a')) play('bam') }
+
 /** Vỏ chung của 11 gian: poster, hướng dẫn, chơi, kết quả, lưu. */
-export function StallShell({ no, user, progress }: { no: number; user: User; progress: Progress }) {
+export function StallShell({ no, user, progress, song }: { no: number; user: User; progress: Progress; /** Nhạc nền trong gian. */ song: string | null }) {
   const router = useRouter(), game = GAMES[no - 1], teacher = user.role === 'teacher'
   useFreshProgress(user.id, progress.plays)
   const first = progress.best[no] === undefined // chưa từng chơi xong gian này
@@ -36,6 +42,13 @@ export function StallShell({ no, user, progress }: { no: number; user: User; pro
     loadGame(no).then(m => { if (!gone) setMod(m.default) }, e => { console.error(e); if (!gone) setMod('failed') })
     return () => { gone = true }
   }, [no, attempt])
+
+  useSong(song)
+  const quiet = phase.name === 'poster'
+  useEffect(() => {
+    setPlaying(!quiet)
+    return () => setPlaying(false)
+  }, [quiet])
 
   const real = () => setPhase({ name: 'real', playId: uuid() })
   const practice = () => setPhase({ name: 'practice', canSkip: teacher || !first || tutorialSeen(user.id, no) })
@@ -54,11 +67,12 @@ export function StallShell({ no, user, progress }: { no: number; user: User; pro
   const ready = typeof mod === 'object' ? mod : null, poster = ready && phase.name === 'poster'
   const mini = <MiniMap state={map} here={no} />
   return (
-    <main className={css.shell} data-zone={game.zone} data-poster={poster ? true : undefined} style={{ '--c': `var(--k${game.zone})` } as React.CSSProperties}>
+    <main className={css.shell} data-zone={game.zone} data-poster={poster ? true : undefined} style={{ '--c': `var(--k${game.zone})` } as React.CSSProperties} onClickCapture={tap}>
       <header className={css.bar}>
         <button className="btn" onClick={() => (phase.name === 'real' ? setAsking(true) : leave())}>Thoát</button>
         {!poster && <h1><b>{no}</b>{game.name}</h1>}
         {phase.name === 'real' && !coach && <button className={css.help} aria-label="Tí Nghé nhắc" onClick={() => setCoach(true)}>?</button>}
+        <SoundButton />
       </header>
       <div className={css.stage}>
         {mod === 'loading' && <p className={css.wait}>Đang mở gian…</p>}

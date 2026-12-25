@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useEffectEvent, useReducer, useState, type CSSProperties, type ReactNode } from 'react'
+import { play } from '@/sound/sound'
 import { Medal } from '@/ui/Medals'
 import type { AutoRules, AutoState } from './auto'
 import css from './folk.module.css'
@@ -91,6 +92,7 @@ export function GuessGame<T>({ game: { script, tutorial, map, coach, onFinish },
     return () => clearTimeout(t)
   }, [again])
   const onShow = useEffectEvent(() => {
+    play(s.won ? 'phao' : last!.ok ? 'dung' : 'hut')
     view?.react({ ...last!, medal: s.won })
     tutorial.emit('hien')
   })
@@ -109,6 +111,7 @@ export function GuessGame<T>({ game: { script, tutorial, map, coach, onFinish },
   }, [showing])
 
   const onOver = useEffectEvent(() => {
+    play('phao')
     view?.cheer()
     tutorial.emit('dien-xong')
   })
@@ -119,6 +122,11 @@ export function GuessGame<T>({ game: { script, tutorial, map, coach, onFinish },
     const t = setTimeout(() => onEnd(), READ_SUM)
     return () => clearTimeout(t)
   }, [over])
+
+  function answer(row: number) {
+    if (row !== (s.tally[0] === s.tally[1] ? -1 : +(s.tally[1] > s.tally[0]))) play('hut')
+    send({ type: 'answer', row })
+  }
 
   const [a, b] = s.tally, low = (i: number) => sides[i].name.toLowerCase(), names = win.names ?? [sides[0].name, sides[1].name], lowName = (i: number) => (win.names ? names[i][0].toLowerCase() + names[i].slice(1) : low(i))
   function speech(): string | null {
@@ -158,7 +166,7 @@ export function GuessGame<T>({ game: { script, tutorial, map, coach, onFinish },
       action={
         ready ? <div className={css.picks} role="group" aria-label={words.first} data-n={picks.length} data-tut="buoc-ke" tabIndex={-1}>{picks.map((r, i) => <button key={r.name} style={paint(r)} disabled={!view} onClick={() => go(i)} onPointerEnter={() => view?.hint(i)} onPointerLeave={() => view?.hint(null)} onFocus={() => view?.hint(i)} onBlur={() => view?.hint(null)}><Icon svg={r.icon} />{r.act ?? r.name}</button>)}</div>
         : rolling || again ? <p data-dan>{words.going(s.guess)}</p>
-        : s.phase === 'quiz' ? <div className={css.quiz} data-tut="buoc-ke" tabIndex={-1}><strong>{words.quiz}</strong><div key={s.wrong}>{[...sides.map((r, i) => ({ r: { ...r, name: names[i] }, i })), { r: { name: 'Bằng nhau', color: '#fff', deep: '#d7c08c', ink: '#5b3a1c' }, i: -1 }].map(({ r, i }) => <button key={i} style={paint(r)} data-no={s.missed === i || undefined} onClick={() => send({ type: 'answer', row: i })}>{r.name}</button>)}</div></div>
+        : s.phase === 'quiz' ? <div className={css.quiz} data-tut="buoc-ke" tabIndex={-1}><strong>{words.quiz}</strong><div key={s.wrong}>{[...sides.map((r, i) => ({ r: { ...r, name: names[i] }, i })), { r: { name: 'Bằng nhau', color: '#fff', deep: '#d7c08c', ink: '#5b3a1c' }, i: -1 }].map(({ r, i }) => <button key={i} style={paint(r)} data-no={s.missed === i || undefined} onClick={() => answer(i)}>{r.name}</button>)}</div></div>
         : over ? <p data-dan>{`${names[0]} ${a} + ${lowName(1)} ${b} = ${TURNS} ${words.unit}`}</p>
         : null
       } />

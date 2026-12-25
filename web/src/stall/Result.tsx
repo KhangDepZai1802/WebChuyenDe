@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { saveQueue } from '@/lib/savePlay'
 import type { Pending, SaveState } from '@/lib/saveQueue'
 import { notePlays } from '@/lib/useFreshProgress'
+import { play } from '@/sound/sound'
 import type { Stage } from '@/tutorial/stage'
 import { Tutorial } from '@/tutorial/Tutorial'
 import type { TutorialStep } from '@/tutorial/types'
@@ -46,6 +47,7 @@ export function Result({ no, result, pending, stage, guide, plays }: { no: numbe
     return () => { gone = true; stop() }
   }, [pending])
   useEffect(() => { if (pending && state === 'saved') notePlays(pending.userId, plays + 1) }, [pending, state, plays])
+  useEffect(() => { if (medals) play('phao') }, [medals])
   // để em ngắm pháo giấy một lúc rồi mới chỉ tiếp
   const [enjoyed, setEnjoyed] = useState(false)
   useEffect(() => {

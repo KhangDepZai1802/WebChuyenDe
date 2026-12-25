@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { HUES } from '@/games/xi-ngau/look'
+import { play } from '@/sound/sound'
 import { any, clamp, createDiorama, DEG, UP, V3, wild } from '@/stall/diorama'
 import { bounce, faceUp, FLAT, flightOf } from '@/stall/dieFaces'
 import type { Live } from '@/stall/SceneSlot'
@@ -88,6 +89,7 @@ export async function createAnimalScene(host: HTMLElement, onLost: () => void): 
       y = b.y
       if (b.hop > toss.hop) {
         toss.hop = b.hop
+        play('lac')
         low.set(tray.x, TOP + 0.1, tray.z)
         d.sparkle(low.clone(), 12 / b.hop, any(HUES)[0], 1.7)
         if (b.hop === 1 && !calm) d.ring(low, 1.1, 0xffe14a)
@@ -304,6 +306,7 @@ export async function createAnimalScene(host: HTMLElement, onLost: () => void): 
       d.at(0.3, () => {
         want = 0
         pack.run(row, done)
+        play('vut')
       })
     },
     finish: (row, { medals }) => finish(row, medals),

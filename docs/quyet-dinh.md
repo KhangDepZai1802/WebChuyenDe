@@ -52,6 +52,8 @@ Người dùng duyệt sáng 25/12/2026: trò 3, trò 6 (giữ mốc 2/4/8), tr�
 
 Chiều 25/12/2026: trò 4 và trò 10 duyệt trước, rồi **duyệt nốt trò 5, 7, 9, 11** sau khi sửa lần 2 (khay xí ngầu trò 5 không che làn 3; chú Tễu sạch nét; bia trò 9 cố định 15 m, mốc 20, 40, 80 điểm; trò 11 chai và cúp dễ trúng hơn, có vòng đỏ chỉ chỗ rơi). **Cả 11 trò đã duyệt và đang chạy trên web.**
 
-## Âm thanh (đề xuất, chờ duyệt)
-- Bản thử trò 4 đến 11 có nút **Tiếng**, mặc định tắt. Tiếng ngắn cho từng việc: bấm nút, trống, bắn cung, sút bóng, ném vòng, khán giả reo, đoán đúng, đoán sai và pháo giấy. Không có nhạc nền, không có giọng nói.
-- Tiếng do trình duyệt tự tạo, không dùng tệp của ai nên không vướng bản quyền: `design/chung/tieng.js`.
+## Âm thanh (duyệt 25/12/2026)
+- Cả 11 trò có nút **Tiếng** ở góc trên bên phải, mặc định tắt. Bật ở một gian thì mọi gian đều bật, máy tự nhớ. Poster im lặng, chỉ nút bấm có tiếng.
+- Tiếng ngắn cho từng việc: vòng quay tách tách, xí ngầu lắc, trống, giọt nước, bắn cung, sút bóng, ném vòng, khán giả reo, đúng, chưa đúng, pháo giấy. Không có giọng nói. Tiếng do trình duyệt tự tạo, không dùng tệp của ai: `web/src/sound/tones.ts`.
+- Nhạc nền do người dùng chọn, bật tắt chung nút Tiếng: **Quảng Trường** (Gunny OST) ở trang chủ và bản đồ, **Phòng** (Gunny OST) khi đang ở bất kỳ trò nào.
+- Hai bài này không kèm giấy phép dùng lại, nên tệp nhạc chỉ chép tay vào máy (xem `docs/nhac-nen.md`), không đưa lên kho GitHub công khai. Trước khi đưa web lên mạng cần xin phép chủ bản nhạc hoặc đổi bài khác.

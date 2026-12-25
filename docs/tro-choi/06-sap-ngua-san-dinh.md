@@ -33,7 +33,7 @@ Sân đình ngày hội: đình mái ngói cong có rồng chầu mặt trời, 
 Dùi gõ vào trống, đồng xu bay lên lật vòng vòng rồi hiện mặt cười, Tí Nghé nhảy mừng.
 
 ## Chế độ giảm chuyển động
-Bỏ rung, sao và cờ bay. Âm thanh chưa có (sau này rất hợp tiếng trống "tùng").
+Bỏ rung, sao và cờ bay. Tiếng trống "tùng" vẫn có khi bật nút Tiếng.
 
 ## Tí Nghé hướng dẫn lần đầu (đề xuất, làm khi dựng vào web)
 1. "Đồng xu có mặt sấp hoa sen và mặt ngửa cười tươi."

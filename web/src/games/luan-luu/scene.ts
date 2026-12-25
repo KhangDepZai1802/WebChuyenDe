@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { play } from '@/sound/sound'
 import { clamp, createDiorama, DEG, ease, out3, plate, V3, wild } from '@/stall/diorama'
 import type { Live } from '@/stall/SceneSlot'
 import { createCrowd, seatsBehind } from '@/stall/stadium'
@@ -254,6 +255,7 @@ export async function createGoalScene(host: HTMLElement, onLost: () => void): Pr
     const side = to - 1, goal = to !== way
     runAt = d.now
     d.at(0.32, () => {
+      play('da')
       Object.assign(shot, { mode: 'fly', t: d.now, bend: side, goal })
       Object.assign(dive, { side: way - 1, saved: !goal })
       d.at(0.08, () => { dive.at = d.now })
@@ -263,6 +265,7 @@ export async function createGoalScene(host: HTMLElement, onLost: () => void): Pr
       } else shot.to.set(side * 1.84, side ? 0.84 : 1.02, GOAL + (side ? 0.52 : 0.82))
       d.sparkle(SPOT.clone().setY(0.2), 6, '#d9f5a8', 1.2)
       d.at(0.52, () => {
+        if (!goal) play('phap')
         d.ring(shot.to.clone().setZ(shot.to.z + 0.1), goal ? 1.1 : 0.7, goal ? 0xffe14a : 0xff8a5c, FRONT)
         d.sparkle(shot.to, goal ? 20 : 12, goal ? '#ffc62e' : '#ff8a5c', 2.2)
         done()

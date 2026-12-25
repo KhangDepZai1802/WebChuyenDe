@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { play } from '@/sound/sound'
 import type { AnyMesh } from '@/stall/classroom'
 import { clamp, createDiorama, DEG, out3, V3 } from '@/stall/diorama'
 import type { Live } from '@/stall/SceneSlot'
@@ -121,6 +122,7 @@ export async function createTossScene(host: HTMLElement, onLost: () => void): Pr
       l.seat = thing.item.seat + piles[met.item]++ * STACK
       l.from.set(l.r.x, l.r.y, l.r.z).sub(thing.o.position.setX(xOf(met.item)))
       thing.hit = d.now + 0.22
+      play('keng')
       return f.done(met.item)
     }
     l.mode = 'bounce'
@@ -128,6 +130,7 @@ export async function createTossScene(host: HTMLElement, onLost: () => void): Pr
     if (met.type === 'touch') {
       const thing = things[met.item], dx = l.r.x - xOf(met.item)
       thing.hit = d.now
+      play('phap')
       thing.lean = Math.sign(dx) || 1
       Object.assign(l.r, { vx: dx * 2.2, vy: 1.9, vz: 1.9 + Math.random() * 0.8 })
     }
@@ -226,6 +229,7 @@ export async function createTossScene(host: HTMLElement, onLost: () => void): Pr
 
   function throwIt(i: number, aim: Aim, from: number, done: (item: number | null) => void) {
     const l = loops[i]
+    play('vut')
     l.mode = 'fly'
     l.r = launch(aim)
     clock = from

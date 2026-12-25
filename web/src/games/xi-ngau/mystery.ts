@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { play } from '@/sound/sound'
 import { eachMesh } from '@/stall/classroom'
 import { bounce, faceUp, FLAT, flightOf } from '@/stall/dieFaces'
 import { clamp, out3, UP, V3, wild, type Diorama } from '@/stall/diorama'
@@ -70,6 +71,7 @@ export function createMystery(d: Diorama, pad: THREE.Vector3) {
       })
       d.at(0.7, () => {
         meltTo = 1
+        play('keng')
         d.sparkle(pos.clone(), 26, '#ffd23a')
         d.ring(pos, 1.6, 0xffffff)
       })
@@ -95,6 +97,7 @@ export function createMystery(d: Diorama, pad: THREE.Vector3) {
         } else {
           if (!toss.gone) {
             toss.gone = true
+            play('vut')
             offV = 7
             d.ring(low.set(pad.x, TOP + 0.05, pad.z), 1.5, 0xffe14a)
             d.sparkle(low.clone(), 16, '#ffd23a')
@@ -103,6 +106,7 @@ export function createMystery(d: Diorama, pad: THREE.Vector3) {
           y = b.y
           if (b.hop > toss.hop) {
             toss.hop = b.hop
+            play('lac')
             offV = -[0, 3.4, 1.7, 0.8][b.hop]
             if (b.hop < 3) d.sparkle(low.set(pad.x, TOP + 0.1, pad.z).clone(), 10 / b.hop, '#ffd23a', 1.6)
           }

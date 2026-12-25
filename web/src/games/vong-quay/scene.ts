@@ -1,3 +1,4 @@
+import { play } from '@/sound/sound'
 import type { Live } from '@/stall/SceneSlot'
 import { createClassroom } from '@/stall/classroom'
 import { isCalm } from '@/three/quality'
@@ -37,7 +38,10 @@ export async function createWheelScene(host: HTMLElement, onLost: () => void): P
         finished?.()
       }
     }
-    if (Math.floor(angle / 60) !== Math.floor(before / 60)) tip = Math.min(0.5, 0.16 + Math.abs(angle - before) * 0.03) // kim nảy khi qua chốt
+    if (Math.floor(angle / 60) !== Math.floor(before / 60)) { // kim nảy khi qua chốt
+      tip = Math.min(0.5, 0.16 + Math.abs(angle - before) * 0.03)
+      if (spinning) play('tach')
+    }
     tip *= Math.exp(-dt * 9)
     spin.rotation.z = angle * RAD
     pointer.rotation.z = tip

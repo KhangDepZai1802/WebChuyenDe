@@ -41,3 +41,7 @@ yarn-error.log*
 next-env.d.ts
 
 !.env.example
+
+# nhạc nền chép tay, có bản quyền nên không đưa lên kho công khai
+/public/music/*
+!/public/music/.gitkeep

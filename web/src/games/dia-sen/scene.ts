@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { play } from '@/sound/sound'
 import { eachMesh } from '@/stall/classroom'
 import { centered, clamp, createDiorama, DEG, plate, UP, V3 } from '@/stall/diorama'
 import type { Live } from '@/stall/SceneSlot'
@@ -178,6 +179,7 @@ export async function createLotusScene(host: HTMLElement, onLost: () => void): P
     for (const t of [1.14, 1.54]) d.at(t - 0.3, () => jump(PAD, 0.3, 0.42))
     for (const t of [0.74, 1.14, 1.54]) d.at(t, () => {
       shake = d.now
+      play('sot')
       d.sparkle(new V3(DISH.x, RIM + 0.5, DISH.z), 7, '#a5de72', 2)
       d.ring(low.set(DISH.x, RIM + 0.16, DISH.z), 1.5, 0xe4ffc9)
     })
@@ -232,6 +234,7 @@ export async function createLotusScene(host: HTMLElement, onLost: () => void): P
         if (!red.length) on.tell('Không có cánh đỏ nào')
         red.forEach((p, i) => d.at(i * 0.3, () => {
           p.pop = d.now
+          play('giot')
           on.tell(`Cánh đỏ: ${i + 1}`)
           d.sparkle(p.o.position.clone(), 5, '#ff8a6a', 1.6)
         }))

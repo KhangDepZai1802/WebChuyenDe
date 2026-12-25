@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { play } from '@/sound/sound'
 import { createClassroom } from '@/stall/classroom'
 import { centered, clamp, DEG, FONT, out3, plate, V3, wild } from '@/stall/diorama'
 import type { Live } from '@/stall/SceneSlot'
@@ -403,6 +404,7 @@ export async function createRaceScene(host: HTMLElement, onLost: () => void): Pr
   /** Sét đánh từ trên xuống đúng chỗ thỏ đáp. */
   function strike(r: Runner) {
     const { x, z } = r.o.position
+    play('set')
     for (let k = 0; k < 5; k++) {
       const a = wild(1.5), b = k ? wild(0.02) : 0
       duelZap.add({ kind: r.i, w: k ? 0.035 : 0.085, amp: 0.16, life: 0.5 + k * 0.05, n: 13, path: (t, v) => v.set(x + a * (1 - t) + b, 3.1 * (1 - t), z - 0.2 + 0.1 * t) })
@@ -574,6 +576,7 @@ export async function createRaceScene(host: HTMLElement, onLost: () => void): Pr
   }
   function dash(side: number, done: () => void) {
     const r = runners[side]
+    play('set')
     r.run = { t: 0, from: r.x, to: xOf(++r.at), mark: 0, done }
     r.spark = 0
   }

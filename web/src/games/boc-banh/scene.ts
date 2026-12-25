@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { play } from '@/sound/sound'
 import type { Live } from '@/stall/SceneSlot'
 import { createClassroom, eachMesh, type AnyMesh } from '@/stall/classroom'
 import { isCalm } from '@/three/quality'
@@ -104,7 +105,7 @@ export async function createBoxScene(host: HTMLElement, onLost: () => void): Pro
     return { mesh, u, p: new V3(r * Math.sin(a), FLOOR + BALL, r * Math.cos(a)), v: new V3(), w: new V3() }
   })
 
-  let now = 0, shakeTill = -1, kickAt = 0, hopAt = 0, settle: { at: number; done(): void } | null = null
+  let now = 0, shakeTill = -1, rattleAt = 0, kickAt = 0, hopAt = 0, settle: { at: number; done(): void } | null = null
   let taken: Ball | null = null, trip: { t: number; secs: number; path: THREE.CatmullRomCurve3; turn: THREE.Quaternion; out: boolean; done(): void } | null = null
   let fill: { t: number; secs: number; done(): void } | null = null, onHome: (() => void) | null = null
   let pick: ((at: number) => void) | null = null, hot: number | null = null, lidOpen = 0, wantLid = 0
@@ -194,6 +195,10 @@ export async function createBoxScene(host: HTMLElement, onLost: () => void): Pro
   room.run((dt, t) => {
     now = t
     const shaking = now < shakeTill
+    if (shaking && now > rattleAt) {
+      rattleAt = now + 0.1 + Math.random() * 0.07
+      play('lac')
+    }
     if (settle && now >= settle.at) {
       const { done } = settle
       settle = null
@@ -303,6 +308,7 @@ export async function createBoxScene(host: HTMLElement, onLost: () => void): Pro
       settle = onHome = null
       shakeTill = -1
       drop()
+      play('vut')
       const b = taken = balls[at], { x, z } = b.p
       b.u.uTint.value.setHex(HUES[color])
       fly(b, calm ? 0.5 : 1.35, true, [b.p.clone(), new V3(x * 0.3, 2.3, z * 0.3), new V3(0, TOP + 0.15, 0.02), new V3(0, TOP + 0.85, 0.75), new V3(0.1, 2.75, 1.9), SHOW.clone()], () => {

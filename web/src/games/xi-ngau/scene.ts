@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { play } from '@/sound/sound'
 import { eachMesh } from '@/stall/classroom'
 import { clamp, createDiorama, DEG, ease, out3, V3, wild } from '@/stall/diorama'
 import type { Live } from '@/stall/SceneSlot'
@@ -78,6 +79,7 @@ export async function createDiceScene(host: HTMLElement, onLost: () => void): Pr
     trip.row = -1
     d.ring(low, 0.5, tubes.hueOf(row))
     tubes.drop(row)
+    play('giot')
     done()
   }
   /** Sao vàng đứng trên miệng ống mang số bí ẩn. */

@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { play } from '@/sound/sound'
 import { any, centered, clamp, createDiorama, DEG, plate, V3 } from '@/stall/diorama'
 import type { Live } from '@/stall/SceneSlot'
 import type { GuessView } from '@/stall/view'
@@ -174,7 +175,10 @@ export async function createTeuScene(host: HTMLElement, onLost: () => void): Pro
       teu.fallTo = 1
       teu.yTo = -1.35
     })
-    d.at(0.48, () => splash(TEU, 46, 4))
+    d.at(0.48, () => {
+      play('tom')
+      splash(TEU, 46, 4)
+    })
     d.at(0.6, () => jumpFish(0, -0.6))
     d.at(back, () => {
       teu.hat = d.now + 3
@@ -202,6 +206,7 @@ export async function createTeuScene(host: HTMLElement, onLost: () => void): Pro
       d.at(0.12, () => splash(ME, 26, 2.8))
       ;['Oẳn', 'Tù', 'Tì!'].forEach((t, i) => d.at(0.42 + i * 0.38, () => {
         beat = d.now
+        play('trong')
         on.cry(t)
         d.ring(low.set(TEU.x, 0.05, TEU.z), 0.9, 0xe6fbff)
       }))

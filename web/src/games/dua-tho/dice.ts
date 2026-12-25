@@ -1,6 +1,7 @@
 import * as THREE from 'three'
+import { play } from '@/sound/sound'
 import { clamp, UP, V3, wild } from '@/stall/diorama'
-import { faceUp, FLAT, flightOf } from '@/stall/dieFaces'
+import { bounce, faceUp, FLAT, flightOf } from '@/stall/dieFaces'
 import type { Nums } from './rules'
 
 const SMALL = 0.62
@@ -14,7 +15,7 @@ export function createDice(scene: THREE.Scene, model: THREE.Object3D, tray: THRE
     scene.add(o)
     return { o, s, n: i ? 5 : 2, home: new V3(tray.x + s * 0.39, 0.082 + SMALL / 2, tray.z + s * 0.06), rest: new THREE.Quaternion(), spin: UP.clone(), turns: 0, drift: new V3() }
   })
-  let toss: { t: number; done(): void } | null = null, lift = 0, want = 0, hop = 2, inviting = false
+  let toss: { t: number; hop: number; done(): void } | null = null, lift = 0, want = 0, hop = 2, inviting = false
   const settle = (d: typeof dice[number]) => d.rest.setFromAxisAngle(UP, d.s * 0.22 + wild(0.5)).multiply(faceUp(d.n))
   dice.forEach(settle)
   const face = new THREE.Quaternion(), look = new THREE.Quaternion(), side = new V3(), shown = new V3(), tmp = new V3()
@@ -43,7 +44,7 @@ export function createDice(scene: THREE.Scene, model: THREE.Object3D, tray: THRE
     },
     roll(nums: Nums, done: () => void) {
       want = 0
-      toss = { t: 0, done }
+      toss = { t: 0, hop: 0, done }
       this.set(nums)
       for (const d of dice) {
         d.spin.set(wild(2), wild(1), wild(2) || 1).normalize()
@@ -52,7 +53,12 @@ export function createDice(scene: THREE.Scene, model: THREE.Object3D, tray: THRE
       }
     },
     tick(dt: number, now: number, camera: THREE.Camera) {
-      if (toss) toss.t += dt / (calm ? 0.35 : 1)
+      if (toss) {
+        toss.t += dt / (calm ? 0.35 : 1)
+        const { hop } = bounce(HOPS, toss.t)
+        if (hop > toss.hop) play('lac')
+        toss.hop = hop
+      }
       lift += (want - lift) * (1 - Math.exp(-dt * 9))
       side.setFromMatrixColumn(camera.matrixWorld, 0)
       shown.set(tray.x + 0.34, 0.98, tray.z + 0.55)

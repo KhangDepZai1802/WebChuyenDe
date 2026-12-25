@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useEffectEvent, useReducer, useState, type CSSProperties, type ReactNode } from 'react'
+import { play } from '@/sound/sound'
 import { Medal } from '@/ui/Medals'
 import { Icon } from './GuessGame'
 import { PlayFrame } from './PlayFrame'
@@ -79,6 +80,10 @@ export function SportGame<T, C, V extends SportView<T, C>>({ game: { script, tut
   useEffect(() => { if (rolling && view) onRoll(view) }, [rolling, view])
 
   const onShow = useEffectEvent(() => {
+    if (rows[rules.rowOf(last!)].miss) play('hut')
+    else if (s.fresh >= 0) play('phao')
+    else if (told!.shout) play('dung')
+    if (told!.shout) play('reo')
     view?.react(last!, s.fresh >= 0)
     tutorial.emit('hien')
   })
@@ -96,6 +101,8 @@ export function SportGame<T, C, V extends SportView<T, C>>({ game: { script, tut
   }, [showing])
 
   const onOver = useEffectEvent(() => {
+    play('phao')
+    play('reo')
     view?.cheer()
     tutorial.emit('dien-xong')
   })
@@ -106,6 +113,11 @@ export function SportGame<T, C, V extends SportView<T, C>>({ game: { script, tut
     const t = setTimeout(() => onEnd(), READ_SUM)
     return () => clearTimeout(t)
   }, [done])
+
+  function answer(i: number) {
+    if (i !== rules.quiz(s.tally).key) play('hut')
+    send({ type: 'answer', i })
+  }
 
   const guided = !!script || !!coach, quiz = rules.quiz(s.tally), won = medalCount(s)
   function speech(): string | null {
@@ -142,7 +154,7 @@ export function SportGame<T, C, V extends SportView<T, C>>({ game: { script, tut
         </table>
       </div>}
       action={
-        asking ? <div className={css.quiz} data-tut="buoc-ke" tabIndex={-1}><strong>{quiz.ask}</strong><div key={s.wrong}>{quiz.answers.map((a, i) => <button key={a} style={paint(rows.find(r => r.name === a) ?? NAVY)} data-no={s.missed === i || undefined} onClick={() => send({ type: 'answer', i })}>{a}</button>)}</div></div>
+        asking ? <div className={css.quiz} data-tut="buoc-ke" tabIndex={-1}><strong>{quiz.ask}</strong><div key={s.wrong}>{quiz.answers.map((a, i) => <button key={a} style={paint(rows.find(r => r.name === a) ?? NAVY)} data-no={s.missed === i || undefined} onClick={() => answer(i)}>{a}</button>)}</div></div>
         : done ? <p className={css.sum} data-dan>{words.sum(s)}</p>
         : action(turn)
       } />

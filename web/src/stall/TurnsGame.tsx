@@ -1,7 +1,9 @@
 'use client'
 import { useEffect, useEffectEvent, useReducer, useState, type ReactNode } from 'react'
+import { play } from '@/sound/sound'
 import { Medal } from '@/ui/Medals'
 import { PlayFrame } from './PlayFrame'
+import { sameCount } from './tally'
 import { TallyBoard, type TallyRow } from './TallyBoard'
 import { isStopped, medalsOf, TURNS, type Rules, type State } from './turns'
 import css from './turns.module.css'
@@ -47,7 +49,10 @@ export function TurnsGame<T, V extends RoomView>({ game: { mode, tutorial, map, 
 
   const onShow = useEffectEvent((v: V) => show(v, s.got!, () => send({ type: 'stop' })))
   useEffect(() => { if (showing && view) onShow(view) }, [showing, view])
-  const onStop = useEffectEvent(() => { if (s.won) view?.win() })
+  const onStop = useEffectEvent(() => {
+    play(s.won ? 'phao' : 'keng')
+    if (s.won) view?.win()
+  })
   const onAsk = useEffectEvent(() => {
     send({ type: 'ask' })
     tutorial.emit('cho-danh-dau')
@@ -60,6 +65,7 @@ export function TurnsGame<T, V extends RoomView>({ game: { mode, tutorial, map, 
   }, [stopped, s.won])
   const onAllRight = useEffectEvent(() => {
     tutorial.emit('dien-xong')
+    play('phao')
     view?.cheer()
   })
   const onEnd = useEffectEvent(() => onFinish(toResult(s)))
@@ -77,11 +83,17 @@ export function TurnsGame<T, V extends RoomView>({ game: { mode, tutorial, map, 
   }
   function mark(row: number) {
     send({ type: 'mark', row })
-    if (row !== rules.rowOf(s.got!)) return
+    if (row !== rules.rowOf(s.got!)) return play('hut')
+    play('dung')
     view?.wave(1.4)
     view?.rest?.()
     tutorial.emit('danh-dau')
     if (s.turn === TURNS) tutorial.emit('het-luot')
+  }
+
+  function check() {
+    if (!sameCount(s.guess, s.tally)) play('hut')
+    send({ type: 'check' })
   }
 
   /** Tí Nghé nói ngắn ở phía trên cảnh. Có hướng dẫn hay lời nhắc rồi thì không nói trùng. */
@@ -119,7 +131,7 @@ export function TurnsGame<T, V extends RoomView>({ game: { mode, tutorial, map, 
         s.phase === 'mark' ? (s.missed === null
           ? <p data-dan>{words.ask}</p>
           : <p data-dan key={s.wrong} className={css.no} role="alert">Chưa đúng rồi. {words.wrong}</p>)
-        : s.phase === 'fill' ? <button className="btn main" onClick={() => send({ type: 'check' })}>Kiểm tra</button>
+        : s.phase === 'fill' ? <button className="btn main" onClick={check}>Kiểm tra</button>
         : over ? <p data-dan>{`${sum[0].toUpperCase()}${sum.slice(1)} = ${TURNS} ${words.unit}`}</p>
         : ready({ view, open: s.phase === 'ready', turn: s.turn, draw })
       } />

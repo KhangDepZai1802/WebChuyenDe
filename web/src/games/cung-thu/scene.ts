@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { play } from '@/sound/sound'
 import { centered, clamp, createDiorama, DEG, plate, UP, V3, wild } from '@/stall/diorama'
 import type { Live } from '@/stall/SceneSlot'
 import { createCrowd, type Seat } from '@/stall/stadium'
@@ -121,6 +122,7 @@ export async function createBowScene(host: HTMLElement, onLost: () => void): Pro
     }
     pulling = 0
     loosed = d.now
+    play('cung')
   }
   function clearArrow(a: Arrow) {
     a.mode = 'off'
@@ -198,7 +200,10 @@ export async function createBowScene(host: HTMLElement, onLost: () => void): Pro
         if (s < a.end) continue
         stick(a)
         a.t = now
-        if (a.hit) board.shook = now
+        if (a.hit) {
+          board.shook = now
+          play('phap')
+        }
         a.done()
       } else if (a.mode === 'stuck') {
         const t = now - a.t, e = Math.exp(-t * 5) * still
