@@ -2,11 +2,13 @@
 await document.fonts.load('800 80px "Baloo 2"', 'MúaRốiNước').catch(() => {});
 const TAY = ['Búa', 'Kéo', 'Bao'], DONGTU = ['đập', 'cắt', 'trùm'], MAU = ['#e8323f', '#f0a015', '#2fa85c'], MAUD = ['#a81f33', '#a86a00', '#1c7a40'];
 const TEU = new V3(-.98, 0, .35), EM = new V3(1.12, 0, .55), LA = [-1.3, 0, 1.3].map(x => new V3(x, .03, 2.0));
+/* búa, kéo, bao là đồ vật có mặt cười; bản 2 để so sánh: bàn tay hoạt hình */
+if (new URLSearchParams(location.search).get('ban') !== '2') for (const w of ['t', 'e']) for (let k = 0; k < 3; k++) { const a = G[w + k]; G[w + k] = G[w + 'v' + k]; a.visible = false; a.parent.remove(a) } else for (const w of ['t', 'e']) for (let k = 0; k < 3; k++) G[w + 'v' + k].removeFromParent();
 matNuoc(46, 17, 0, .6);
 { const p = new THREE.Mesh(new THREE.PlaneGeometry(2.3, .46), new THREE.MeshStandardMaterial({ map: plate('Múa Rối Nước', 920, 184, (x, n) => { x.font = '800 138px "Baloo 2"'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#ffd35c'; x.fillText(n, 460, 104) }), transparent: true, roughness: .5 })); p.position.set(0, 2.20, -1.79); scene.add(p) }
 /* ảnh nhỏ cho nút và bảng */
 G.teu_co.updateWorldMatrix(true, false); act('Idle'); mixer.update(.4);
-const anh = [0, 1, 2].map(k => { const o = G['e' + k]; o.position.set(0, 0, 0); return chup(o, new V3(0, .26, 0), .86, '#fff6de', .12) }), mat = [chup(hero, new V3(0, 1.30, 0), 1.35, '#cfe4ff'), chup(G.teu, new V3(0, 1.28, 0), 1.12, '#ffd9c9')];
+const anh = [0, 1, 2].map(k => { const o = G['e' + k]; o.position.set(0, 0, 0); return chup(o, new V3(0, .32, 0), 1.06, '#fff6de', .12) }), mat = [chup(hero, new V3(0, 1.30, 0), 1.35, '#cfe4ff'), chup(G.teu, new V3(0, 1.28, 0), 1.12, '#ffd9c9')];
 const INFO = [{ name: 'Em thắng', icon: `<img src="${mat[0]}" alt="">`, css: '--k:#2f7fe6;--d:#1c55a8;--t:#fff' }, { name: 'Tễu thắng', icon: `<img src="${mat[1]}" alt="">`, css: '--k:#e8323f;--d:#a81f33;--t:#fff' }];
 
 const teu = { o: G.teu, tay: G.teu_tay, dau: G.teu_dau, mat: G.teu_mat, co: G.teu_co, y: 0, yTo: 0, fall: 0, pop: -9, show: 0, blink: 1, laugh: -9, hat: 0 }, em = { o: new THREE.Group(), y: -2.2, yTo: -2.2, show: 0, pop: -9, lunge: -9, sad: -9 };

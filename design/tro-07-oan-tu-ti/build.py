@@ -1,5 +1,5 @@
 # Ao làng, thủy đình múa rối nước, chú Tễu và sáu bàn tay cho trò 7. Chạy: blender -b --python-exit-code 1 -P build.py -- <file .glb>
-# Nút: teu (gốc ngang mặt nước), teu_dau, teu_mat, teu_tay (vai phải, giơ tay), teu_co (cổ tay, gắn bàn tay to); t0..t2 (búa, kéo, bao của Tễu), e0..e2 (của em), gốc ở cổ tay;
+# Nút: teu (gốc ngang mặt nước), teu_dau, teu_mat, teu_tay (vai phải, giơ tay), teu_co (cổ tay, gắn bàn tay to); t0..t2 (búa, kéo, bao của Tễu), e0..e2 (của em), gốc ở cổ tay; tv0.., ev0.. là bản đồ vật (cây búa, cái kéo, cái bao);
 # sao (sào tre), la1..la3 (lá sen để ba bàn tay), thung (thuyền thúng), vit1, vit2, ca, sen (lá sen úp đầu Tễu), co1, co2.
 import os
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -175,40 +175,90 @@ tay = lambda p: chain(p, [(.20, .0, .72), (.44, -.06, .74), (.56, -.10, .98)], [
 sculpt(tay, V(.05, -.26, .55), V(.72, .16, 1.10), .0165, 700, lambda p: mix(np.tile(DA, (len(p), 1)), DOV, (p[:, 0] < .30) * 1.), "Suit")
 node("teu_co", (.565, -.10, 1.02), "teu_tay")
 
-# ================= sáu bàn tay to: búa, kéo, bao =================
-F = [(-.125, .30), (-.040, .325), (.045, .315), (.125, .285)]  # gốc bốn ngón
+# ================= sáu bàn tay hoạt hình: mập, ba ngón và ngón cái, nhìn là biết búa, kéo, bao =================
+def ngon(o, P, R, c, dau=None, t=700):
+    """Một ngón tay mập, đầu tròn; tách khối để khe giữa các ngón rõ nét."""
+    P = [V(*q) for q in P]
+    lo, hi = np.min(P, 0) - max(R) - .03, np.max(P, 0) + max(R) + .03
+    col = c if dau is None else (lambda p: mix(np.tile(c, (len(p), 1)), dau, .75 * ss(max(R) * 1.5, max(R) * .5, np.linalg.norm(p - o - P[-1], axis=1))))
+    sculpt(lambda p: chain(p - o, P, R, .03), o + lo, o + hi, .0125, t, col, "Suit")
 
 
-def ban(k):
-    """k: 0 búa, 1 kéo, 2 bao. Lòng bàn tay nhìn về -Y, cổ tay ở gốc, ngón hướng lên."""
-    def f(p):
-        d = smin(chain(p, [(0, 0, .0), (0, 0, .10)], [.095, .11]), sbox(p, (0, 0, .23), (.165, .075, .125), .072), .05)
-        for i, (x, z) in enumerate(F):
-            mo = k == 2 or (k == 1 and i in (1, 2))
-            if mo:
-                g = (x * (2.0 if k == 2 else 3.2)) * 1.0
-                L = [.24, .29, .28, .22][i]
-                d = smin(d, chain(p, [(x, 0, z - .03), (x + g * .30, -.012, z + L * .5), (x + g * .55, -.005, z + L)], [.052, .049, .044], .02), .022)
-            else:
-                d = smin(d, chain(p, [(x, -.02, z + .01), (x, -.105, z + .015), (x, -.115, z - .085)], [.053, .053, .046], .02), .014)
-        if k == 2:
-            d = smin(d, chain(p, [(.13, -.01, .16), (.25, -.03, .24), (.32, -.03, .32)], [.060, .054, .046], .02), .03)
-        else:
-            d = smin(d, chain(p, [(.15, -.03, .17), (.13, -.125, .20), (-.01, -.165, .225)], [.058, .054, .046], .02), .02)
-        return d
-    return f
+def bantay(o, k, c, dau, vien, nut):
+    """k: 0 búa, 1 kéo, 2 bao. Gốc ở cổ tay, lòng bàn tay nhìn về -Y."""
+    q = (.245, .165, .215) if k == 0 else (.215, .125, .20)
+    zc = .285 if k == 0 else .26
+    sculpt(lambda p: smin(ell(p - o, (0, 0, zc), q), chain(p - o, [(0, 0, -.02), (0, 0, .14)], [.115, .13]), .06), o + V(-.30, -.22, -.12), o + V(.30, .22, .56), .013, 1800, c, "Suit")
+    if k == 0:  # nắm đấm: ba đốt ngón tròn mập, ngón cái vắt ngang
+        for x in (-.155, .0, .155):
+            ngon(o, [(x, -.07, .445), (x * 1.02, -.165, .40), (x * .98, -.155, .285)], [.084, .088, .080], c)
+        ngon(o, [(.225, -.04, .20), (.13, -.185, .185), (-.045, -.225, .205)], [.078, .076, .072], c, dau)
+    elif k == 1:  # hai ngón xòe chữ V, ngón kia gập, ngón cái đè lên
+        ngon(o, [(-.075, -.01, .36), (-.135, -.02, .54), (-.215, -.02, .74)], [.086, .084, .078], c, dau)
+        ngon(o, [(.075, -.01, .36), (.135, -.02, .54), (.215, -.02, .74)], [.086, .084, .078], c, dau)
+        ngon(o, [(.165, -.05, .32), (.155, -.135, .315), (.120, -.140, .24)], [.074, .076, .068], c)
+        ngon(o, [(-.185, -.03, .20), (-.10, -.145, .215), (.06, -.175, .25)], [.074, .073, .068], c, dau)
+    else:  # xòe cả bàn tay, có trái tim ở giữa
+        for x0, x1, z1 in ((-.135, -.235, .665), (0, 0, .745), (.135, .235, .665)):
+            ngon(o, [(x0, 0, .36), ((x0 + x1) / 2, -.01, (z1 + .37) / 2), (x1, -.005, z1)], [.088, .086, .080], c, dau)
+        ngon(o, [(.14, -.01, .19), (.27, -.03, .27), (.385, -.03, .375)], [.082, .080, .074], c, dau)
+        yb = cham(lambda p: ell(p, (0, 0, zc), q), 0, .27)
+        T = np.linspace(0, 2 * pi, 40, endpoint=False)
+        slab([(.0052 * 16 * sin(t) ** 3, .0052 * (13 * cos(t) - 5 * cos(2 * t) - 2 * cos(3 * t) - cos(4 * t))) for t in T], o + V(0, yb - .001, .275), .024, dau, "Suit")
+    lathe([(.10, -.09), (.165, -.085), (.190, -.045), (.190, .0), (.165, .04), (.12, .05)], o, vien, "Suit", 32)
+    for i in range(10):
+        t = i * pi / 5
+        ball(o + V(.186 * cos(t), .186 * sin(t), -.022), .026, nut, "Shiny", 8)
 
 
-for who, da_, d2, vien_, o0 in (("t", DA, C("F3A987"), DOV, 20), ("e", C("8FB6FF"), C("6E97EA"), C("FFC21F"), 26)):
+def mat_vat(o, y, z, k=1.):
+    """Mặt cười đơn giản cho đồ vật: mắt đen bóng có đốm sáng, má hồng."""
+    for s in (-1, 1):
+        ball(o + V(s * .085 * k, y, z), (.030 * k, .016 * k, .042 * k), DEN, "Shiny", 14)
+        ball(o + V(s * .085 * k - .009 * k, y - .014 * k, z + .016 * k), (.011 * k, .006 * k, .014 * k), WHT, "Soft", 8)["ao"] = False
+        ball(o + V(s * .145 * k, y + .012, z - .045 * k), (.032 * k, .012 * k, .021 * k), HONG, "Suit", 12)["ao"] = False
+    tube([o + V(a * .038 * k, y - .006, z - .040 * k + .020 * k * a * a) for a in np.linspace(-1, 1, 7)], .0085 * k, DEN, "Shiny", 7, 2)
+
+
+def dovat(o, k, c, c_d):
+    """Bản đồ vật: cây búa đồ chơi, cái kéo, cái bao vải."""
+    if k == 0:
+        lathe([(0, -.12), (.058, -.11), (.066, -.05), (.052, .10), (.050, .42), (0, .43)], o, C("E8AE62"), "Suit", 24)
+        for x0, x1, r, cc in ((-.20, .20, .185, c), (-.29, -.185, .205, C("FFC62E")), (.185, .29, .205, C("FFC62E"))):
+            lathe([(0, x0), (r * .90, x0), (r, x0 + .025), (r, x1 - .025), (r * .90, x1), (0, x1)], o + V(0, 0, .52), cc, "Shiny", 44, rot(0, 90, 0))
+        mat_vat(o, -.188, .545, 1.15)
+    elif k == 1:
+        for s in (-1, 1):
+            R = rot(0, s * 17, 0)
+            slab([(-.062, -.02), (.050, -.02), (.058, .16), (.030, .42), (.0, .50), (-.045, .44), (-.066, .20)][::1 if s > 0 else -1] if s > 0 else [(-x, z) for x, z in [(-.062, -.02), (.050, -.02), (.058, .16), (.030, .42), (.0, .50), (-.045, .44), (-.066, .20)]][::-1], o + V(0, s * .022, .33), .036, C("E4EBF7"), "Shiny", R)
+            tube([o + V(0, s * .022, .33), o + V(-s * .075, s * .01, .20)], .046, c, "Suit", 12, 2)
+            ring(o + V(-s * .155, 0, .055), .118, .046, c, "Suit", rot(90, 0, 0), 36, 14)
+        ball(o + V(0, -.050, .345), (.044, .024, .044), C("FFC62E"), "Shiny", 18)
+        for s in (-1, 1):
+            ball(o + V(s * .155, .0, .055), (.082, .030, .082), mix(c, WHT, [.72])[0], "Suit", 18)
+            ball(o + V(s * .146, -.029, .062), (.026, .012, .036), DEN, "Shiny", 14)
+            ball(o + V(s * .146 - .008, -.039, .076), (.010, .005, .012), WHT, "Soft", 8)["ao"] = False
+            ball(o + V(s * .185, -.024, .026), (.022, .010, .015), HONG, "Suit", 10)["ao"] = False
+        tube([o + V(a * .034, -.060, .245 + .020 * a * a) for a in np.linspace(-1, 1, 7)], .0085, DEN, "Shiny", 7, 2)
+        ball(o + V(0, -.018, .250), (.070, .030, .052), mix(c, WHT, [.72])[0], "Suit", 16)
+    else:
+        f = lambda p: smin(ell(p - o, (0, 0, .22), (.29, .215, .27)), smin(ell(p - o, (0, 0, .47), (.10, .09, .10)), ell(p - o, (0, 0, .62), (.17, .13, .055)), .07), .09)
+        sculpt(f, o + V(-.34, -.26, -.08), o + V(.34, .26, .72), .013, 3600, lambda p: mix(np.tile(C("F3CF8E"), (len(p), 1)), C("DDAE62"), .55 * (np.sin((p[:, 0] - o[0]) * 62) * np.sin(p[:, 2] * 62) > .35)), "Soft")
+        ring(o + V(0, 0, .49), .112, .034, c, "Suit", None, 28, 10)
+        for s in (-1, 1):
+            slab([(0, 0), (.15, .075), (.15, -.075)], o + V(s * .02, -.125, .49), .045, c, "Suit", rot(0, 0 if s > 0 else 180, 0))
+        ball(o + V(0, -.14, .49), .040, c_d, "Suit", 12)
+        mat_vat(o, cham(lambda p: f(p + o), .09, .25) - .004, .25, 1.2)
+
+
+for who, c, dau, vien_, nut, o0 in (("t", C("FFD0A6"), C("FF9C8C"), DOV, C("FFD35C"), 20), ("e", C("86B4FF"), C("CFE2FF"), C("FFC21F"), RED, 26)):
     for k in range(3):
         o = V(o0 + k * 1.6, 0, 0)
         node(f"{who}{k}", tuple(o), "goc")
-        f = ban(k)
-        sculpt(lambda p: f(p - o), o + V(-.46, -.28, -.10), o + V(.46, .14, .70), .0125, 2400, lambda p: mix(da_, d2, .55 * ss(.012, -.01, ell(p - o, (0, -.10, .20), (.10, .05, .08))) * (k == 2)), "Suit")
-        lathe([(.105, -.07), (.150, -.06), (.160, .0), (.150, .06), (.112, .07)], o + V(0, 0, .0), vien_, "Suit", 28)
-        for i in range(10):
-            a = i * pi / 5
-            ball(o + V(.160 * cos(a), .160 * sin(a), 0), .021, WHT if who == "t" else RED, "Shiny", 6)
+        bantay(o, k, c, dau, vien_, nut)
+        o = o + V(0, 0, 4)
+        node(f"{who}v{k}", tuple(o), "goc")
+        dovat(o, k, [RED, BLU][who == "e"], [C("B4232F"), C("1C62A8")][who == "e"])
 node("sao", (32, 0, 0), "goc")
 tube([(32, 0, -2.2), (32, 0, -.05)], .050, C("E3C06A"), "Suit", 10, 1)
 for z in (-.35, -.8, -1.25, -1.7):
