@@ -46,7 +46,7 @@ export function TallyBoard({ head, rows, tally, mode, guess, checked, missed, mi
   )
 }
 
-function Marks({ n }: { n: number }) {
+export function Marks({ n }: { n: number }) {
   const { lines, width } = marks(n)
   return <svg className={css.marks} viewBox={`0 0 ${width} ${TALLY_HEIGHT}`} role="img" aria-label={`${n} vạch`}>{lines.map((l, i) => <line key={i} pathLength={1} {...l} />)}</svg>
 }

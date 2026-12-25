@@ -1,0 +1,7 @@
+.row { grid-area: 1 / 1; display: flex; align-items: center; justify-content: center; gap: 4%; width: 100%; height: 80% }
+.row button { width: 24%; max-width: 150px; padding: 0; border: 0; background: none; cursor: pointer; transition: scale .2s }
+.row [data-hot] { scale: 1.1 }
+.mid { display: flex; justify-content: center; gap: 3%; width: 34%; max-width: 240px; animation: lat .5s 2 }
+.mid svg { display: block; width: 100% }
+@keyframes lat { 50% { transform: translateY(-24px) scaleY(.2) } }
+@media (prefers-reduced-motion: reduce) { .mid { animation: none } }

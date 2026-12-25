@@ -1,6 +1,9 @@
 .frame { height: 100%; display: grid; gap: 8px; grid-template: 'view view' minmax(0, 1fr) 'info info' auto 'tab tab' auto 'act map' auto / minmax(0, 1fr) auto }
 .view { grid-area: view; position: relative; min-height: 0; overflow: hidden; border-radius: 28px; margin: 0 10px }
 .coach { grid-area: view; align-self: end; z-index: 2; min-width: 0; margin: 0 18px 8px; display: flex; justify-content: center }
+.frame[data-coach='top'] .coach { align-self: start; margin-top: 8px; margin-bottom: 0 }
+.frame[data-wide] .act { grid-column-end: map }
+.frame[data-wide] .map { display: none }
 /* lúc ăn mừng thì lời nhắc nhường chỗ, hết lại hiện ra */
 .frame:has([data-an-mung]) .coach { visibility: hidden }
 .info { grid-area: info; padding: 0 14px }

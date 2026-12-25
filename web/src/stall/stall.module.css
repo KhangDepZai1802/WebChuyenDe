@@ -1,5 +1,6 @@
 .shell { position: relative; height: 100svh; min-height: 340px; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); background: linear-gradient(#79d3ec, #d8f4fb 70%, #fff4d6) }
 .shell[data-zone='1'] { background: linear-gradient(#ffe7b4, #fff4d6) }
+.shell[data-zone='2'] { background: radial-gradient(circle at 20% 0, #fff3cf, #f8dca4) }
 /* poster chiếm cả màn hình, nút Thoát nổi lên trên */
 .shell[data-poster] .bar { position: absolute; z-index: 2; pointer-events: none }
 .shell[data-poster] .bar > * { pointer-events: auto }
